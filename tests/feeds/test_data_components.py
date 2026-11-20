@@ -18,6 +18,7 @@ from wagtail_daisIE.dynamic.actions import (
 )
 from wagtail_daisIE.dynamic.feeds import (
     apply_filters,
+    apply_queryset_filters,
     decode_layout_override,
     encode_layout_override,
     paginate_queryset,
@@ -581,7 +582,7 @@ class TestDateTransform:
     def test_date_and_datetime_fields(self):
         from django.db.models import DateField, DateTimeField
 
-        from wagtail_daisIE.dynamic.feeds import _date_transform
+        from wagtail_daisIE.dynamic.filters import _date_transform
 
         def config(field):
             class Meta:
@@ -1270,3 +1271,40 @@ class TestFeedQueryBudget:
                 or "auth_group" in query["sql"].lower()
             ]
             assert len(second_group_queries) == len(group_queries)
+
+
+class TestFilterErrorHandling:
+    def test_filter_execution_errors_fall_back_to_unfiltered_queryset(self, settings):
+        from django.core.exceptions import FieldError
+
+        def explode(queryset, params, key):
+            raise FieldError("bad filter")
+
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "user": {
+                "label": "User",
+                "model": "auth.User",
+                "filters": {
+                    "broken": {
+                        "type": "choice",
+                        "field": "username",
+                        "query": explode,
+                    }
+                },
+            }
+        }
+        reset_context_models()
+        config = get_context_model("user")
+        USER_MODEL.objects.create(username="ada")
+
+        filtered, filterset = apply_queryset_filters(
+            USER_MODEL.objects.all(), config, QueryDict("filter_broken=x")
+        )
+        assert filterset is not None
+        assert list(filtered.values_list("username", flat=True)) == ["ada"]
+
+        feed = _feed()
+        feed.filters = [("filter", {"key": "user:broken"})]
+        feed.save()
+        data = render_feed(feed, RequestFactory().get("/", {"filter_broken": "x"}))
+        assert ">ada<" in data["items_html"]

@@ -19,7 +19,6 @@ from django.core.paginator import (
     PageNotAnInteger,
     Paginator,
 )
-from django.db import models as django_models
 from django.http import QueryDict
 from django.middleware.csrf import get_token
 from django.urls import NoReverseMatch, reverse
@@ -167,14 +166,6 @@ def feed_max_limit():
 
 def feed_max_offset():
     return _positive_setting("WAGTAIL_DAISIE_FEED_MAX_OFFSET", DEFAULT_FEED_MAX_OFFSET)
-
-
-def bounded_int(value, *, default, minimum, maximum):
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError, OverflowError):
-        return default
-    return max(minimum, min(parsed, maximum))
 
 
 def normalise_layout_override(override):
@@ -421,32 +412,24 @@ def bind_filters(queryset, config, params, request=None):
         return None
 
 
-def apply_filters(queryset, config, params):
-    """Apply the model's declared filters from GET/POST params."""
+def apply_queryset_filters(queryset, config, params, request=None):
+    """Return ``(filtered_queryset, filterset)`` with guarded evaluation."""
     if params is None:
-        return queryset
-    filterset = bind_filters(queryset, config, params)
+        return queryset, None
+    filterset = bind_filters(queryset, config, params, request=request)
     if filterset is None:
-        return queryset
+        return queryset, None
     try:
-        return filterset.qs
+        return filterset.qs, filterset
     except (FieldError, TypeError, ValueError) as exc:
         logger.warning("Ignoring invalid feed filters: %s", exc)
-        return queryset
+        return queryset, filterset
 
 
-def _date_transform(config, field):
-    """Return the ORM path to filter a date, adding ``__date`` for datetimes."""
-    base = field.split("__")[0]
-    model_field = None
-    if config is not None and config.model is not None:
-        try:
-            model_field = config.model._meta.get_field(base)
-        except FieldDoesNotExist:
-            model_field = None
-    if isinstance(model_field, django_models.DateTimeField):
-        return f"{field}__date"
-    return field
+def apply_filters(queryset, config, params, request=None):
+    """Apply the model's declared filters from GET/POST params."""
+    filtered, _ = apply_queryset_filters(queryset, config, params, request=request)
+    return filtered
 
 
 def _selected_filters(feed):
@@ -936,9 +919,9 @@ def render_feed(
     queryset = base_queryset(config, request, source_page)
     if queryset is None:
         return result
-    filterset = bind_filters(queryset, config, params, request=request)
-    if filterset is not None:
-        queryset = filterset.qs
+    queryset, filterset = apply_queryset_filters(
+        queryset, config, params, request=request
+    )
 
     selected_filters = _selected_filters(feed)
     resolved_choices = _resolve_filter_choices(

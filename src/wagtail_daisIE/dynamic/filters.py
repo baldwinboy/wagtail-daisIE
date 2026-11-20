@@ -121,8 +121,6 @@ def build_filterset(config):
             )
         elif filter_type == "number_range":
             attrs[name] = filters.RangeFilter(field_name=field)
-        elif filter_type == "search":
-            search_specs.append((key, spec))
 
     if search_specs:
 
@@ -143,7 +141,3 @@ def build_filterset(config):
 
     attrs["Meta"] = type("Meta", (), {"model": model, "fields": []})
     return type(f"{model.__name__}FeedFilterSet", (FilterSet,), attrs)
-
-
-# Re-export for existing tests and callers.
-_date_transform = _date_transform
