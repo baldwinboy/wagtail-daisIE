@@ -1723,8 +1723,8 @@ when a feed has large choice lists, without repeated resolution work.
 
 **Blocking stories:** FD-1.
 
-**Current status:** Not started — **Blocked by FD-1**.
-
+**Current status:** **Done** — verified by `just lint`, `just test` and
+`makemigrations --check`.
 ---
 
 ## FD-3 — Adopt django-filter for standard feed filters
@@ -1773,8 +1773,8 @@ configuration.
 
 **Blocking stories:** UI-1, FD-2, plus dependency approval.
 
-**Current status:** Not started — **Blocked by UI-1, FD-2 and dependency approval**.
-
+**Current status:** **Done** — verified by `just lint`, `just test` and
+`makemigrations --check`.
 ---
 
 ## FD-4 — Prove feed query budgets and document package decisions
@@ -1817,8 +1817,8 @@ future work.
 
 **Blocking stories:** FD-1, FD-3.
 
-**Current status:** Not started — **Blocked by FD-1, FD-3**.
-
+**Current status:** **Done** — verified by `just lint`, `just test` and
+`makemigrations --check`.
 ---
 
 # Epic 12 — Verification
