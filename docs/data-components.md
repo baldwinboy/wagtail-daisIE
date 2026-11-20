@@ -234,10 +234,10 @@ Feed fields:
 * **Order by**, **Items per page**, **Empty message**.
 * **Infinite scroll** — load more on scroll; otherwise a **Load more** button.
 * **Filters** — select and order the filters declared on the model (below).
-* The public slice is bounded by `WAGTAIL_DAISIE_FEED_MAX_LIMIT` (default
-  `1000`, the page size cap) and `WAGTAIL_DAISIE_FEED_MAX_OFFSET` (default
-  `1000000`, the maximum starting offset). Raise these settings for feeds that
-  legitimately need larger windows.
+* Each page is bounded by `WAGTAIL_DAISIE_FEED_MAX_LIMIT` (default `1000`, the
+  page size cap) and the highest page start by `WAGTAIL_DAISIE_FEED_MAX_OFFSET`
+  (default `1000000`). Raise these settings for feeds that legitimately need
+  larger pages or deeper pagination.
 * **Item design** — the blocks used for each item. This is the **same set as a
   page body** (sections, grids, cards, accordions, images, feedback, inputs,
   newsletter…) plus **Action** blocks, so items can use any Daisie block.
@@ -268,13 +268,16 @@ query per request. The empty status element
 `<div data-daisie-feed-status aria-live="polite"></div>` is kept for HTMX
 accessibility and is left unpopulated by the package.
 
-If a visible count is needed, do not edit `feed_body.html` to embed one. Instead:
+If a visible count is needed, the default paginator does not provide one. Use
+one of these supported approaches:
 
-* Use a text/header block whose text contains `{{ total }}` — `{{ ... }}`
-  expressions are resolved by `{% daisie_markup %}` wherever `total` is in
-  context.
-* Override `wagtail_daisIE/blocks/data/feed_body.html` in your project.
-* Or add a dedicated `FeedCountBlock` / template tag in a later change.
+* Override `wagtail_daisIE/blocks/data/feed_body.html` and compute the count in
+  your own view/template tag.
+* Add a dedicated project block or template tag that counts the same filtered
+  queryset.
+* The stock `Paginator` fallback exposes `total`, but it is only used when the
+  countless page subclass is rejected and should not be relied on for normal
+  rendering.
 
 ### Item visibility
 

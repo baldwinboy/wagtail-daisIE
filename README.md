@@ -344,8 +344,9 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
 
 Then use `{{ user.first_name }}`, `{{ meeting.url }}` in text, rich text,
 **Image** blocks (dynamic source) and **link** destinations. Pages can pin a
-value to a specific instance or resolve it from the URL. Full guide:
-[docs/context-models.md](docs/context-models.md).
+value to a specific instance or resolve it from the URL; saved bindings render
+without background requests. `search_fields` controls the admin chooser's
+search. Full guide: [docs/context-models.md](docs/context-models.md).
 
 ## Data components
 
@@ -353,7 +354,7 @@ Render project data and trigger actions with reusable components:
 
 - **Feeds** — a snippet (Design → Feeds) that lists a context model with
   admin-designed item cards, typed filters (choice/multi, boolean, date, date
-  range, price range, search), AJAX filtering and optional infinite scroll. Feeds use page-based URLs: Load more appends the next page, a real Previous link works without JavaScript, and changing filters or layout resets to page 1.
+  range, price range, search), AJAX filtering and optional infinite scroll. Feeds use page-based URLs: Load more appends the next page, a real Previous link works without JavaScript, and changing filters or layout resets to page 1. Each filter can bound its rendered choices with `choice_limit` (default 100; autocomplete default 20).
   Each feed has a friendly **Title** for the CMS and a unique **Internal name**
   that is filled in from the title until edited. Block **visibility** lets
   editors control content with a switch or a model-context condition, including

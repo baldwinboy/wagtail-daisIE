@@ -42,6 +42,10 @@ When `search_fields` is omitted, the safe fallback fields `title`, `name`,
 `slug` and `label` are used only when present on the model. Password-like
 fields are never searched, even when explicitly listed.
 
+Feed filters declared on the same model can also set `choice_limit` to bound how
+many choices each filter renders; see
+[data-components.md](data-components.md#filtering).
+
 Each entry supports:
 
 | Key | Description |

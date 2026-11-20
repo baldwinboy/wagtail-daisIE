@@ -304,9 +304,27 @@ nesting a `StreamBlock` inside a `StructBlock` by using the block instance
 need the demo `home`/`blog` apps live in `demo/`.
 
 
-## Feed filtering decisions
+## Feed and context decisions
 
-- Paginator/Page is the feed loader; CountlessPaginator fetches page_size + 1 rows and never calls count/num_pages.
-- django-filter is the standard filter engine. FilterSet classes are built dynamically per context model and cached; resolve_order() remains the only ordering path.
-- iommi was assessed and not adopted: its table/query/ordering stack would duplicate the package DaisyUI/Wagtail rendering layer.
-- django-listing was assessed and rejected: licence terms and its table-centric design did not fit a reusable Wagtail package.
+- **Page-based feeds.** Public feed navigation uses `?page=N`. The initial render
+  and every append request go through `Paginator`/`Page`.
+- **Countless pagination (P2 pattern).** `CountlessPaginator` fetches
+  `page_size + 1` rows and derives `has_next` from the extra row. It never calls
+  `count()` or `num_pages`, so the default feed performs no count query.
+- **Append-only Load More.** Load More requests the next page, appends only new
+  items to the items container, and updates previous/next controls
+  out-of-band. A real previous link remains in the DOM for no-JavaScript use.
+- **Zero-XHR saved bindings.** Saved context bindings render their selected
+  instance server-side; the editor does not make a background request to
+  resolve an existing binding.
+- **Bounded discovery.** Context-model `search_fields` bound admin search, and
+  each feed filter can set `choice_limit` (default 100; autocomplete default 20,
+  capped by `WAGTAIL_DAISIE_FEED_MAX_LIMIT`). Selected values are always kept.
+- **django-filter adoption.** Standard feed filtering is parsed and validated
+  through cached, dynamically built `FilterSet` classes. Custom `query`
+  callables remain available. `resolve_order()` is still the only sort path.
+- **iommi assessed, not adopted.** Its table/query/ordering stack would
+  duplicate the package's DaisyUI/Wagtail rendering layer and move feed
+  rendering into a parallel UI framework.
+- **django-listing assessed and rejected.** Its licence terms and table-centric
+  design did not fit a reusable Wagtail package.
