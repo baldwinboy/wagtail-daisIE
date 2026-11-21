@@ -1886,3 +1886,84 @@ UI-1..UI-5, FD-1..FD-4.
 14. **FD-1** follows UI-1; **FD-2** follows FD-1; **FD-3** follows UI-1/FD-2;
     **FD-4** follows FD-1/FD-3.
 15. **V-1** last.
+
+---
+
+# Epic 13 — Campaign recipient and unsubscribe context
+
+## Status overview
+
+| ID | Story | Status | Blocked by |
+|---|---|---|---|
+| CR-1 | Allow one campaign to target multiple audiences | Not started | — |
+| CR-2 | Expose per-recipient unsubscribe context to email templates | Not started | — |
+
+## CR-1 — Allow one campaign to target multiple audiences
+
+**User story:** As an admin, I want one campaign to target one or many audiences, so that
+one-time messages can reach selected audiences without duplicating campaigns.
+
+**Required task:**
+- Change `EmailCampaign.audience` from a single foreign key to a multi-audience relation
+  while preserving the existing field/migration compatibility.
+- Resolve recipients by unioning audiences and deduplicating users/emails.
+- Update the admin form, validation and tests.
+- Keep single-audience campaigns working.
+
+**Acceptance criteria:**
+- [ ] A campaign can target one or many audiences.
+- [ ] Recipients are deduplicated.
+- [ ] Existing single-audience campaigns still send.
+- [ ] Migration preserves existing audience links.
+- [ ] Tests cover one, many, overlapping and empty audiences.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/notifications/models.py`
+- `src/wagtail_daisIE/notifications/migrations/`
+- `src/wagtail_daisIE/notifications/view_sets.py`
+- `tests/notifications/test_campaigns.py`
+
+**Blocking stories:** none.
+
+**Current status:** Not started — requested by neuromancers_network EMAIL-1.
+
+---
+
+## CR-2 — Expose per-recipient unsubscribe context to email templates
+
+**User story:** As an admin, I want email templates to include a recipient-specific
+unsubscribe link, so that compliance links work for every recipient, including bare
+email addresses.
+
+**Required task:**
+- Add a documented per-recipient context provider/hook to campaign and bridge sending.
+- Merge the returned values into the template context as `unsubscribe_url` by default.
+- Keep sending safe when the provider is missing or returns no value.
+- Document the hook and its expected return shape.
+
+**Acceptance criteria:**
+- [ ] Campaign emails can expose `unsubscribe_url`.
+- [ ] Bridge emails can expose `unsubscribe_url`.
+- [ ] Bare email recipients work.
+- [ ] Missing providers render an empty value.
+- [ ] Tests cover campaign and bridge sending.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/notifications/campaigns.py`
+- `src/wagtail_daisIE/notifications/bridges.py`
+- `src/wagtail_daisIE/notifications/rendering.py`
+- `src/wagtail_daisIE/notifications/placeholders.py`
+- `docs/notifications.md`
+
+**Blocking stories:** none.
+
+**Current status:** Not started — requested by neuromancers_network BRAND-3/EMAIL-1.
+
+---
+
+## Summary dependency order (neuromancers_network requests)
+
+1. **CR-1** and **CR-2** can start in parallel.
+2. Both are prerequisites only for optional many-audience and unsubscribe-token features.
+3. No other wagtail_daisIE changes are required for the neuromancers_network product
+   alignment epic.
