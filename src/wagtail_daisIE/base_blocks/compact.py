@@ -23,6 +23,7 @@ from wagtail.blocks.base import DeclarativeSubBlocksMetaclass
 from wagtail_daisIE.blockref import register_block
 
 from .groups import group_rank
+from .storage import SparseStructValueMixin
 
 
 class CompactBlockMetaclass(DeclarativeSubBlocksMetaclass):
@@ -60,7 +61,10 @@ class CompactBlockMixin:
 
 
 class DaisieStructBlock(
-    CompactBlockMixin, blocks.StructBlock, metaclass=CompactBlockMetaclass
+    SparseStructValueMixin,
+    CompactBlockMixin,
+    blocks.StructBlock,
+    metaclass=CompactBlockMetaclass,
 ):
     pass
 

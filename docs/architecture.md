@@ -189,6 +189,8 @@ Design primitives that can be composed into any block:
   `DaisieStructBlock`/`DaisieStreamBlock` bases that serialise blocks as
   registry keys in migrations (see
   [Block serialization in migrations](#block-serialization-in-migrations)).
+- `storage.py` — `SparseStructValueMixin`: omits default-valued struct fields
+  from the stored JSON while `to_python` restores them at runtime.
 - `css.py` — pure functions that turn design values into class strings, plus
   `merge_block_css`.
 - `mjml.py` — email counterpart of `css.py`: turns design values into literal

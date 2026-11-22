@@ -78,8 +78,9 @@ module path and should not be renamed or moved.
 A compact entry is `component name (key) + content + design`:
 
 - the **key** identifies the block class;
-- the **stored value** (in the database) is unchanged - block type plus its
-  value, including design/CSS fields;
+- the **stored value** (in the database) uses sparse storage - block type plus
+  a value where default-valued fields are omitted (see
+  [Sparse storage](#sparse-storage));
 - the **field's top-level block set** (`block_types`) is still recorded in
   full, so adding or removing a top-level block still produces a migration.
 
@@ -87,6 +88,29 @@ Internal changes to a block's fields (adding, removing or reordering a child
 field) no longer produce a migration. This is safe because `StreamField` is a
 `JSONField`: there is no schema/DDL change. The trade-off is that the migration
 is no longer an audit trail for block shape; see the guards below.
+
+### Sparse storage
+
+`DaisieStructBlock` persists only fields that differ from their default
+(`src/wagtail_daisIE/base_blocks/storage.py`). The value is still a normal
+struct at runtime: `StructBlock.to_python` restores omitted fields when the
+JSON is loaded, so the admin form, API representation, search content and the
+`block_css`/MJML builders see the same complete value as before. Struct
+containers are kept even when empty so nested structs hydrate recursively, and
+`ListBlock`/`StreamBlock` children with a non-empty default keep their
+generated item ids stable.
+
+`StreamValue.raw_data`, direct database reads, fixtures and exports therefore
+show a sparse dict; code that inspects raw JSON must use `.get()` rather than
+indexing nested keys. Revisions use the same encoder (`value_to_string` calls
+`get_prep_value`), so new revisions are sparse too. There is no schema change:
+`StreamField` is a `JSONField`, so `makemigrations` stays clean. Existing rows
+shrink as editors re-save them; a project-specific rewrite command is needed to
+compact existing content immediately.
+
+Lazy streams are only compacted once their child blocks are bound: the admin
+binds them through `get_form_state`, but a programmatic save that never touches
+a stream keeps its raw values unchanged.
 
 ### Child palettes do not create migrations
 
