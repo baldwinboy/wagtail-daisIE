@@ -134,6 +134,36 @@ class TestPageAudience:
         response = page.serve(_Request())
         assert response.status_code == 302 and response["Location"] == "tel:+123"
 
+    def test_destination_schemes_are_allowed(self, rules):
+        for scheme, url in (
+            ("http", "http://example.com/next"),
+            ("https", "https://example.com/next"),
+            ("ftp", "ftp://example.com/next"),
+            ("ftps", "ftps://example.com/next"),
+            ("mailto", "mailto:member@example.com"),
+            ("tel", "tel:+123"),
+        ):
+            page = _page(["adults"], denied="redirect", destination=[("link_url", url)])
+            response = page.serve(_Request())
+            assert response.status_code == 302, scheme
+            assert response["Location"] == url, scheme
+
+        page = _page(
+            ["adults"], denied="redirect", destination=[("link_url", "/local/next")]
+        )
+        response = page.serve(_Request())
+        assert response.status_code == 302 and response["Location"] == "/local/next"
+
+    def test_disallowed_scheme_falls_back_to_403(self, rules, caplog):
+        page = _page(
+            ["adults"],
+            denied="redirect",
+            destination=[("link_url", "javascript:alert(1)")],
+        )
+        response = page.serve(_Request())
+        assert response.status_code == 403
+        assert "unsupported scheme 'javascript'" in caplog.text
+
     def test_empty_destination_falls_back_to_403(self, rules):
         response = _page(["adults"], denied="redirect", destination=[]).serve(
             _Request()

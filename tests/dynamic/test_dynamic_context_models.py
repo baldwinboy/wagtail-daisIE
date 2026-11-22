@@ -20,6 +20,7 @@ from wagtail_daisIE.dynamic.registry import (
 )
 from wagtail_daisIE.dynamic.resolvers import (
     ContextBinding,
+    object_edit_url,
     resolve_binding,
     resolve_context_models,
     resolve_object,
@@ -175,6 +176,50 @@ class TestResolution:
         assert url_for_object("javascript:alert(1)") == ""
         assert url_for_object("/ok/") == "/ok/"
 
+    def test_object_edit_url_degrades_when_get_absolute_url_fails(self, caplog):
+        from django.urls import NoReverseMatch
+
+        class Broken:
+            def __str__(self):
+                return "Broken"
+
+            def get_absolute_url(self):
+                raise NoReverseMatch("no route")
+
+        class Missing:
+            def __str__(self):
+                return "Missing"
+
+            def get_absolute_url(self):
+                raise AttributeError("no attribute")
+
+        assert object_edit_url(Broken()) == ""
+        assert object_edit_url(Missing()) == ""
+        assert object_edit_url(object()) == ""
+        assert caplog.text.count("Could not build get_absolute_url()") == 2
+
+        class WithAbsolute:
+            def get_absolute_url(self):
+                return "/detail/1/"
+
+        assert object_edit_url(WithAbsolute()) == "/detail/1/"
+
+    def test_unexpected_resolution_errors_propagate(self, settings):
+        def explode(request, page):
+            raise RuntimeError("boom")
+
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "owner": {
+                "label": "Owner",
+                "model": "auth.User",
+                "source": explode,
+            }
+        }
+        reset_context_models()
+
+        with pytest.raises(RuntimeError):
+            resolve_context_models(_request())
+
     def test_binding_fixed_and_fallback(self):
         user = USER_MODEL.objects.create(username="ada")
         config = get_context_model("owner")
@@ -301,7 +346,12 @@ class TestBindingResultsEndpoint:
         content = binding_results(
             _request(user=staff, query=self._query(q="match", limit="100"))
         ).content.decode()
-        assert content.count("data-daisie-binding-id") <= 20
+        assert content.count("data-daisie-binding-id") == 20
+
+        content = binding_results(
+            _request(user=staff, query=self._query(q="match", limit="0"))
+        ).content.decode()
+        assert content.count("data-daisie-binding-id") == 1
 
     def test_results_respect_configured_queryset(self, settings):
         settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
@@ -334,6 +384,7 @@ class TestBindingResultsEndpoint:
         assert "load@window->w-swap#submitLazy" not in html
         assert 'name="current"' not in html
         assert 'data-w-swap-wait-value="250"' in html
+        assert 'name="limit" value="20"' in html
 
     def test_invalid_selector_is_rejected(self):
         staff = USER_MODEL.objects.create(
@@ -345,6 +396,16 @@ class TestBindingResultsEndpoint:
             )
         )
         assert response.status_code == 400
+
+
+class TestSourcePageResolution:
+    def test_invalid_and_overflow_values_are_ignored(self, caplog):
+        from wagtail_daisIE.dynamic.views import _resolve_source_page
+
+        for raw in ("abc", "-1", str(2**40), "9" * 200):
+            request = RequestFactory().get("/", {"source_page": raw})
+            assert _resolve_source_page(request) is None
+        assert caplog.text.count("Ignoring invalid feed source_page") == 4
 
 
 class TestContextBindingClean:

@@ -12,6 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from wagtail.contrib.forms.forms import FormBuilder
 
 from ..context import get_current_form_context
+from ..dynamic.querysets import call_with_request_page
 from .fields import DaisieFileField, MultipleFileInput
 from .registry import DISPLAY_ATTACHMENTS, DISPLAY_IMAGE, get_form_field_type
 from .widgets_choice import DaisieCheckboxSelectMultiple, DaisieRadioSelect
@@ -54,10 +55,7 @@ def _resolve_choices(spec, field):
             return None
     if not callable(target):
         return None
-    try:
-        raw = target(field, get_current_form_context())
-    except TypeError:
-        raw = target()
+    raw = call_with_request_page(target, field, get_current_form_context())
     return _normalise_choices(raw)
 
 

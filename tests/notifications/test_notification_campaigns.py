@@ -1,10 +1,13 @@
 import itertools
 
 from datetime import datetime, timedelta
+from smtplib import SMTPException
 
 import pytest
 
+from django.core.mail import EmailMultiAlternatives
 from django.core.management import call_command
+from django.template.exceptions import TemplateSyntaxError
 from django.utils import timezone
 
 from wagtail_daisIE.models import DaisyUITheme
@@ -105,6 +108,47 @@ class TestSend:
         assert mailoutbox == []
         assert send_campaign(campaign, force=True)["sent"] == 2
         assert len(mailoutbox) == 2
+
+    def test_delivery_errors_are_recorded(self, monkeypatch):
+        campaign = _campaign()
+
+        def fail_send(self, *args, **kwargs):
+            raise SMTPException("smtp down")
+
+        monkeypatch.setattr(EmailMultiAlternatives, "send", fail_send)
+        stats = send_campaign(campaign)
+
+        assert stats["failed"] == 2
+        assert stats["sent"] == 0
+        assert (
+            CampaignRecipientLog.objects.filter(
+                campaign=campaign, status=CampaignRecipientLog.Status.FAILED
+            ).count()
+            == 2
+        )
+
+    def test_template_errors_are_recorded(self, monkeypatch):
+        campaign = _campaign()
+
+        def fail_render(self, **kwargs):
+            raise TemplateSyntaxError("bad template")
+
+        monkeypatch.setattr(EmailTemplate, "render", fail_render)
+        stats = send_campaign(campaign)
+
+        assert stats["failed"] == 2
+        assert stats["sent"] == 0
+
+    def test_unexpected_errors_propagate(self, monkeypatch):
+        campaign = _campaign()
+
+        def explode(self, **kwargs):
+            raise RuntimeError("boom")
+
+        monkeypatch.setattr(EmailTemplate, "render", explode)
+
+        with pytest.raises(RuntimeError):
+            send_campaign(campaign)
 
     def test_recurrence_and_next_run(self, mailoutbox):
         campaign = _campaign(recurrence=EmailCampaign.Recurrence.WEEKLY)

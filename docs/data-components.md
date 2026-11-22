@@ -378,6 +378,8 @@ Three extras cover the rest:
 * **`autocomplete: true`** (on a `multi` choice filter) renders the searchable
   multi-select control instead of checkbox buttons — the same widget used by the
   `tags`/`languages` form-field types. It works with or without JavaScript.
+  `type: "autocomplete"` is accepted as a shorthand for `type: "choice"` with
+  `autocomplete: true`.
 * **`choice_limit`** — caps how many choices are rendered for that filter.
   Defaults to `100` for choice filters and `20` for autocomplete filters, and
   is capped by `WAGTAIL_DAISIE_FEED_MAX_LIMIT`. Selected values outside the
@@ -391,6 +393,12 @@ Three extras cover the rest:
 * **`sort`** — a `choice`-style filter whose option values are `order_by`
   expressions; the visitor's selection overrides the Feed's **Order by** when
   that filter is placed on the feed.
+
+Filter declarations are validated by a system check (unknown types, missing
+fields, invalid search fields, non-positive `choice_limit`, and unresolvable
+`query` callables). An invalid declaration is skipped with a warning when the
+filterset is built, so one bad filter never disables the others; invalid user
+input skips only the affected filter.
 
 Each selected filter can be styled individually, and the controls offered
 depend on the filter type:

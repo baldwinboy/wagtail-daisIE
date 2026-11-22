@@ -172,6 +172,49 @@ class TestBuilder:
         result = create(field, {"required": False})
         assert list(result.choices) == [("a", "Alpha"), ("b", "Bravo")]
 
+    def test_choices_callback_is_invoked_exactly_once(self, settings):
+        calls = []
+
+        def choices(field, context):
+            calls.append((field, context))
+            return [("a", "Alpha")]
+
+        settings.WAGTAIL_DAISIE_FORM_FIELD_TYPES = {
+            "tags": {
+                "label": "Tags",
+                "field": "django.forms.MultipleChoiceField",
+                "widget": "wagtail_daisIE.widgets.DaisieAutocompleteSelectMultiple",
+                "choices": choices,
+            }
+        }
+        reset_form_field_types()
+
+        field = _FakeField()
+        field.field_type = "tags"
+        create = DaisyUIFormBuilder([]).get_create_field_function("tags")
+        create(field, {"required": False})
+
+        assert len(calls) == 1
+        assert calls[0][0] is field
+
+    def test_zero_argument_choices_callback_is_supported(self, settings):
+        settings.WAGTAIL_DAISIE_FORM_FIELD_TYPES = {
+            "tags": {
+                "label": "Tags",
+                "field": "django.forms.MultipleChoiceField",
+                "widget": "wagtail_daisIE.widgets.DaisieAutocompleteSelectMultiple",
+                "choices": lambda: [("a", "Alpha")],
+            }
+        }
+        reset_form_field_types()
+
+        field = _FakeField()
+        field.field_type = "tags"
+        create = DaisyUIFormBuilder([]).get_create_field_function("tags")
+        result = create(field, {"required": False})
+
+        assert list(result.choices) == [("a", "Alpha")]
+
     def test_registry_factory_is_supported(self):
         field = _FakeField()
         field.field_type = "multifile"

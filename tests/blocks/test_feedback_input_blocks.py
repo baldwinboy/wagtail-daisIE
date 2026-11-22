@@ -2,6 +2,8 @@ import re
 
 import pytest
 
+from django.contrib.auth import get_user_model
+
 from wagtail_daisIE.blocks.feedback import (
     ProgressBlock,
     RadialProgressBlock,
@@ -15,10 +17,20 @@ from wagtail_daisIE.blocks.inputs import (
     RatingBlock,
     SelectBlock,
     ToggleBlock,
+    _model_autocomplete_options,
 )
+from wagtail_daisIE.dynamic.registry import reset_context_models
 
 
 pytestmark = pytest.mark.django_db
+
+USER_MODEL = get_user_model()
+
+
+@pytest.fixture(autouse=True)
+def _registry_reset():
+    yield
+    reset_context_models()
 
 
 class TestFeedbackBlocks:
@@ -122,6 +134,62 @@ class TestInputBlocks:
         assert "data-daisyui-autocomplete" in html
         assert "input-primary" in html
         assert "Pick some" in html
+
+
+class TestModelAutocompleteOptions:
+    def _configure(self, settings, **config):
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "user": {"label": "User", "model": "auth.User", **config}
+        }
+        reset_context_models()
+
+    def test_uses_configured_queryset_and_fields(self, settings):
+        self._configure(
+            settings,
+            queryset=lambda request, page: USER_MODEL.objects.filter(is_staff=True),
+        )
+        staff = USER_MODEL.objects.create(username="staff", is_staff=True)
+        USER_MODEL.objects.create(username="member")
+
+        options = _model_autocomplete_options("user", None, None, "pk", "username")
+
+        assert options == [{"value": staff.pk, "label": "staff"}]
+
+    def test_options_are_capped_and_ordered(self, settings):
+        self._configure(settings)
+        for index in range(105):
+            USER_MODEL.objects.create(username=f"user-{index:03d}")
+
+        options = _model_autocomplete_options("user", None, None, "pk", "username")
+
+        assert len(options) == 100
+        assert [option["label"] for option in options] == [
+            f"user-{index:03d}" for index in range(100)
+        ]
+
+    def test_custom_ordering_is_preserved(self, settings):
+        self._configure(
+            settings,
+            queryset=lambda request, page: USER_MODEL.objects.order_by("-username"),
+        )
+        USER_MODEL.objects.create(username="alpha")
+        USER_MODEL.objects.create(username="zeta")
+
+        options = _model_autocomplete_options("user", None, None, "pk", "username")
+
+        assert [option["label"] for option in options] == ["zeta", "alpha"]
+
+    def test_invalid_field_names_fall_back_and_warn(self, settings, caplog):
+        self._configure(settings)
+        user = USER_MODEL.objects.create(username="ada")
+
+        options = _model_autocomplete_options(
+            "user", None, None, "does_not_exist", "also_missing"
+        )
+
+        assert options == [{"value": user.pk, "label": "ada"}]
+        assert "does_not_exist" in caplog.text
+        assert "also_missing" in caplog.text
 
 
 def _helper_span(html):

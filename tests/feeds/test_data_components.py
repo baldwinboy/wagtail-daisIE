@@ -224,6 +224,56 @@ class TestFilters:
             "staffer",
         ]
 
+    def test_autocomplete_type_filters_like_choice(self, settings):
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "staff": {
+                "label": "Staff",
+                "model": "auth.User",
+                "filters": {
+                    "groups": {
+                        "type": "autocomplete",
+                        "multi": True,
+                        "field": "username",
+                        "choices": [],
+                    }
+                },
+            }
+        }
+        reset_context_models()
+        config = get_context_model("staff")
+        USER_MODEL.objects.create(username="ada")
+        USER_MODEL.objects.create(username="bob")
+
+        filtered = apply_filters(
+            USER_MODEL.objects.all(),
+            config,
+            QueryDict("filter_groups=ada"),
+        )
+        assert list(filtered.values_list("username", flat=True)) == ["ada"]
+
+    def test_one_invalid_filter_does_not_disable_valid_filters(self, settings):
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "staff": {
+                "label": "Staff",
+                "model": "auth.User",
+                "filters": {
+                    "bad": {"type": "choice", "field": "does_not_exist"},
+                    "active": {"type": "boolean", "field": "is_active"},
+                },
+            }
+        }
+        reset_context_models()
+        config = get_context_model("staff")
+        USER_MODEL.objects.create(username="active", is_active=True)
+        USER_MODEL.objects.create(username="inactive", is_active=False)
+
+        filtered = apply_filters(
+            USER_MODEL.objects.all(),
+            config,
+            QueryDict("filter_active=0"),
+        )
+        assert list(filtered.values_list("username", flat=True)) == ["inactive"]
+
 
 _feed_seq = itertools.count()
 
@@ -752,7 +802,7 @@ class TestCountlessPagination:
         assert list(page_obj) == []
         assert page_obj.has_next() is False
 
-    def test_stock_fallback_performs_one_count_query(self, monkeypatch):
+    def test_stock_fallback_performs_one_count_query(self, monkeypatch, caplog):
         from django.db import connection
         from django.test.utils import CaptureQueriesContext
 
@@ -773,6 +823,21 @@ class TestCountlessPagination:
         assert len(counts) == 1
         assert total == 1
         assert [user.username for user in page_obj] == ["ada"]
+        assert caplog.text.count("CountlessPaginator rejected") == 1
+
+    def test_page_errors_are_not_retried(self, monkeypatch):
+        from wagtail_daisIE.dynamic.feeds import CountlessPaginator
+
+        calls = {"count": 0}
+
+        def explode(self, number):
+            calls["count"] += 1
+            raise TypeError("bad page")
+
+        monkeypatch.setattr(CountlessPaginator, "get_page", explode)
+        with pytest.raises(TypeError):
+            paginate_queryset(USER_MODEL.objects.all(), 2, 1)
+        assert calls["count"] == 1
 
 
 class TestFeedPagination:
@@ -1308,3 +1373,58 @@ class TestFilterErrorHandling:
         feed.save()
         data = render_feed(feed, RequestFactory().get("/", {"filter_broken": "x"}))
         assert ">ada<" in data["items_html"]
+
+    def test_one_bad_filter_keeps_the_others_and_names_it(self, settings, caplog):
+        from django.core.exceptions import FieldError
+
+        def explode(queryset, params, key):
+            raise FieldError("bad filter")
+
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "user": {
+                "label": "User",
+                "model": "auth.User",
+                "filters": {
+                    "broken": {
+                        "type": "choice",
+                        "field": "username",
+                        "query": explode,
+                    },
+                    "active": {"type": "boolean", "field": "is_active"},
+                },
+            }
+        }
+        reset_context_models()
+        config = get_context_model("user")
+        USER_MODEL.objects.create(username="active", is_active=True)
+        USER_MODEL.objects.create(username="inactive", is_active=False)
+
+        filtered, filterset = apply_queryset_filters(
+            USER_MODEL.objects.all(),
+            config,
+            QueryDict("filter_broken=x&filter_active=0"),
+        )
+        assert filterset is not None
+        assert list(filtered.values_list("username", flat=True)) == ["inactive"]
+        assert "filter 'broken'" in caplog.text or "'broken'" in caplog.text
+
+    def test_invalid_filter_input_is_named_in_a_warning(self, settings, caplog):
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "user": {
+                "label": "User",
+                "model": "auth.User",
+                "filters": {"joined": {"type": "date", "field": "date_joined"}},
+            }
+        }
+        reset_context_models()
+        config = get_context_model("user")
+        USER_MODEL.objects.create(username="ada")
+
+        filtered, filterset = apply_queryset_filters(
+            USER_MODEL.objects.all(),
+            config,
+            QueryDict("filter_joined=not-a-date"),
+        )
+        assert filterset is not None
+        assert list(filtered.values_list("username", flat=True)) == ["ada"]
+        assert "filter 'joined'" in caplog.text or "'joined'" in caplog.text

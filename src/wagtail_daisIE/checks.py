@@ -158,6 +158,25 @@ def check_action_fields(app_configs, **kwargs):
 
 
 @register()
+def check_feed_filters(app_configs, **kwargs):
+    """Validate ``filters`` declared on configured context models."""
+    from .dynamic.filters import validate_filter_spec
+    from .dynamic.registry import get_context_models
+
+    errors = []
+    for model_key, config in get_context_models(use_cache=False).items():
+        for filter_key, spec in config.get_filters().items():
+            for message in validate_filter_spec(config, filter_key, spec):
+                errors.append(
+                    Error(
+                        f"Context model {model_key!r} filter {filter_key!r}: {message}",
+                        id="wagtail_daisIE.E003",
+                    )
+                )
+    return errors
+
+
+@register()
 def check_detail_page_configs(app_configs, **kwargs):
     """Validate ``WAGTAIL_DAISIE_DETAIL_PAGES`` without database access."""
     from .detail_pages.exceptions import DetailPageConfigurationError

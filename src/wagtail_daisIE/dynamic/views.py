@@ -91,15 +91,8 @@ def _add_confirmation(request):
 #: ``target``/``panel`` must be simple id selectors, e.g. ``#form_fields-0-object_id``.
 _TARGET_SELECTOR = re.compile(r"#[A-Za-z0-9_-]+")
 
-
-def _configured_models():
-    """Return the set of models configured as context models."""
-    models = set()
-    for config in get_context_models().values():
-        model = config.model
-        if model is not None:
-            models.add(model)
-    return models
+#: Maximum number of binding-search results, shared by the client and server.
+BINDING_RESULTS_LIMIT = 20
 
 
 def _config_for_model(model):
@@ -124,7 +117,8 @@ def binding_results(request):
 def _binding_results(request):
     """Authenticated search path for context binding instances."""
     model = resolve_model(request.GET.get("model", ""))
-    if model is None or model not in _configured_models():
+    config = _config_for_model(model) if model is not None else None
+    if config is None:
         raise Http404
 
     target = request.GET.get("target", "")
@@ -132,15 +126,13 @@ def _binding_results(request):
     if not (_TARGET_SELECTOR.fullmatch(target) and _TARGET_SELECTOR.fullmatch(panel)):
         return HttpResponseBadRequest("Invalid selector")
 
-    config = _config_for_model(model)
-
     query = (request.GET.get("q") or "").strip()
 
     try:
-        limit = int(request.GET.get("limit", 20) or 20)
+        limit = int(request.GET.get("limit", BINDING_RESULTS_LIMIT))
     except (TypeError, ValueError):
-        limit = 20
-    limit = max(1, min(limit, 20))
+        limit = BINDING_RESULTS_LIMIT
+    limit = max(1, min(limit, BINDING_RESULTS_LIMIT))
 
     results = model_options(config, request=request, query=query, limit=limit)
 
@@ -205,7 +197,7 @@ def _resolve_source_page(request):
             source_page = Page.objects.filter(pk=page_pk).first()
             if source_page is not None:
                 source_page = source_page.specific
-        except (TypeError, ValueError, OverflowError, Page.DoesNotExist):
+        except (TypeError, ValueError, OverflowError):
             logger.warning(
                 "Ignoring invalid feed source_page parameter %r", raw_source_page
             )

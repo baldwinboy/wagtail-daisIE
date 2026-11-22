@@ -113,21 +113,14 @@ def paginate_queryset(queryset, per_page, number):
         paginator = CountlessPaginator(queryset, per_page)
     except TypeError as exc:
         logger.warning(
-            "CountlessPaginator rejected; falling back to Paginator: %s", exc
+            "CountlessPaginator rejected; falling back to Paginator: %s",
+            exc,
+            extra={"per_page": per_page},
         )
         paginator = Paginator(queryset, per_page)
         page_obj = paginator.get_page(number)
         return page_obj, paginator.count
-    try:
-        page_obj = paginator.get_page(number)
-    except TypeError as exc:
-        logger.warning(
-            "CountlessPaginator rejected; falling back to Paginator: %s", exc
-        )
-        paginator = Paginator(queryset, per_page)
-        page_obj = paginator.get_page(number)
-        return page_obj, paginator.count
-    return page_obj, None
+    return paginator.get_page(number), None
 
 
 FILTER_TYPES = (
@@ -407,23 +400,52 @@ def bind_filters(queryset, config, params, request=None):
         return None
     try:
         return filterset_class(data=params, queryset=queryset, request=request)
-    except (FieldError, TypeError, ValueError) as exc:
+    except (TypeError, ValueError) as exc:
         logger.warning("Ignoring invalid feed filters: %s", exc)
         return None
 
 
+def _filter_key(name: str) -> str:
+    return name.removeprefix("filter_")
+
+
+def _apply_filterset(filterset):
+    """Apply each bound filter in turn, isolating one bad filter.
+
+    django-filter evaluates every filter in one expression, so a single
+    invalid lookup would discard the whole filterset. Applying them one at a
+    time keeps valid filters working and names the filter that failed.
+    """
+    queryset = filterset.queryset.all()
+    if not filterset.is_bound:
+        return queryset
+    form = filterset.form
+    for name, errors in form.errors.items():
+        logger.warning(
+            "Ignoring invalid feed filter %r: %s",
+            _filter_key(name),
+            "; ".join(str(error) for error in errors),
+        )
+    for name, filter_obj in filterset.filters.items():
+        if name not in form.cleaned_data:
+            continue
+        try:
+            queryset = filter_obj.filter(queryset, form.cleaned_data[name])
+        except (FieldError, TypeError, ValueError) as exc:
+            logger.warning(
+                "Ignoring invalid feed filter %r: %s", _filter_key(name), exc
+            )
+    return queryset
+
+
 def apply_queryset_filters(queryset, config, params, request=None):
-    """Return ``(filtered_queryset, filterset)`` with guarded evaluation."""
+    """Return ``(filtered_queryset, filterset)`` with per-filter isolation."""
     if params is None:
         return queryset, None
     filterset = bind_filters(queryset, config, params, request=request)
     if filterset is None:
         return queryset, None
-    try:
-        return filterset.qs, filterset
-    except (FieldError, TypeError, ValueError) as exc:
-        logger.warning("Ignoring invalid feed filters: %s", exc)
-        return queryset, filterset
+    return _apply_filterset(filterset), filterset
 
 
 def apply_filters(queryset, config, params, request=None):

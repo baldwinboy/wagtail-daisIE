@@ -869,246 +869,7 @@ through the repository handover path.
 
 ---
 
-# Epic 4 — Correctness hardening
-
-**Outcome:** misconfiguration fails fast, confirmations cannot render empty,
-redirects accept every stored URL scheme, binding-search limits agree, and the
-remaining broad exception paths are narrowed.
-
-## Status overview
-
-| ID | Story | Status | Blocked by |
-|---|---|---|---|
-| CH-1 | Fail fast on invalid feed filters and accept autocomplete filters | Ready | — |
-| CH-2 | Detect an empty saved confirmation as “no confirmation” | Ready | — |
-| CH-3 | Harden audience-denied redirect construction and schemes | Ready | — |
-| CH-4 | Bound and centralise model-autocomplete block options | Ready | — |
-| CH-5 | Narrow exception handling in resolution, pagination, forms and campaigns | Ready | — |
-| CH-6 | Align binding-search limits and remove redundant endpoint guards | Ready | — |
-
----
-
-## CH-1 — Fail fast on invalid feed filters and accept autocomplete filters
-
-**User story:** As a maintainer, I want invalid feed filter configuration to be
-reported and isolated, so one bad filter cannot silently disable every filter in
-a feed.
-
-**Required task:**
-- Reject or normalise `type: "autocomplete"` in `dynamic/filters.py`; treat it as
-  `choice` with `autocomplete: true`, matching the documented configuration.
-- Validate each filter spec in `checks.py`: supported type, existing model field,
-  existing search fields, positive `choice_limit`, and `query` callables
-  resolving to callables.
-- Validate filter specs when building the cached `FilterSet`; skip only the
-  invalid filter with a structured warning, never drop the whole filterset.
-- Narrow `apply_queryset_filters` so unexpected `FieldError` is surfaced with the
-  filter name instead of silently returning an unfiltered queryset.
-- Add regression tests for a missing field, `type: autocomplete`, unknown type,
-  invalid request value, and one-invalid-one-valid filter configuration.
-
-**Acceptance criteria:**
-- [ ] A filter spec with an unknown type or missing field is reported by a system
-      check.
-- [ ] `type: autocomplete` filters the queryset exactly like `type: choice` with
-      `autocomplete: true`.
-- [ ] One invalid filter spec does not disable the remaining valid filters.
-- [ ] Invalid user input only skips the affected filter and logs a warning naming
-      it.
-- [ ] No configured filter can silently become a no-op.
-- [ ] Tests cover every branch above.
-
-**Expected file changes:**
-- `src/wagtail_daisIE/dynamic/filters.py`
-- `src/wagtail_daisIE/dynamic/feeds.py`
-- `src/wagtail_daisIE/checks.py`
-- `tests/core/test_checks.py`
-- `tests/feeds/test_data_components.py`
-- `docs/data-components.md`
-
-**Blocking stories:** none.
-
-**Current status:** **Ready**.
-
----
-
-## CH-2 — Detect an empty saved confirmation as “no confirmation”
-
-**User story:** As an editor, I want a confirmation I added but left blank to
-behave like no confirmation, so an empty dialog is never rendered.
-
-**Required task:**
-- Replace `bool(confirm_value)` with the existing meaningful-value test used by
-  `_legacy_stream_value`.
-- Reuse one helper for stream, dict and legacy confirmation shapes.
-- Add a regression test for a one-item stream whose fields are all empty, in both
-  action button and action form paths.
-- Keep the genuine “configured dialog/alert” cases unchanged.
-
-**Acceptance criteria:**
-- [ ] A one-item stream of empty confirmation fields renders no dialog and no
-      alert values.
-- [ ] A populated confirmation still renders title, body, buttons and alert
-      values.
-- [ ] Legacy empty confirmation dicts still render nothing.
-- [ ] Tests cover button and form paths.
-
-**Expected file changes:**
-- `src/wagtail_daisIE/dynamic/action_blocks.py`
-- `tests/dynamic/test_action_blocks.py`
-
-**Blocking stories:** none.
-
-**Current status:** **Ready**.
-
----
-
-## CH-3 — Harden audience-denied redirect construction and schemes
-
-**User story:** As an admin, I want every destination the link block accepts to
-redirect without a server error.
-
-**Required task:**
-- Move `_AudienceDeniedRedirect` to module scope.
-- Align `allowed_schemes` with `URLOrAbsolutePathField`/Wagtail’s URL validator
-  (include `ftps`, drop the redundant empty scheme).
-- Return the 403 page when the destination scheme is not allowed, logging the
-  rejection, instead of raising `DisallowedRedirect`.
-- Add tests for `http`, `https`, relative paths, `mailto`, `tel`, `ftp`, `ftps`
-  and a disallowed scheme.
-
-**Acceptance criteria:**
-- [ ] An `ftps://` destination redirects successfully.
-- [ ] A disallowed scheme falls back to the 403 page without a 500.
-- [ ] Relative paths and dynamic destinations still redirect.
-- [ ] No redirect-response class is created per request.
-- [ ] Tests cover every scheme.
-
-**Expected file changes:**
-- `src/wagtail_daisIE/base_blocks/audience.py`
-- `tests/core/test_page_audience.py`
-
-**Blocking stories:** none.
-
-**Current status:** **Ready**.
-
----
-
-## CH-4 — Bound and centralise model-autocomplete block options
-
-**User story:** As an editor, I want autocomplete block options to use the
-configured queryset safely and stay bounded on large tables.
-
-**Required task:**
-- Replace the inline queryset code with `dynamic.querysets.base_queryset`.
-- Apply a documented cap (the feed `choice_limit` default of 100) and order
-  results deterministically.
-- Validate `value_field` and `label_field` against the model; log and fall back
-  to `pk`/`__str__` on invalid names.
-- Keep `select_related`/`prefetch_related` from the context model config.
-- Add tests for custom querysets, eager loading, cap, ordering and invalid field
-  names.
-
-**Acceptance criteria:**
-- [ ] Options honour the configured queryset and eager loading.
-- [ ] Results are capped and ordered.
-- [ ] Invalid `value_field`/`label_field` names do not silently produce blanks.
-- [ ] No unbounded table iteration remains.
-- [ ] Tests cover the branches above.
-
-**Expected file changes:**
-- `src/wagtail_daisIE/blocks/inputs.py`
-- `src/wagtail_daisIE/dynamic/querysets.py`
-- `tests/blocks/test_feedback_input_blocks.py`
-- `tests/dynamic/test_dynamic_context_models.py`
-
-**Blocking stories:** none.
-
-**Current status:** **Ready**.
-
----
-
-## CH-5 — Narrow exception handling in resolution, pagination, forms and campaigns
-
-**User story:** As a maintainer, I want programming errors to surface while
-expected failures degrade predictably.
-
-**Required task:**
-- Add one `object_edit_url(obj)` helper for `get_absolute_url()` and use it in
-  `dynamic/blocks.py` and `dynamic/resolvers.py`; catch only
-  `NoReverseMatch`/`AttributeError`, log at warning.
-- Narrow `resolve_binding`’s catch to documented resolution exceptions; do not
-  convert arbitrary programming errors into `None`.
-- Deduplicate the two pagination fallbacks; keep one fallback around
-  `CountlessPaginator` construction only, with a structured warning, and never
-  retry `get_page`.
-- Replace `forms/builder.py`’s `except TypeError` callback retry with signature
-  inspection (reuse `call_with_request_page`).
-- In `notifications/campaigns.py`, catch only delivery/template exceptions per
-  recipient; let unexpected errors propagate and fail the campaign loudly.
-- Add tests proving each path logs and continues, or raises, as specified.
-
-**Acceptance criteria:**
-- [ ] No `except Exception` remains in the listed resolution, pagination,
-      form-callback or campaign paths.
-- [ ] A broken `get_absolute_url` logs and omits only the edit link.
-- [ ] Pagination makes one count query at most and logs one warning if the
-      countless path is rejected.
-- [ ] User callbacks are invoked exactly once.
-- [ ] Unexpected campaign errors are not swallowed.
-- [ ] Tests cover each path.
-
-**Expected file changes:**
-- `src/wagtail_daisIE/dynamic/blocks.py`
-- `src/wagtail_daisIE/dynamic/resolvers.py`
-- `src/wagtail_daisIE/dynamic/feeds.py`
-- `src/wagtail_daisIE/forms/builder.py`
-- `src/wagtail_daisIE/notifications/campaigns.py`
-- `tests/dynamic/test_dynamic_context_models.py`
-- `tests/feeds/test_data_components.py`
-- `tests/notifications/test_notification_campaigns.py`
-
-**Blocking stories:** none.
-
-**Current status:** **Ready**.
-
----
-
-## CH-6 — Align binding-search limits and remove redundant endpoint guards
-
-**User story:** As a maintainer, I want the client and server to agree on search
-limits and the endpoint to have one permission/filter path.
-
-**Required task:**
-- Decide and document one limit policy (client requests 20 or up to 50; server
-  enforces the same maximum).
-- Update `context_binding_form.html` and `dynamic/views.py` to the same value.
-- Remove `_configured_models()`; use `_config_for_model()` returning `None` as the
-  single rejection path.
-- Remove the unreachable `Page.DoesNotExist` from `_resolve_source_page`.
-- Add tests for the limit boundary, unconfigured model and invalid/overflow
-  `source_page`.
-
-**Acceptance criteria:**
-- [ ] Client and server use one documented result limit.
-- [ ] Unconfigured models return 404 through one guard.
-- [ ] Invalid and overflow `source_page` values are ignored with a warning.
-- [ ] No unreachable exception remains.
-- [ ] Tests cover the boundaries.
-
-**Expected file changes:**
-- `src/wagtail_daisIE/dynamic/views.py`
-- `src/wagtail_daisIE/templates/wagtail_daisIE/admin/context_binding_form.html`
-- `tests/dynamic/test_dynamic_context_models.py`
-- `docs/context-models.md`
-
-**Blocking stories:** none.
-
-**Current status:** **Ready**.
-
----
-
-# Epic 5 — Close acceptance gaps in completed stories
+# Epic 4 — Close acceptance gaps in completed stories
 
 **Outcome:** UI-3, UI-4, UI-5, FL-1, FL-3, FL-4, TS-2 and the UI-1/FD-4
 evidence match their roadmap acceptance criteria exactly.
@@ -1352,7 +1113,7 @@ restrict the help panel as promised.
 
 ---
 
-# Epic 6 — Refactor for DRY, SOLID and KISS
+# Epic 5 — Refactor for DRY, SOLID and KISS
 
 **Outcome:** feed rendering, filter selection, field layout and action helpers
 each have one implementation, without changing observable behaviour.
@@ -1636,7 +1397,7 @@ explicit.
 
 ---
 
-# Epic 7 — Remove dead and unreachable code
+# Epic 6 — Remove dead and unreachable code
 
 **Outcome:** no maintained symbol, setting or template is unreachable, and no
 documented helper lacks a consumer or documentation.
@@ -1837,7 +1598,7 @@ documented and tested, or removed.
 
 ---
 
-# Epic 8 — Test suite hygiene
+# Epic 7 — Test suite hygiene
 
 **Outcome:** the suite keeps only tests that guard package-maintained
 complexity, shares fixtures, and produces trustworthy signals.
@@ -2017,7 +1778,7 @@ tested.
 
 ---
 
-# Epic 9 — Roadmap and documentation reconciliation
+# Epic 8 — Roadmap and documentation reconciliation
 
 **Outcome:** the roadmap and docs describe exactly what exists, and generated
 assets are committed deliberately.
@@ -2226,4 +1987,3 @@ DC-1..DC-5, TH-1..TH-5, RM-1..RM-3.
 16. **V-1** last.
 
 ---
-

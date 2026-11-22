@@ -29,7 +29,14 @@ class _PermissiveMultipleChoiceField(forms.MultipleChoiceField):
         return True
 
 
-class FeedMultipleChoiceFilter(filters.MultipleChoiceFilter):
+class FeedMultipleChoiceFilter(filters.Filter):
+    """A multi-value filter that applies ``field__in=<values>``.
+
+    ``filters.MultipleChoiceFilter`` would OR one predicate per value,
+    which mishandles string values; the base ``Filter`` applies the whole
+    list to ``__in`` instead.
+    """
+
     field_class = _PermissiveMultipleChoiceField
 
 
@@ -69,6 +76,76 @@ def _resolve_query(query):
     return query if callable(query) else None
 
 
+def normalise_filter_spec(spec: dict) -> dict:
+    """Return a canonical filter spec.
+
+    ``type: "autocomplete"`` is a documented shorthand for a choice filter
+    with ``autocomplete: true``; normalising here keeps every consumer (the
+    filterset, the UI definitions and the system checks) in agreement.
+    """
+    normalised = dict(spec or {})
+    if normalised.get("type") == "autocomplete":
+        normalised["type"] = "choice"
+        normalised["autocomplete"] = True
+    return normalised
+
+
+def _valid_model_field(model: object, name: str) -> bool:
+    """Return whether ``name`` resolves to a field on ``model`` (lookups allowed)."""
+    if model is None or not name:
+        return True
+    base = str(name).split("__", 1)[0]
+    if base == "pk":
+        return True
+    try:
+        model._meta.get_field(base)
+    except FieldDoesNotExist:
+        return False
+    return True
+
+
+def validate_filter_spec(config: object, key: str, spec: dict) -> list[str]:
+    """Return a list of problems with one filter spec (empty when valid)."""
+    from .feeds import FILTER_TYPES
+
+    spec = normalise_filter_spec(spec)
+    problems = []
+    filter_type = spec.get("type", "choice")
+    if filter_type not in FILTER_TYPES:
+        return [f"unsupported filter type {filter_type!r}"]
+
+    query = spec.get("query")
+    if query is not None:
+        if _resolve_query(query) is None:
+            problems.append("'query' must resolve to a callable")
+    else:
+        field = spec.get("field")
+        if filter_type == "search":
+            fields = spec.get("fields") or ([field] if field else [])
+            if isinstance(fields, str):
+                fields = [fields]
+            if not fields:
+                problems.append("search filters need 'fields' or 'field'")
+            for name in fields:
+                if not _valid_model_field(config.model, name):
+                    problems.append(f"unknown field {name!r}")
+        elif filter_type != "sort":
+            if not field:
+                problems.append(f"{filter_type} filters need 'field'")
+            elif not _valid_model_field(config.model, field):
+                problems.append(f"unknown field {field!r}")
+
+    choice_limit = spec.get("choice_limit")
+    if choice_limit is not None:
+        try:
+            valid_limit = int(choice_limit) > 0
+        except (TypeError, ValueError):
+            valid_limit = False
+        if not valid_limit:
+            problems.append("'choice_limit' must be a positive integer")
+    return problems
+
+
 def build_filterset(config):
     """Build a cached, dynamic FilterSet for a context model."""
 
@@ -76,7 +153,17 @@ def build_filterset(config):
     attrs = {}
     search_specs = []
 
-    for key, spec in config.get_filters().items():
+    for key, raw_spec in config.get_filters().items():
+        spec = normalise_filter_spec(raw_spec)
+        problems = validate_filter_spec(config, key, spec)
+        if problems:
+            logger.warning(
+                "Skipping invalid feed filter %r on context model %r: %s",
+                key,
+                getattr(config, "key", None),
+                "; ".join(problems),
+            )
+            continue
         filter_type = spec.get("type", "choice")
         if filter_type == "sort":
             continue
@@ -129,6 +216,8 @@ def build_filterset(config):
                 fields = spec.get("fields") or (
                     [spec.get("field")] if spec.get("field") else []
                 )
+                if isinstance(fields, str):
+                    fields = [fields]
                 if not fields:
                     continue
                 condition = Q()

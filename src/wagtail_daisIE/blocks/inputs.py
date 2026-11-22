@@ -7,8 +7,10 @@ form and a form page stay visually consistent.
 
 from __future__ import annotations
 
+import logging
 import re
 
+from django.core.exceptions import FieldDoesNotExist
 from django.core.validators import validate_slug
 from django.utils.translation import gettext_lazy as _
 from wagtail import blocks
@@ -64,6 +66,9 @@ from ..choices.inputs import (
 from ..widgets import DaisyUISwatchWidget
 
 
+logger = logging.getLogger(__name__)
+
+
 def _split_options(value):
     if not value:
         return []
@@ -97,26 +102,54 @@ def _expand_option_ranges(value):
     return options
 
 
-def _model_autocomplete_options(key, request, page, value_field, label_field):
-    """Return ``[{value,label}]`` for a configured context model's queryset."""
+def _model_autocomplete_field(model: object, raw: str, default: str) -> str:
+    """Resolve a configured field name, falling back to ``default``."""
+    name = (raw or "").strip() or default
+    if name in ("pk", "__str__"):
+        return name
+    try:
+        model._meta.get_field(name)
+    except FieldDoesNotExist:
+        logger.warning(
+            "Autocomplete block references unknown field %r on %s; using %r.",
+            name,
+            model._meta.label,
+            default,
+        )
+        return default
+    return name
+
+
+def _model_autocomplete_options(
+    key: str, request, page, value_field: str, label_field: str
+) -> list[dict]:
+    """Return bounded, deterministically ordered options for a context model.
+
+    The configured queryset (including its eager loading) is used, ordered by
+    ``pk`` unless it already defines an order, and capped at the feed's default
+    ``choice_limit`` so large tables never render unbounded option lists.
+    """
+    from ..dynamic.feeds import DEFAULT_CHOICE_LIMIT
+    from ..dynamic.querysets import base_queryset
     from ..dynamic.registry import get_context_model
 
     config = get_context_model(key)
     if config is None or config.model is None:
         return []
-    queryset = config.get_queryset(request, page)
+    queryset = base_queryset(config, request, page)
     if queryset is None:
-        queryset = config.model._default_manager.all()
-    label_field = (label_field or "").strip()
-    value_field = (value_field or "pk").strip() or "pk"
+        return []
+
+    model = config.model
+    value_field = _model_autocomplete_field(model, value_field, "pk")
+    label_field = _model_autocomplete_field(model, label_field, "__str__")
+    if not queryset.ordered:
+        queryset = queryset.order_by("pk")
+
     options = []
-    for obj in queryset:
+    for obj in queryset[:DEFAULT_CHOICE_LIMIT]:
         value = obj.pk if value_field == "pk" else getattr(obj, value_field, "")
-        label = (
-            str(obj)
-            if label_field in ("", "__str__")
-            else getattr(obj, label_field, "")
-        )
+        label = str(obj) if label_field == "__str__" else getattr(obj, label_field, "")
         options.append({"value": value, "label": label})
     return options
 

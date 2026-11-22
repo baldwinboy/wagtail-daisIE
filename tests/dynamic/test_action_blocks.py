@@ -296,6 +296,53 @@ def test_legacy_confirmation_bulk_conversion():
     assert [len(value) for value in alerts] == [1, 0]
 
 
+def _empty_stream_confirmation():
+    return [{"type": "item", "value": {}}]
+
+
+def test_empty_stream_confirmation_renders_no_dialog():
+    block = ActionButtonBlock()
+    value = block.to_python(
+        {
+            "text": "Run",
+            "confirm": _empty_stream_confirmation(),
+            "design": {},
+            "audience": {},
+        }
+    )
+    assert len(value["confirm"]) == 1
+    assert "daisie-action-confirm-" not in block.render(value)
+
+
+def test_empty_stream_confirmation_renders_no_alert():
+    block = ActionBlock()
+    value = block.to_python(
+        {
+            "action": "demo",
+            "button": {"text": "Run", "design": {}, "audience": {}},
+            "confirmation": _empty_stream_confirmation(),
+        }
+    )
+    assert len(value["confirmation"]) == 1
+    html = block.render(value, context={"audience_allowed": True})
+    assert 'name="daisie_message"' not in html
+
+
+def test_action_form_empty_stream_confirmation_renders_no_alert():
+    block = ActionFormBlock()
+    context = block.get_context(
+        {
+            "action": "demo",
+            "fields": [],
+            "button": {},
+            "behaviour": "inline",
+            "confirmation": _empty_stream_confirmation(),
+        }
+    )
+    assert context["has_confirmation"] is False
+    assert context["message_text"] == ""
+
+
 def test_confirm_dialog_header_and_body_blocks():
     block = ActionButtonBlock()
     value = block.to_python(

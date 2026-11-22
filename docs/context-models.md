@@ -187,6 +187,9 @@ The instance picker is a searchable chooser: type to filter, use **Show all**
 to browse (up to 500 results), and use the arrow keys and Enter to select. It is
 a labelled combobox and works with the keyboard alone.
 
+The admin binding-search endpoint caps every response at 20 results; the
+requested `limit` is clamped to that same maximum and the chooser requests it.
+
 ### Saved bindings
 
 Specific-instance bindings render their currently selected value server-side.

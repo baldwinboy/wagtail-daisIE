@@ -19,6 +19,7 @@ from .registry import (
     get_context_models,
     get_context_models_help_state,
 )
+from .resolvers import object_edit_url
 
 
 BINDING_MODE_CHOICES = ChoiceList(
@@ -116,14 +117,11 @@ class ContextBindingBlock(DaisieStructBlock):
         obj = queryset.filter(pk=pk).first() if queryset is not None else None
         if obj is None:
             return {"id": str(object_id), "title": "", "edit_url": ""}
-        edit_url = ""
-        getter = getattr(obj, "get_absolute_url", None)
-        if callable(getter):
-            try:
-                edit_url = getter() or ""
-            except Exception:
-                edit_url = ""
-        return {"id": str(obj.pk), "title": str(obj), "edit_url": edit_url}
+        return {
+            "id": str(obj.pk),
+            "title": str(obj),
+            "edit_url": object_edit_url(obj),
+        }
 
     def get_form_state(self, value):
         state = super().get_form_state(value)

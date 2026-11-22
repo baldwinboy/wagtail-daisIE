@@ -180,6 +180,23 @@ def _normalise_confirm_block(value):
     return value
 
 
+def _has_meaningful_value(value: object) -> bool:
+    """Return whether any confirmation field (at any depth) is configured."""
+    if isinstance(value, dict):
+        return any(
+            _has_meaningful_value(value.get(key)) for key in _CONFIRMATION_VALUE_KEYS
+        )
+    if isinstance(value, (list, tuple)):
+        return any(_has_meaningful_value(item) for item in value)
+    return bool(value)
+
+
+def _has_confirmation_value(value: object) -> bool:
+    """Return whether a stream/dict confirmation carries any content."""
+    item = _first_stream_item(value)
+    return isinstance(item, dict) and _has_meaningful_value(item)
+
+
 def _legacy_stream_value(value):
     """Turn a non-empty legacy confirmation struct/dict into a stream list.
 
@@ -188,7 +205,7 @@ def _legacy_stream_value(value):
     the empty dialog/alert this change removes.
     """
     if isinstance(value, dict):
-        if any(value.get(key) for key in _CONFIRMATION_VALUE_KEYS):
+        if _has_meaningful_value(value):
             return [{"type": "item", "value": value}]
         return []
     return value
@@ -359,7 +376,7 @@ class ActionButtonBlock(ButtonBlock):
         confirm_value = _first_stream_item((value or {}).get("confirm")) or {}
         panel_design = confirm_value.get("panel_design")
         context["confirm"] = confirm_value
-        context["has_confirm"] = bool(confirm_value)
+        context["has_confirm"] = _has_confirmation_value(confirm_value)
         context["confirm_panel_css"] = build_design_css(panel_design)
         context["confirm_panel_style"] = build_background_style(panel_design)
         context["confirm_button_css"] = _appearance_css(
@@ -718,7 +735,7 @@ def _confirmation_context(confirmation):
         if token
     ]
     return {
-        "has_confirmation": bool(confirmation),
+        "has_confirmation": _has_confirmation_value(confirmation),
         "message_text": str(confirmation.get("text") or ""),
         "message_icon": str(confirmation.get("icon") or ""),
         "message_tags": " ".join(tags),

@@ -82,7 +82,9 @@ class ContextModel:
             for key, raw in (self.filters_config or {}).items():
                 if not isinstance(raw, dict):
                     continue
-                spec = dict(raw)
+                from .filters import normalise_filter_spec
+
+                spec = normalise_filter_spec(raw)
                 spec.setdefault("type", "choice")
                 spec.setdefault("label", key.replace("_", " ").title())
                 filters[key] = spec

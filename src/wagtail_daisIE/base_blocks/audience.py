@@ -1,8 +1,10 @@
 import logging
 
+from urllib.parse import urlsplit
+
 from django import forms
 from django.conf import settings
-from django.http import Http404
+from django.http import Http404, HttpResponseRedirect
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext_lazy as _
 from wagtail import blocks
@@ -11,6 +13,33 @@ from .compact import DaisieStructBlock
 
 
 logger = logging.getLogger(__name__)
+
+#: Schemes accepted by link destinations and their redirect responses.
+AUDIENCE_DENIED_REDIRECT_SCHEMES = (
+    "http",
+    "https",
+    "ftp",
+    "ftps",
+    "mailto",
+    "tel",
+)
+
+
+class _AudienceDeniedRedirect(HttpResponseRedirect):
+    allowed_schemes = list(AUDIENCE_DENIED_REDIRECT_SCHEMES)
+
+
+def _audience_denied_redirect(url: str) -> HttpResponseRedirect | None:
+    """Return a redirect for ``url``, or ``None`` when its scheme is rejected."""
+    scheme = urlsplit(url).scheme.lower()
+    if scheme and scheme not in AUDIENCE_DENIED_REDIRECT_SCHEMES:
+        logger.warning(
+            "Refusing audience-denied redirect with unsupported scheme %r: %r",
+            scheme,
+            url,
+        )
+        return None
+    return _AudienceDeniedRedirect(url)
 
 
 def get_audience_choices():
@@ -159,19 +188,9 @@ class PageAudienceMixin:
         if self.audience_denied == "redirect":
             url = self.get_audience_denied_url(request)
             if url:
-                from django.http import HttpResponseRedirect
-
-                class _AudienceDeniedRedirect(HttpResponseRedirect):
-                    allowed_schemes = [
-                        "http",
-                        "https",
-                        "ftp",
-                        "",
-                        "mailto",
-                        "tel",
-                    ]
-
-                return _AudienceDeniedRedirect(url)
+                response = _audience_denied_redirect(url)
+                if response is not None:
+                    return response
         if self.audience_denied == "404":
             raise Http404
         from ..errors.handlers import render_error_page

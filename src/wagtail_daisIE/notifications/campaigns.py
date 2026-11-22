@@ -7,9 +7,11 @@ import inspect
 import logging
 
 from datetime import timedelta
+from smtplib import SMTPException
 
 from django.core.mail import EmailMultiAlternatives
 from django.core.signing import TimestampSigner
+from django.template.exceptions import TemplateDoesNotExist, TemplateSyntaxError
 from django.urls import reverse
 from django.utils import timezone
 
@@ -18,6 +20,14 @@ from .models import AudienceMember, CampaignRecipientLog, EmailCampaign
 
 
 logger = logging.getLogger(__name__)
+
+#: Per-recipient failures that should be logged and retried later.
+DELIVERY_EXCEPTIONS = (
+    SMTPException,
+    OSError,
+    TemplateDoesNotExist,
+    TemplateSyntaxError,
+)
 
 
 def recipient_email(recipient):
@@ -104,7 +114,10 @@ def send_campaign(campaign, *, dry_run=False, force=False):
             if rendered.html:
                 message.attach_alternative(rendered.html, "text/html")
             message.send()
-        except Exception as exc:
+        except DELIVERY_EXCEPTIONS as exc:
+            logger.warning(
+                "Campaign %r delivery failed for %r: %s", campaign.pk, email, exc
+            )
             failed += 1
             CampaignRecipientLog.objects.update_or_create(
                 campaign=campaign,
@@ -191,7 +204,8 @@ def _manual_member_for(recipient, *, campaign=None, bridge=None, source=None):
                 return AudienceMember.objects.filter(
                     pk=member_id, is_active=True
                 ).first()
-            except Exception:
+            except (TypeError, ValueError):
+                logger.warning("Ignoring invalid audience member id %r", member_id)
                 return None
     return None
 
@@ -274,7 +288,7 @@ def resolve_unsubscribe_context(recipient, *, campaign=None, bridge=None, source
             raw = _call_provider(
                 provider, recipient, campaign=campaign, bridge=bridge, source=source
             )
-        except Exception:
+        except (AttributeError, KeyError, RuntimeError, TypeError, ValueError):
             logger.exception("Unsubscribe provider failed for %r", recipient)
             raw = None
         result.update(_normalise_provider_result(raw))
