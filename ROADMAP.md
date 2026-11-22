@@ -1288,15 +1288,15 @@ component behaviour and guide pages.
 - Update the feed documentation and help page.
 
 **Acceptance criteria:**
-- [ ] `title` is optional and not unique; `name` remains required and unique.
-- [ ] `__str__` returns the title when set and falls back to the internal name when blank.
-- [ ] Existing feeds with no title still display and can be selected.
-- [ ] The snippet list and chooser show the display title.
-- [ ] Searching by title or internal name works.
-- [ ] The migration applies cleanly and `makemigrations --check --noinput` passes.
-- [ ] Tests cover title display, fallback and duplicate titles.
-- [ ] `docs/data-components.md`, the Feeds help page and the README data-components section describe both fields.
-- [ ] `just lint` and `just test` pass.
+- [x] `title` is optional and not unique; `name` remains required and unique.
+- [x] `__str__` returns the title when set and falls back to the internal name when blank.
+- [x] Existing feeds with no title still display and can be selected.
+- [x] The snippet list and chooser show the display title.
+- [x] Searching by title or internal name works.
+- [x] The migration applies cleanly and `makemigrations --check --noinput` passes.
+- [x] Tests cover title display, fallback and duplicate titles.
+- [x] `docs/data-components.md`, the Feeds help page and the README data-components section describe both fields.
+- [x] `just lint` and `just test` pass.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/feeds/models.py`
@@ -1332,16 +1332,16 @@ component behaviour and guide pages.
 - Generate the `AddField` migrations for `demo/home` and `demo/blog` via handover.
 
 **Acceptance criteria:**
-- [ ] A page destination redirects to the page URL.
-- [ ] An external URL or absolute path redirects correctly.
-- [ ] A dynamic URL resolves using the page’s Daisie context.
-- [ ] Document, email and phone destinations redirect correctly.
-- [ ] An empty or unresolvable destination falls back to the 403 page.
-- [ ] The 404 behaviour is unchanged.
-- [ ] Existing page-only redirects still work through the temporary legacy fallback.
-- [ ] Tests cover every destination type, dynamic context and fallback.
-- [ ] The `AddField` migrations are generated and applied cleanly.
-- [ ] `just lint` and `just test` pass.
+- [x] A page destination redirects to the page URL.
+- [x] An external URL or absolute path redirects correctly.
+- [x] A dynamic URL resolves using the page’s Daisie context.
+- [x] Document, email and phone destinations redirect correctly.
+- [x] An empty or unresolvable destination falls back to the 403 page.
+- [x] The 404 behaviour is unchanged.
+- [x] Existing page-only redirects still work through the temporary legacy fallback. *(Superseded by AR-2, which removes the fallback.)*
+- [x] Tests cover every destination type, dynamic context and fallback.
+- [x] The `AddField` migrations are generated and applied cleanly.
+- [x] `just lint` and `just test` pass.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/pages.py`
@@ -1353,7 +1353,8 @@ component behaviour and guide pages.
 **Blocking stories:** none.
 
 **Current status:** **Done** — verified by `just lint`, `just test` and
-`makemigrations --check`.
+`makemigrations --check`. AR-1’s temporary legacy fallback was subsequently
+removed by AR-2.
 
 ---
 
@@ -1432,15 +1433,15 @@ loading or safe search fields.
   specific exceptions and structured warnings.
 
 **Acceptance criteria:**
-- [ ] Feed queries and binding search both honour the configured queryset,
+- [x] Feed queries and binding search both honour the configured queryset,
       `select_related` and `prefetch_related`.
-- [ ] A callable queryset works with `(request, page)` and with no arguments.
-- [ ] Search uses configured fields; fallback fields are only used when
+- [x] A callable queryset works with `(request, page)` and with no arguments.
+- [x] Search uses configured fields; fallback fields are only used when
       present; password-like fields are never searched.
-- [ ] Invalid filter/search configuration is logged without hiding
+- [x] Invalid filter/search configuration is logged without hiding
       programming errors.
-- [ ] No database access occurs at import time.
-- [ ] Regression tests cover scoping, eager loading, fallback fields and
+- [x] No database access occurs at import time.
+- [x] Regression tests cover scoping, eager loading, fallback fields and
       callable signatures.
 
 **Expected file changes:**
@@ -1481,13 +1482,13 @@ field documentation it will not use.
 - Limit help examples to 4–6 per model.
 
 **Acceptance criteria:**
-- [ ] Building runtime state performs no database queries.
-- [ ] The global admin script contains runtime fields only, not full help
+- [x] Building runtime state performs no database queries.
+- [x] The global admin script contains runtime fields only, not full help
       tables/examples.
-- [ ] `reset_context_models()` invalidates every metadata cache.
-- [ ] Feed and form help panels still show the active model’s fields/examples.
-- [ ] Inactive model help does not render large hidden tables.
-- [ ] Tests cover cache invalidation, query-free metadata and the split payload.
+- [x] `reset_context_models()` invalidates every metadata cache.
+- [x] Feed and form help panels still show the active model’s fields/examples.
+- [x] Inactive model help does not render large hidden tables.
+- [x] Tests cover cache invalidation, query-free metadata and the split payload.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/registry.py`
@@ -1527,15 +1528,15 @@ for every configured model.
   present.
 
 **Acceptance criteria:**
-- [ ] Opening an edit page with saved bindings makes zero binding XHRs.
-- [ ] The saved title/edit link renders on initial load.
-- [ ] A newly added binding renders blank.
-- [ ] Changing the model clears the previous model’s selection.
-- [ ] A deleted or out-of-scope instance renders safely and fails validation on
+- [x] Opening an edit page with saved bindings makes zero binding XHRs.
+- [x] The saved title/edit link renders on initial load.
+- [x] A newly added binding renders blank.
+- [x] Changing the model clears the previous model’s selection.
+- [x] A deleted or out-of-scope instance renders safely and fails validation on
       save.
-- [ ] No `load@window` binding action remains in the form template.
-- [ ] Tests cover saved, new, deleted and out-of-scope values plus key changes.
-- [ ] Telepath/StreamField tests cover newly added blocks.
+- [x] No `load@window` binding action remains in the form template.
+- [x] Tests cover saved, new, deleted and out-of-scope values plus key changes.
+- [x] Telepath/StreamField tests cover newly added blocks.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/blocks.py`
@@ -1570,12 +1571,12 @@ permission-safe, without unnecessary display/current round-trips.
   return an empty response without a 500.
 
 **Acceptance criteria:**
-- [ ] Staff without admin access cannot query the endpoint.
-- [ ] One-character searches make no database query.
-- [ ] Results are capped and scoped to the configured queryset.
-- [ ] Search is debounced at ~250 ms.
-- [ ] Removed display modes have no orphaned template/JS code.
-- [ ] Tests cover permission, scoping, minimum length, cap, invalid selectors
+- [x] Staff without admin access cannot query the endpoint.
+- [x] One-character searches make no database query.
+- [x] Results are capped and scoped to the configured queryset.
+- [x] Search is debounced at ~250 ms.
+- [x] Removed display modes have no orphaned template/JS code.
+- [x] Tests cover permission, scoping, minimum length, cap, invalid selectors
       and deleted instances.
 
 **Expected file changes:**
@@ -1609,11 +1610,11 @@ one useful control, not one hidden select per configured model.
   control still submits a real field name.
 
 **Acceptance criteria:**
-- [ ] One select is rendered per form field input, not one per model.
-- [ ] The active model’s options match `form_fields()`.
-- [ ] Changing the model repopulates options and preserves a valid value.
-- [ ] The runtime payload is reused; no new endpoint is added.
-- [ ] Tests cover active options, model changes, value preservation and the
+- [x] One select is rendered per form field input, not one per model.
+- [x] The active model’s options match `form_fields()`.
+- [x] Changing the model repopulates options and preserves a valid value.
+- [x] The runtime payload is reused; no new endpoint is added.
+- [x] Tests cover active options, model changes, value preservation and the
       absence of per-model duplicate selects.
 
 **Expected file changes:**
@@ -1660,15 +1661,15 @@ re-rendered.
   `Paginator` may retain `data-daisie-feed-total`. Document the chosen policy.
 
 **Acceptance criteria:**
-- [ ] Initial page and next page use the Paginator/Page API.
-- [ ] Load More appends only new items; previous items are not re-rendered.
-- [ ] Previous is hidden by the UI but available without JS.
-- [ ] Filter/layout changes reset to page 1.
-- [ ] `CountlessPaginator` makes no count query; stock fallback makes exactly
+- [x] Initial page and next page use the Paginator/Page API.
+- [x] Load More appends only new items; previous items are not re-rendered.
+- [x] Previous is hidden by the UI but available without JS.
+- [x] Filter/layout changes reset to page 1.
+- [x] `CountlessPaginator` makes no count query; stock fallback makes exactly
       one count query per request, recorded in tests.
-- [ ] Invalid, empty and huge page values are handled safely.
-- [ ] No duplicate items appear after repeated Load More requests.
-- [ ] Legacy `limit`/`offset` aliases are tested or removed with a documented
+- [x] Invalid, empty and huge page values are handled safely.
+- [x] No duplicate items appear after repeated Load More requests.
+- [x] Legacy `limit`/`offset` aliases are tested or removed with a documented
       breaking change.
 
 **Expected file changes:**
@@ -1704,13 +1705,13 @@ when a feed has large choice lists, without repeated resolution work.
 - Remove duplicate `build_filter_menu()`/`build_design_css()` calls.
 
 **Acceptance criteria:**
-- [ ] Choice rendering is bounded by `choice_limit`.
-- [ ] Selected values are always present and labelled.
-- [ ] Long autocomplete filters search remotely instead of rendering all
+- [x] Choice rendering is bounded by `choice_limit`.
+- [x] Selected values are always present and labelled.
+- [x] Long autocomplete filters search remotely instead of rendering all
       options.
-- [ ] Sort choices are resolved once per request.
-- [ ] Filter menu/CSS work is computed once.
-- [ ] Tests cover caps, selected-value inclusion, large autocomplete lists and
+- [x] Sort choices are resolved once per request.
+- [x] Filter menu/CSS work is computed once.
+- [x] Tests cover caps, selected-value inclusion, large autocomplete lists and
       duplicate-resolution regressions.
 
 **Expected file changes:**
@@ -1752,14 +1753,14 @@ configuration.
 - Record the `django-listing` licence/fit rejection.
 
 **Acceptance criteria:**
-- [ ] All existing filter tests pass unchanged.
-- [ ] Invalid values behave like the existing implementation.
-- [ ] Custom `query` filters still work with `(queryset, params, key)`.
-- [ ] Sort filters still work through `resolve_order()`.
-- [ ] Query count does not increase relative to the manual parser.
-- [ ] No new database migrations are generated.
-- [ ] The dependency and lock update are applied through handover.
-- [ ] Docs describe django-filter as the standard filter engine and iommi as
+- [x] All existing filter tests pass unchanged.
+- [x] Invalid values behave like the existing implementation.
+- [x] Custom `query` filters still work with `(queryset, params, key)`.
+- [x] Sort filters still work through `resolve_order()`.
+- [x] Query count does not increase relative to the manual parser.
+- [x] No new database migrations are generated.
+- [x] The dependency and lock update are applied through handover.
+- [x] Docs describe django-filter as the standard filter engine and iommi as
       assessed but not adopted.
 
 **Expected file changes:**
@@ -1799,12 +1800,12 @@ future work.
 - Update the Feeds help page with the new Load More/previous behaviour.
 
 **Acceptance criteria:**
-- [ ] Append query count does not grow with already-loaded items.
-- [ ] A tested feed item relation produces no N+1 queries.
-- [ ] Feed editor help renders full detail only for the active model.
-- [ ] Docs describe only implemented behaviour and all package decisions.
-- [ ] Help guide links/pages render in the existing admin guide tests.
-- [ ] No stale cumulative `limit`/`offset` claims remain.
+- [x] Append query count does not grow with already-loaded items.
+- [x] A tested feed item relation produces no N+1 queries.
+- [x] Feed editor help renders full detail only for the active model.
+- [x] Docs describe only implemented behaviour and all package decisions.
+- [x] Help guide links/pages render in the existing admin guide tests.
+- [x] No stale cumulative `limit`/`offset` claims remain.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/panels.py`
@@ -1854,12 +1855,26 @@ safe.
       recorded.
 - [ ] Package decision documentation covers Paginator/P2, django-filter, iommi
       and django-listing.
+- [ ] Invalid feed filter configuration is reported and cannot silently disable
+      filtering.
+- [ ] An empty confirmation renders no dialog or alert.
+- [ ] Every accepted link destination scheme redirects or falls back to 403
+      without a 500.
+- [ ] Binding-search limits agree between client and server.
+- [ ] No inert editor control or write-only contextvar remains.
+- [ ] No confirmed dead module, symbol, template or setting remains.
+- [ ] Tautological and duplicate tests are removed.
+- [ ] FL-1, FL-3, FL-4, TS-2, UI-1, UI-3, UI-4, UI-5 and FD-4 acceptance is
+      fully checked.
+- [ ] Roadmap and docs match implemented behaviour.
+- [ ] The committed base stylesheet matches the build output.
 
 **Expected file changes:** none (verification only), unless fixes are required.
 
 **Blocking stories:** DI-1..DI-7, AB-1..AB-4, AF-1..AF-5, FL-1..FL-6,
 TS-1..TS-2, HG-1..HG-8, TAB-1, TAB-2, FT-1, AR-1, AR-2,
-UI-1..UI-5, FD-1..FD-4.
+UI-1..UI-5, FD-1..FD-4, CH-1..CH-6, AG-1..AG-7, RF-1..RF-8,
+DC-1..DC-5, TH-1..TH-5, RM-1..RM-3.
 
 **Current status:** Not started — **Blocked by all stories**.
 
@@ -1885,7 +1900,10 @@ UI-1..UI-5, FD-1..FD-4.
     **UI-5** follows UI-2.
 14. **FD-1** follows UI-1; **FD-2** follows FD-1; **FD-3** follows UI-1/FD-2;
     **FD-4** follows FD-1/FD-3.
-15. **V-1** last.
+15. **Epics 15–20** (correctness, acceptance gaps, refactors, dead code, test
+    hygiene and reconciliation) run after the existing implementation epics;
+    see their dependency order at the end of the roadmap.
+16. **V-1** last.
 
 ---
 
@@ -1967,3 +1985,1860 @@ email addresses.
 2. Both are prerequisites only for optional many-audience and unsubscribe-token features.
 3. No other wagtail_daisIE changes are required for the neuromancers_network product
    alignment epic.
+
+---
+
+# Epic 14 — Bakery demo content parity
+
+**Outcome:** the demo seed mirrors the real `~/bakerydemo` page tree and content
+using only existing `wagtail-daisIE` components, applies the agreed page-body
+column layout, and gives Wagtail-authored pages and allauth pages the same
+user-controlled theme.
+
+## Epic constraints
+
+- Do not add `introduction` or `image` fields to `DemoPage` or any new content
+  page. Use daisIE `header`, `text`, `rich_text`, `image`, `hero` and layout
+  components instead.
+- Leave `main_design` empty on every page. Clear the theme `main_design` so it
+  cannot constrain the body column.
+- Every seeded page body uses a `column` wrapper:
+  - `w-full max-w-7xl`
+  - `ml-auto` / `mr-auto`
+  - `pl-10` / `pr-10`
+- If the first body child spans the full screen, it stays first and the
+  `column` is the second child. Otherwise the `column` is the first child.
+- Full-screen-first pages: Home, About, Gallery, Bread detail, Location detail,
+  Blog post.
+- Column-first pages: Blog index, Breads index, Locations index, Recipes index,
+  Recipe detail, Contact Us and showcase pages.
+- Contact Us is a standard `DaisieFormPage` with no model binding.
+- Use only existing daisIE blocks and components. Do not add dependencies or
+  custom front-end components.
+- Known approximations: bread detail uses a dynamic full-width `image` block
+  because background layers are static; location live-open status is replaced
+  by a deterministic hours table; gallery images are static `image` blocks.
+
+## Status overview
+
+| ID | Story | Status | Blocked by |
+|---|---|---|---|
+| DP-1 | Expand bakery fixture and media | Ready | — |
+| DP-2 | Add standard Contact form and bread metadata | Ready | — |
+| DP-3 | Refactor loader to native blocks and idempotent upserts | Blocked | DP-1, DP-2 |
+| DP-4 | Seed Home, navigation, footer and site identity | Blocked | DP-3 |
+| DP-5 | Seed Breads index and detail pages | Blocked | DP-3 |
+| DP-6 | Seed Blog index and posts with full content | Blocked | DP-3 |
+| DP-7 | Seed Locations index and detail pages | Blocked | DP-3 |
+| DP-8 | Seed Recipes index and detail pages | Blocked | DP-3 |
+| DP-9 | Seed Gallery, About and Contact Us | Blocked | DP-3 |
+| DP-10 | Apply body column layout and body-driven templates | Blocked | DP-4..DP-9 |
+| DP-11 | Unify user-controlled theme across Wagtail and allauth | Blocked | DP-3 |
+| DP-12 | Add demo parity tests and documentation | Blocked | DP-10, DP-11 |
+| DP-13 | Verify and hand over demo parity | Blocked | DP-12 |
+
+---
+
+## DP-1 — Expand bakery fixture and media
+
+**User story:** As a maintainer, I want the demo fixture to contain the real
+bakery page tree and assets, so that seeding reproduces the reference site
+without depending on `~/bakerydemo` at runtime.
+
+**Required task:**
+- Extract page and content data for:
+  - Home
+  - About
+  - Gallery
+  - Breads index and 11 bread entries
+  - Blog index and 6 posts
+  - Locations index and 6 locations
+  - Recipes index and 3 recipes
+  - Contact Us
+  - 403/404/500 copy
+- Copy every referenced original image from
+  `~/bakerydemo/bakerydemo/base/fixtures/media/original_images/` into
+  `demo/fixtures/media/original_images/`.
+- Deduplicate image keys so each source file has one fixture key.
+- Use native daisIE block keys instead of bakery block aliases.
+- Update `demo/fixtures/README.md` with the expanded schema, native block keys,
+  image-key rules and page-tree layout.
+
+**Acceptance criteria:**
+- [ ] `content.json` contains specs for every bakery page and detail record.
+- [ ] Every image key resolves to a copied original image.
+- [ ] No duplicate fixture keys point at the same source file.
+- [ ] Body specs use `header`, `text`, `rich_text`, `image`, `hero`, `card`,
+  `grid`, `row`, `column`, `list`, `table`, `link_list`, `feed`, `blockquote`
+  and `embed` as applicable.
+- [ ] The fixture README documents the new structure and block conventions.
+
+**Expected file changes:**
+- `demo/fixtures/content.json`
+- `demo/fixtures/media/original_images/`
+- `demo/fixtures/README.md`
+
+**Blocking stories:** none.
+
+**Current status:** Ready.
+
+---
+
+## DP-2 — Add standard Contact form and bread metadata
+
+**User story:** As an editor, I want a standard Contact Us form page and enough
+bread metadata to reproduce the bakery detail page, without adding page
+introduction or image fields.
+
+**Required task:**
+- Add `DemoFormField(DaisieFormField)` and `DemoFormPage(DaisieFormPage)` in
+  `demo/home/`.
+- Configure Contact Us as a standard form page with no model binding:
+  - `instance_model = ""`
+  - `require_approval = False`
+  - fields: Subject, Your Name, Your Email, Purpose dropdown, Body multiline.
+- Add `origin` and `bread_type` CharFields to `Bread`; keep ingredients in
+  `Bread.tags`.
+- Add `BlogPage.author_names` for display in list/feed blocks.
+- Allow `DemoPage` children and allow `DemoFormPage` under `HomePage`.
+- Do not add `introduction` or `image` fields anywhere.
+
+**Acceptance criteria:**
+- [ ] Contact Us uses the standard `DaisieFormPage` template and submission flow.
+- [ ] Contact Us has no model binding and stores normal form submissions.
+- [ ] Bread origin and type are available for detail/list rendering.
+- [ ] Ingredients continue to use existing tags.
+- [ ] `author_names` renders a readable author string.
+- [ ] Page parent/subpage rules allow the locations and recipes page trees.
+- [ ] Generated migrations apply cleanly and `makemigrations --check` passes.
+
+**Expected file changes:**
+- `demo/home/models.py`
+- `demo/blog/models.py`
+- `demo/home/migrations/`
+- `demo/blog/migrations/`
+- `demo/home/tests.py`
+
+**Blocking stories:** none.
+
+**Current status:** Ready.
+
+---
+
+## DP-3 — Refactor loader to native blocks and idempotent upserts
+
+**User story:** As a maintainer, I want the loader to build current daisIE block
+values and update existing demo content, so that fixture changes apply on normal
+loads without a destructive reset.
+
+**Required task:**
+- Add reusable builders for:
+  - `column`, `full_bleed_hero`, `full_bleed_banner`
+  - `header`, `text`, `rich_text`, `image`
+  - `grid`, `row`, `layout_item`, `inline_card`
+  - `list`, `table`, `link_list`, `feed`
+- Remove the legacy `_blocks_to_stream` alias mapping.
+- Use latest daisIE value shapes:
+  - `image_source` on image blocks;
+  - `confirmation` as a one-item stream;
+  - feed layout fields;
+  - field layout on form fields where relevant;
+  - dynamic link destinations for feed items.
+- Upsert seeded pages by slug and update their content on every normal run.
+- Preserve `--force` as the destructive recreate path.
+- Seed in dependency order: themes/users/site → blog → breads → locations →
+  recipes → gallery/about/contact → home → menus/feeds/showcase/errors.
+- Keep the loader free of import-time database queries.
+
+**Acceptance criteria:**
+- [ ] No legacy bakery block aliases remain in the fixture/loader path.
+- [ ] A normal run updates existing demo pages instead of skipping them.
+- [ ] A second normal run is idempotent.
+- [ ] `--force` recreates the demo content cleanly.
+- [ ] Every page body is wrapped in the agreed column or begins with a
+  full-screen first block followed by the column.
+- [ ] Feed, action, image and form values use current daisIE shapes.
+- [ ] No database access occurs at import time.
+
+**Expected file changes:**
+- `demo/blog/management/commands/load_initial_data.py`
+- `demo/fixtures/content.json`
+- `demo/home/tests.py`
+
+**Blocking stories:** DP-1, DP-2.
+
+**Current status:** Blocked by DP-1 and DP-2.
+
+---
+
+## DP-4 — Seed Home, navigation, footer and site identity
+
+**User story:** As a visitor, I want the demo home page and global navigation to
+match the bakery reference, so that the site reads as the same demo.
+
+**Required task:**
+- Seed the home body:
+  - full-bleed hero with title, lead and About CTA;
+  - bread promo cards, promo copy and promo image;
+  - bread paragraph rich text;
+  - Locations section with three location cards;
+  - Blog section with six portrait cards.
+- Update the site name and branding to `The Wagtail Bakery`.
+- Seed the main navigation with Breads, Locations, Blog, Recipes, Gallery,
+  Contact Us and About.
+- Seed the footer with explore links, footer text and newsletter signup.
+- Keep the existing showcase pages accessible without crowding the main nav.
+
+**Acceptance criteria:**
+- [ ] `/` contains the bakery title, lead, CTA, promo copy and all three feature
+  sections.
+- [ ] Main navigation points at every bakery page and the current page state is
+  correct.
+- [ ] Footer content and newsletter block render.
+- [ ] The site name/branding match the bakery demo.
+- [ ] Showcase pages still exist and render.
+
+**Expected file changes:**
+- `demo/blog/management/commands/load_initial_data.py`
+- `demo/home/tests.py`
+- `demo/demo/templates/base.html` (only if required by chrome adjustments)
+
+**Blocking stories:** DP-3.
+
+**Current status:** Blocked by DP-3.
+
+---
+
+## DP-5 — Seed Breads index and detail pages
+
+**User story:** As a visitor, I want the breads index and detail pages to match
+the bakery reference, including list metadata and detail metadata.
+
+**Required task:**
+- Seed the Breads index with title, introduction and a list feed.
+- Seed 11 breads: Anadama, Anpan, Appam, Arepa, Bagel, Baguette, Bammy, Bazin,
+  Bhakri, Black bread and Bolani.
+- Populate introduction, image, origin, type, tags and body content.
+- Make the detail template body-driven:
+  - full-width dynamic `image` first;
+  - `column` second;
+  - title, introduction, description, origin, type and ingredients.
+- Use `tag_badges` for ingredients.
+- Keep generated detail pages working through the detail-page bridge.
+
+**Acceptance criteria:**
+- [ ] `/breads/` lists all 11 breads with image, title, origin and type.
+- [ ] Each generated detail page renders the bread image, introduction and
+  metadata.
+- [ ] Detail pages follow the full-screen-first plus column rule.
+- [ ] Bread names, URLs and images match the bakery reference.
+- [ ] The existing basket action still works from the breads feed.
+
+**Expected file changes:**
+- `demo/blog/management/commands/load_initial_data.py`
+- `demo/blog/templates/blog/bread_detail_page.html`
+- `demo/blog/templates/blog/bread_detail_template.html`
+- `demo/home/tests.py`
+
+**Blocking stories:** DP-3.
+
+**Current status:** Blocked by DP-3.
+
+---
+
+## DP-6 — Seed Blog index and posts with full content
+
+**User story:** As a visitor, I want the blog index and posts to match the bakery
+reference, including full post bodies, authors and tags.
+
+**Required task:**
+- Seed the blog index with title, introduction, tag filters and a list feed.
+- Seed the six bakery posts with their real subtitles, introductions, dates,
+  images, authors, tags and body blocks.
+- Make the blog post template body-driven:
+  - full-width banner image first;
+  - `column` second;
+  - title, subtitle, introduction, date, author row, body and tag links.
+- Use `BlogPage.author_names` in list/feed cards.
+- Use a `link_list` for tag archive links.
+
+**Acceptance criteria:**
+- [ ] `/blog/` renders all six posts and tag filters.
+- [ ] Each post renders its banner, title, subtitle, introduction, date, authors,
+  body and tag links.
+- [ ] Post bodies render rich text, images, blockquotes and embeds.
+- [ ] Blog detail pages follow the full-screen-first plus column rule.
+- [ ] Author names render in index/list cards.
+- [ ] Tag links resolve.
+
+**Expected file changes:**
+- `demo/blog/management/commands/load_initial_data.py`
+- `demo/blog/templates/blog/blog_page.html`
+- `demo/blog/templates/blog/blog_index_page.html`
+- `demo/home/tests.py`
+
+**Blocking stories:** DP-3.
+
+**Current status:** Blocked by DP-3.
+
+---
+
+## DP-7 — Seed Locations index and detail pages
+
+**User story:** As a visitor, I want the locations index and detail pages to
+match the bakery reference, including address and opening hours.
+
+**Required task:**
+- Seed the Locations index with title, introduction and six picture cards.
+- Seed six locations: Akranes, Hof, Höfn, Reykjavik, Selfoss and Vik.
+- For each detail page, seed:
+  - full-bleed hero with location image and title;
+  - `column` second;
+  - introduction and body;
+  - address rich text;
+  - opening-hours `table`.
+- Omit the time-dependent live open/closed widget.
+
+**Acceptance criteria:**
+- [ ] `/locations/` renders six picture cards in bakery order.
+- [ ] Each detail page renders its hero image, title, introduction, body,
+  address and hours table.
+- [ ] Detail pages follow the full-screen-first plus column rule.
+- [ ] No non-deterministic live status is seeded.
+- [ ] Location links resolve.
+
+**Expected file changes:**
+- `demo/blog/management/commands/load_initial_data.py`
+- `demo/home/templates/home/demo_page.html`
+- `demo/home/tests.py`
+
+**Blocking stories:** DP-3.
+
+**Current status:** Blocked by DP-3.
+
+---
+
+## DP-8 — Seed Recipes index and detail pages
+
+**User story:** As a visitor, I want the recipes index and detail pages to match
+the bakery reference, including converted recipe content.
+
+**Required task:**
+- Seed the Recipes index with title, introduction and three text cards.
+- Seed Hot Cross Bun, Southern Cornbread and Mincemeat Tart.
+- Convert bakery recipe blocks:
+  - `paragraph_block` → `rich_text`
+  - `heading_block` → `header`
+  - `ingredients_list` → `list` with `list-disc`
+  - `steps_list` → `list` with `list-decimal`
+  - `table_block` / `typed_table_block` → `table`
+  - `image_block` → `image`
+- Seed recipe title, introduction, date, authors, backstory, headline and body.
+- Recipe detail starts with the column; no hero image.
+
+**Acceptance criteria:**
+- [ ] `/recipes/` renders three text cards with title, introduction, date and
+  author.
+- [ ] Each recipe detail renders its introduction, backstory, headline, tables,
+  ingredient lists, step lists and images.
+- [ ] Recipe detail follows the column-first rule.
+- [ ] No recipe hero image is emitted.
+- [ ] Recipe links resolve.
+
+**Expected file changes:**
+- `demo/blog/management/commands/load_initial_data.py`
+- `demo/home/tests.py`
+
+**Blocking stories:** DP-3.
+
+**Current status:** Blocked by DP-3.
+
+---
+
+## DP-9 — Seed Gallery, About and Contact Us
+
+**User story:** As a visitor, I want the Gallery, About and Contact Us pages to
+match the bakery reference using daisIE components and a standard form page.
+
+**Required task:**
+- Gallery:
+  - full-bleed hero with Gallery image and title;
+  - `column` second;
+  - introduction;
+  - three-column grid of 11 Bakeries images.
+- About:
+  - full-bleed hero with `sprint_crew` and title;
+  - `column` second;
+  - introduction and full Wagtail demo rich text.
+- Contact Us:
+  - standard `DemoFormPage`;
+  - intro in the column body;
+  - standard form fields and submit;
+  - success and error bodies;
+  - `form_design` aligned to the 7xl column.
+- Do not add `introduction` or `image` fields.
+
+**Acceptance criteria:**
+- [ ] `/gallery/` renders all 11 gallery images.
+- [ ] `/about/` renders the bakery introduction and full body text.
+- [ ] `/contact-us/` renders a standard form with the five bakery fields.
+- [ ] Contact submissions create normal form submissions.
+- [ ] Gallery and About follow the full-screen-first plus column rule.
+- [ ] Contact Us follows the column-first rule for its page content.
+- [ ] No new page introduction/image fields exist.
+
+**Expected file changes:**
+- `demo/blog/management/commands/load_initial_data.py`
+- `demo/home/models.py`
+- `demo/home/templates/home/demo_page.html`
+- `demo/home/tests.py`
+
+**Blocking stories:** DP-3.
+
+**Current status:** Blocked by DP-3.
+
+---
+
+## DP-10 — Apply body column layout and body-driven templates
+
+**User story:** As a maintainer, I want the 7xl layout to live in the page body
+rather than `main_design`, so that every seeded page follows the same layout
+contract.
+
+**Required task:**
+- Apply the exact `column` design to every page body:
+  - `w-full max-w-7xl`
+  - `ml-auto` / `mr-auto`
+  - `pl-10` / `pr-10`
+- Keep full-screen first children outside the column and place the column
+  second.
+- Leave `main_design` empty on every page.
+- Clear the theme `main_design` so it cannot constrain the column.
+- Make page templates body-driven where required:
+  - `demo_page.html`
+  - `blog_page.html`
+  - `bread_index_page.html`
+  - `bread_detail_page.html`
+  - normal branch of `blog_index_page.html`
+- Remove the old `max-w-6xl px-4` and `max-w-3xl` wrappers.
+- Keep the standard `DaisieFormPage` template for Contact Us.
+
+**Acceptance criteria:**
+- [ ] Every seeded page body follows the first/second child rule.
+- [ ] Every column uses the exact 7xl width, auto margins and 10 padding.
+- [ ] `main_design` is empty on every page and theme.
+- [ ] No competing demo page width wrappers remain.
+- [ ] Template-rendered headers do not duplicate block-rendered headers.
+- [ ] Contact Us remains the standard form page with aligned form width.
+
+**Expected file changes:**
+- `demo/blog/management/commands/load_initial_data.py`
+- `demo/home/templates/home/demo_page.html`
+- `demo/blog/templates/blog/blog_page.html`
+- `demo/blog/templates/blog/blog_index_page.html`
+- `demo/blog/templates/blog/bread_index_page.html`
+- `demo/blog/templates/blog/bread_detail_page.html`
+- `demo/demo/templates/base/include/header-blog.html`
+- `demo/home/tests.py`
+
+**Blocking stories:** DP-4, DP-5, DP-6, DP-7, DP-8, DP-9.
+
+**Current status:** Blocked by DP-4..DP-9.
+
+---
+
+## DP-11 — Unify user-controlled theme across Wagtail and allauth
+
+**User story:** As a visitor, I want my selected theme to apply equally to
+Wagtail-authored pages and allauth pages, so that account pages do not switch
+back to a different default.
+
+**Required task:**
+- Make `bakery` the default `DaisyUITheme`.
+- Keep `light` and `dark` selectable.
+- Set `page_theme=bakery` on every seeded page and the bread detail template.
+- Enable the navbar theme toggle with `alt_menu_theme=dark`.
+- Keep `WAGTAIL_DAISIE_ALLAUTH_BASE_TEMPLATE = "base.html"`.
+- Fix theme persistence:
+  - mirror localStorage into the `daisie_theme` cookie on load;
+  - store the off-theme on the toggle and restore it when unchecked;
+  - keep the server-rendered theme and toggle state synchronized.
+- Add tests for theme parity between `/` and `/accounts/login/`.
+- Add JS tests for the persistence helpers.
+
+**Acceptance criteria:**
+- [ ] With no cookie, `/` and `/accounts/login/` render `bakery`.
+- [ ] With `daisie_theme=dark`, `/` and `/accounts/login/` render `dark`.
+- [ ] All seeded Wagtail pages use `page_theme=bakery`.
+- [ ] The navbar toggle can switch to dark and back to the default theme.
+- [ ] localStorage and the `daisie_theme` cookie stay in sync.
+- [ ] Existing databases update the default theme on load.
+- [ ] Theme changes persist across navigation and allauth pages.
+
+**Expected file changes:**
+- `demo/blog/management/commands/load_initial_data.py`
+- `src/wagtail_daisIE/static/wagtail_daisIE/js/theme_persistence.js`
+- `src/wagtail_daisIE/templates/wagtail_daisIE/blocks/navbar_theme_toggle.html`
+- `tests/js/theme_persistence.test.mjs`
+- `demo/home/tests.py`
+- `docs/allauth.md` (only if behaviour documentation changes)
+
+**Blocking stories:** DP-3.
+
+**Current status:** Blocked by DP-3.
+
+---
+
+## DP-12 — Add demo parity tests and documentation
+
+**User story:** As a maintainer, I want the demo parity contract covered by
+tests and documented, so that future block changes do not silently break the
+reference site.
+
+**Required task:**
+- Add tests for:
+  - every bakery page URL;
+  - page content sections;
+  - the first/second body-child column rule;
+  - empty `main_design` on pages and themes;
+  - bread metadata;
+  - location hours tables;
+  - recipe block conversions;
+  - gallery image count;
+  - Contact Us fields and submission;
+  - idempotent updates and `--force`;
+  - theme parity between Wagtail and allauth.
+- Add JS tests for theme persistence.
+- Update `README.md` and `demo/fixtures/README.md` with the bakery page list,
+  column convention, theme behaviour and component mappings.
+- Document the known approximations: bread dynamic hero, location live status,
+  static gallery and header heading level.
+
+**Acceptance criteria:**
+- [ ] Every seeded page type has at least one regression test.
+- [ ] Tests assert the column rule for every page.
+- [ ] Tests assert `main_design` is empty.
+- [ ] Tests prove theme parity between Wagtail and allauth.
+- [ ] Tests prove loader idempotency and refresh behaviour.
+- [ ] Docs describe only implemented behaviour.
+- [ ] No stale legacy block or theme claims remain.
+
+**Expected file changes:**
+- `demo/home/tests.py`
+- `tests/js/theme_persistence.test.mjs`
+- `README.md`
+- `demo/fixtures/README.md`
+- `docs/` only where behaviour documentation changes
+
+**Blocking stories:** DP-10, DP-11.
+
+**Current status:** Blocked by DP-10 and DP-11.
+
+---
+
+## DP-13 — Verify and hand over demo parity
+
+**User story:** As a maintainer, I want the whole demo parity change set verified
+through the repository handover path.
+
+**Required task:**
+- Generate migrations through handover; do not hand-write migration files.
+- Run the required checks through handover.
+- Load the demo data and visually confirm the page tree.
+- Update story statuses and record the results.
+- Add `DP-1..DP-13` to the existing `V-1` blocking list and acceptance criteria.
+
+**Acceptance criteria:**
+- [ ] `uv run ./demo/manage.py makemigrations` output is reviewed and committed
+  through handover.
+- [ ] `just lint` passes.
+- [ ] `just test` passes.
+- [ ] `uv run ./demo/manage.py makemigrations --check --noinput` passes.
+- [ ] `uv run ./demo/manage.py load_initial_data` seeds and refreshes content.
+- [ ] A second load is idempotent.
+- [ ] The bakery page tree and layout are visually checked.
+- [ ] Wagtail and allauth pages share the selected theme.
+- [ ] Final summary records what changed, approximations and follow-ups.
+
+**Expected file changes:** none unless verification requires fixes.
+
+**Blocking stories:** DP-12.
+
+**Current status:** Blocked by DP-12.
+
+---
+
+# Epic 15 — Correctness hardening
+
+**Outcome:** misconfiguration fails fast, confirmations cannot render empty,
+redirects accept every stored URL scheme, binding-search limits agree, and the
+remaining broad exception paths are narrowed.
+
+## Status overview
+
+| ID | Story | Status | Blocked by |
+|---|---|---|---|
+| CH-1 | Fail fast on invalid feed filters and accept autocomplete filters | Ready | — |
+| CH-2 | Detect an empty saved confirmation as “no confirmation” | Ready | — |
+| CH-3 | Harden audience-denied redirect construction and schemes | Ready | — |
+| CH-4 | Bound and centralise model-autocomplete block options | Ready | — |
+| CH-5 | Narrow exception handling in resolution, pagination, forms and campaigns | Ready | — |
+| CH-6 | Align binding-search limits and remove redundant endpoint guards | Ready | — |
+
+---
+
+## CH-1 — Fail fast on invalid feed filters and accept autocomplete filters
+
+**User story:** As a maintainer, I want invalid feed filter configuration to be
+reported and isolated, so one bad filter cannot silently disable every filter in
+a feed.
+
+**Required task:**
+- Reject or normalise `type: "autocomplete"` in `dynamic/filters.py`; treat it as
+  `choice` with `autocomplete: true`, matching the documented configuration.
+- Validate each filter spec in `checks.py`: supported type, existing model field,
+  existing search fields, positive `choice_limit`, and `query` callables
+  resolving to callables.
+- Validate filter specs when building the cached `FilterSet`; skip only the
+  invalid filter with a structured warning, never drop the whole filterset.
+- Narrow `apply_queryset_filters` so unexpected `FieldError` is surfaced with the
+  filter name instead of silently returning an unfiltered queryset.
+- Add regression tests for a missing field, `type: autocomplete`, unknown type,
+  invalid request value, and one-invalid-one-valid filter configuration.
+
+**Acceptance criteria:**
+- [ ] A filter spec with an unknown type or missing field is reported by a system
+      check.
+- [ ] `type: autocomplete` filters the queryset exactly like `type: choice` with
+      `autocomplete: true`.
+- [ ] One invalid filter spec does not disable the remaining valid filters.
+- [ ] Invalid user input only skips the affected filter and logs a warning naming
+      it.
+- [ ] No configured filter can silently become a no-op.
+- [ ] Tests cover every branch above.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/filters.py`
+- `src/wagtail_daisIE/dynamic/feeds.py`
+- `src/wagtail_daisIE/checks.py`
+- `tests/core/test_checks.py`
+- `tests/feeds/test_data_components.py`
+- `docs/data-components.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## CH-2 — Detect an empty saved confirmation as “no confirmation”
+
+**User story:** As an editor, I want a confirmation I added but left blank to
+behave like no confirmation, so an empty dialog is never rendered.
+
+**Required task:**
+- Replace `bool(confirm_value)` with the existing meaningful-value test used by
+  `_legacy_stream_value`.
+- Reuse one helper for stream, dict and legacy confirmation shapes.
+- Add a regression test for a one-item stream whose fields are all empty, in both
+  action button and action form paths.
+- Keep the genuine “configured dialog/alert” cases unchanged.
+
+**Acceptance criteria:**
+- [ ] A one-item stream of empty confirmation fields renders no dialog and no
+      alert values.
+- [ ] A populated confirmation still renders title, body, buttons and alert
+      values.
+- [ ] Legacy empty confirmation dicts still render nothing.
+- [ ] Tests cover button and form paths.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/action_blocks.py`
+- `tests/dynamic/test_action_blocks.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## CH-3 — Harden audience-denied redirect construction and schemes
+
+**User story:** As an admin, I want every destination the link block accepts to
+redirect without a server error.
+
+**Required task:**
+- Move `_AudienceDeniedRedirect` to module scope.
+- Align `allowed_schemes` with `URLOrAbsolutePathField`/Wagtail’s URL validator
+  (include `ftps`, drop the redundant empty scheme).
+- Return the 403 page when the destination scheme is not allowed, logging the
+  rejection, instead of raising `DisallowedRedirect`.
+- Add tests for `http`, `https`, relative paths, `mailto`, `tel`, `ftp`, `ftps`
+  and a disallowed scheme.
+
+**Acceptance criteria:**
+- [ ] An `ftps://` destination redirects successfully.
+- [ ] A disallowed scheme falls back to the 403 page without a 500.
+- [ ] Relative paths and dynamic destinations still redirect.
+- [ ] No redirect-response class is created per request.
+- [ ] Tests cover every scheme.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/base_blocks/audience.py`
+- `tests/core/test_page_audience.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## CH-4 — Bound and centralise model-autocomplete block options
+
+**User story:** As an editor, I want autocomplete block options to use the
+configured queryset safely and stay bounded on large tables.
+
+**Required task:**
+- Replace the inline queryset code with `dynamic.querysets.base_queryset`.
+- Apply a documented cap (the feed `choice_limit` default of 100) and order
+  results deterministically.
+- Validate `value_field` and `label_field` against the model; log and fall back
+  to `pk`/`__str__` on invalid names.
+- Keep `select_related`/`prefetch_related` from the context model config.
+- Add tests for custom querysets, eager loading, cap, ordering and invalid field
+  names.
+
+**Acceptance criteria:**
+- [ ] Options honour the configured queryset and eager loading.
+- [ ] Results are capped and ordered.
+- [ ] Invalid `value_field`/`label_field` names do not silently produce blanks.
+- [ ] No unbounded table iteration remains.
+- [ ] Tests cover the branches above.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/blocks/inputs.py`
+- `src/wagtail_daisIE/dynamic/querysets.py`
+- `tests/blocks/test_feedback_input_blocks.py`
+- `tests/dynamic/test_dynamic_context_models.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## CH-5 — Narrow exception handling in resolution, pagination, forms and campaigns
+
+**User story:** As a maintainer, I want programming errors to surface while
+expected failures degrade predictably.
+
+**Required task:**
+- Add one `object_edit_url(obj)` helper for `get_absolute_url()` and use it in
+  `dynamic/blocks.py` and `dynamic/resolvers.py`; catch only
+  `NoReverseMatch`/`AttributeError`, log at warning.
+- Narrow `resolve_binding`’s catch to documented resolution exceptions; do not
+  convert arbitrary programming errors into `None`.
+- Deduplicate the two pagination fallbacks; keep one fallback around
+  `CountlessPaginator` construction only, with a structured warning, and never
+  retry `get_page`.
+- Replace `forms/builder.py`’s `except TypeError` callback retry with signature
+  inspection (reuse `call_with_request_page`).
+- In `notifications/campaigns.py`, catch only delivery/template exceptions per
+  recipient; let unexpected errors propagate and fail the campaign loudly.
+- Add tests proving each path logs and continues, or raises, as specified.
+
+**Acceptance criteria:**
+- [ ] No `except Exception` remains in the listed resolution, pagination,
+      form-callback or campaign paths.
+- [ ] A broken `get_absolute_url` logs and omits only the edit link.
+- [ ] Pagination makes one count query at most and logs one warning if the
+      countless path is rejected.
+- [ ] User callbacks are invoked exactly once.
+- [ ] Unexpected campaign errors are not swallowed.
+- [ ] Tests cover each path.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/blocks.py`
+- `src/wagtail_daisIE/dynamic/resolvers.py`
+- `src/wagtail_daisIE/dynamic/feeds.py`
+- `src/wagtail_daisIE/forms/builder.py`
+- `src/wagtail_daisIE/notifications/campaigns.py`
+- `tests/dynamic/test_dynamic_context_models.py`
+- `tests/feeds/test_data_components.py`
+- `tests/notifications/test_notification_campaigns.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## CH-6 — Align binding-search limits and remove redundant endpoint guards
+
+**User story:** As a maintainer, I want the client and server to agree on search
+limits and the endpoint to have one permission/filter path.
+
+**Required task:**
+- Decide and document one limit policy (client requests 20 or up to 50; server
+  enforces the same maximum).
+- Update `context_binding_form.html` and `dynamic/views.py` to the same value.
+- Remove `_configured_models()`; use `_config_for_model()` returning `None` as the
+  single rejection path.
+- Remove the unreachable `Page.DoesNotExist` from `_resolve_source_page`.
+- Add tests for the limit boundary, unconfigured model and invalid/overflow
+  `source_page`.
+
+**Acceptance criteria:**
+- [ ] Client and server use one documented result limit.
+- [ ] Unconfigured models return 404 through one guard.
+- [ ] Invalid and overflow `source_page` values are ignored with a warning.
+- [ ] No unreachable exception remains.
+- [ ] Tests cover the boundaries.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/views.py`
+- `src/wagtail_daisIE/templates/wagtail_daisIE/admin/context_binding_form.html`
+- `tests/dynamic/test_dynamic_context_models.py`
+- `docs/context-models.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+# Epic 16 — Close acceptance gaps in completed stories
+
+**Outcome:** UI-3, UI-4, UI-5, FL-1, FL-3, FL-4, TS-2 and the UI-1/FD-4
+evidence match their roadmap acceptance criteria exactly.
+
+## Status overview
+
+| ID | Story | Status | Blocked by |
+|---|---|---|---|
+| AG-1 | Complete UI-3 binding lifecycle and per-request label cache | Ready | — |
+| AG-2 | Complete UI-5 selector documentation and JS tests | Ready | — |
+| AG-3 | Add the FL-3/FL-4 field-layout rendering matrix | Blocked | AG-5 |
+| AG-4 | Tighten UI-1/FD-4 query-budget evidence | Ready | — |
+| AG-5 | Remove the inert field-layout choice-options control | Ready | — |
+| AG-6 | Surface the Toggle/Swap logic label in the control-key chooser | Ready | — |
+| AG-7 | Honour the ContextModel `fields` allow-list | Ready | — |
+
+---
+
+## AG-1 — Complete UI-3 binding lifecycle and per-request label cache
+
+**User story:** As an editor, I want saved bindings to stay zero-XHR and to see
+safe states for missing instances.
+
+**Required task:**
+- Cache resolved `(model, pk)` labels for the duration of one request.
+- Add tests for: saved binding renders title/edit link; newly added binding is
+  blank; deleted instance renders the safe missing state; out-of-scope instance
+  fails validation; changing the model clears the selection.
+- Keep the existing widget/telepath behaviour.
+
+**Acceptance criteria:**
+- [ ] Repeated bindings on one page resolve each object once per request.
+- [ ] Opening an edit page with saved bindings makes zero binding XHRs.
+- [ ] Saved, new, deleted, out-of-scope and model-change states are covered by
+      tests.
+- [ ] No database query occurs at import time.
+- [ ] UI-3 acceptance is fully checked.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/blocks.py`
+- `tests/dynamic/test_dynamic_context_models.py`
+- `tests/core/test_widgets.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## AG-2 — Complete UI-5 selector documentation and JS tests
+
+**User story:** As a maintainer, I want the single-select field behaviour
+documented and its model-change repopulation tested.
+
+**Required task:**
+- Replace the stale `ModelFieldSelect` docstring with the current single-select
+  behaviour.
+- Add a JS test for `model_field_select.js`: repopulates from runtime state,
+  preserves a valid value, resets to blank on a missing value, and does nothing
+  when no state exists.
+- Update `docs/forms.md` to state that without JS only the active model’s fields
+  are selectable.
+
+**Acceptance criteria:**
+- [ ] No docstring claims per-model selects or `w-rules` wiring.
+- [ ] JS tests cover repopulation, value preservation and reset.
+- [ ] Docs match the implementation.
+- [ ] UI-5 acceptance is fully checked.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/forms/fields.py`
+- `src/wagtail_daisIE/static/wagtail_daisIE/js/model_field_select.js`
+- `tests/forms/test_form_pages.py`
+- new `tests/js/model_field_select.test.mjs`
+- `docs/forms.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## AG-3 — Add the FL-3/FL-4 field-layout rendering matrix
+
+**User story:** As a maintainer, I want every block type that declares
+`field_layout` to prove its rendering contract.
+
+**Required task:**
+- Add a parametrised rendering test for `InputBlock`, `TextareaBlock`,
+  `SelectBlock`, `RangeBlock`, `RatingBlock`, `FileInputBlock` and
+  `AutocompleteSelectMultipleBlock`: row/column defaults, explicit placement,
+  grid spans, and hidden/sr-only parts.
+- Add direct `FieldsetBlock` row/column/grid tests and `RadioBlock`
+  group/option-layout tests.
+- Add an action-form preset-field layout test for each field type used by
+  presets.
+- Convert the repeated `_ChoiceField` test double and regex helpers into shared
+  helpers.
+
+**Acceptance criteria:**
+- [ ] FL-4’s required set (input, textarea, select, range, file) is covered.
+- [ ] Fieldset group layout and radio option layout have direct render tests.
+- [ ] Action-preset layout is covered.
+- [ ] Hidden/sr-only input and label combinations are covered for each type.
+- [ ] No duplicate helper markup remains in the test suite.
+
+**Expected file changes:**
+- `tests/blocks/test_feedback_input_blocks.py`
+- `tests/blocks/test_field_layout.py`
+- `tests/dynamic/test_action_blocks.py`
+- `tests/forms/test_form_pages.py` (shared helper only)
+
+**Blocking stories:** AG-5.
+
+**Current status:** **Blocked by AG-5** (the matrix must not assert removed
+controls).
+
+---
+
+## AG-4 — Tighten UI-1/FD-4 query-budget evidence
+
+**User story:** As a maintainer, I want eager-loading and N+1 evidence to assert
+the exact contract, not an upper bound.
+
+**Required task:**
+- Add a `select_related` query-shape test for context-model queries.
+- Tighten the feed item relation test to assert zero per-item growth.
+- Record the counted-query policy in the test names and docs.
+
+**Acceptance criteria:**
+- [ ] `select_related` is proven independently of `prefetch_related`.
+- [ ] The N+1 test fails if per-item queries are added.
+- [ ] Query budgets are documented.
+- [ ] UI-1 and FD-4 evidence is unambiguous.
+
+**Expected file changes:**
+- `tests/dynamic/test_dynamic_context_models.py`
+- `tests/feeds/test_data_components.py`
+- `docs/data-components.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## AG-5 — Remove the inert field-layout choice-options control
+
+**User story:** As an editor, I do not want a layout control that has no effect.
+
+**Required task:**
+- Remove `FieldLayoutBlock.options` and the unused `field_options_css` context
+  key.
+- Keep choice layout on the controls that work: `FieldsetBlock.group_layout`,
+  `RadioBlock.group_layout`/`option_layout`, and form-page
+  `choice_options.option_layout`.
+- Remove `FieldGroupLayoutBlock` from `FieldLayoutBlock` tests and the
+  sparse-storage matrix where it is only there for this field.
+- Update FL-1’s acceptance and `docs/forms.md` to name the real controls.
+
+**Acceptance criteria:**
+- [ ] No editor control is stored and ignored.
+- [ ] Choice layout remains configurable for fieldsets, radios and form pages.
+- [ ] `field_options_css` no longer appears in any context.
+- [ ] FL-1 and docs describe only working controls.
+- [ ] Tests are updated.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/base_blocks/field_layout.py`
+- `tests/blocks/test_field_layout.py`
+- `tests/core/test_sparse_storage.py`
+- `docs/forms.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## AG-6 — Surface the Toggle/Swap logic label in the control-key chooser
+
+**User story:** As an editor, I want the friendly logic label to appear when
+choosing a switch key, as the field help promises.
+
+**Required task:**
+- In `block_controllers.js`, when building the switch-key datalist, read the
+  sibling `logic_label` input for each `logic_key` and use it as the option label
+  (fall back to the key).
+- Add a JS test for labelled, unlabelled and duplicate keys.
+- Add a rendering test asserting both inputs exist with the expected names.
+- Update `docs/visibility.md`.
+
+**Acceptance criteria:**
+- [ ] The control-key datalist shows friendly labels when provided.
+- [ ] Unlabelled keys still appear.
+- [ ] Duplicate keys remain rejected by block validation.
+- [ ] TS-2’s logic key/label promise is accurate.
+- [ ] JS and Python tests cover the behaviour.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/static/wagtail_daisIE/js/block_controllers.js`
+- `src/wagtail_daisIE/blocks/inputs.py`
+- `src/wagtail_daisIE/blocks/layout_components.py`
+- `tests/blocks/test_visibility.py`
+- new/updated JS test under `tests/js/`
+- `docs/visibility.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## AG-7 — Honour the ContextModel `fields` allow-list
+
+**User story:** As a developer, I want the documented `fields` allow-list to
+restrict the help panel as promised.
+
+**Required task:**
+- Apply `config.fields` in `field_docs()` and `help_fields()` when non-empty.
+- Ignore and log unknown field names.
+- Keep the default full list when `fields` is empty.
+- Add tests for filtered, empty and invalid allow-lists.
+- Update `docs/context-models.md` if wording changes.
+
+**Acceptance criteria:**
+- [ ] A configured allow-list restricts documented fields in help and panels.
+- [ ] An empty allow-list keeps current behaviour.
+- [ ] Unknown names are logged and ignored.
+- [ ] The documented setting and implementation agree.
+- [ ] Tests cover each branch.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/registry.py`
+- `tests/dynamic/test_dynamic_context_models.py`
+- `docs/context-models.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+# Epic 17 — Refactor for DRY, SOLID and KISS
+
+**Outcome:** feed rendering, filter selection, field layout and action helpers
+each have one implementation, without changing observable behaviour.
+
+## Status overview
+
+| ID | Story | Status | Blocked by |
+|---|---|---|---|
+| RF-1 | Decompose `render_feed` into pagination, filter, order and render stages | Blocked | CH-1 |
+| RF-2 | Centralise filter-selection iteration and choice normalisation | Ready | — |
+| RF-3 | Centralise button-appearance and stream-value helpers | Ready | — |
+| RF-4 | Collapse field-layout mixins and repeated declarations | Blocked | AG-5 |
+| RF-5 | Deduplicate action button/form helpers and naming | Blocked | CH-2 |
+| RF-6 | Deduplicate item rendering and form field accessors | Ready | — |
+| RF-7 | Stabilise PaletteStreamBlock child resolution | Ready | — |
+| RF-8 | Remove duck-typing, private reach-throughs and `clean()` side effects | Blocked | CH-5 |
+
+---
+
+## RF-1 — Decompose `render_feed` into pagination, filter, order and render stages
+
+**User story:** As a maintainer, I want feed rendering orchestration to be
+readable and testable in isolation.
+
+**Required task:**
+- Extract `_pagination_state(request, feed)` and `_order_queryset(...)` from
+  `render_feed`.
+- Keep `render_feed` as orchestration only; do not change URLs, counts or output.
+- Pass one resolved-filters state object instead of nine optional parameters to
+  `build_filters` and seven to `resolve_order`.
+- Add tests for each extracted stage and a golden test for rendered feed context.
+
+**Acceptance criteria:**
+- [ ] `render_feed` is orchestration only and no longer parses pagination
+      inline.
+- [ ] `build_filters`/`resolve_order` take a resolved state object, not repeated
+      optional parameters.
+- [ ] Existing feed tests pass unchanged.
+- [ ] Query counts and HTML output are unchanged.
+- [ ] New unit tests cover each stage.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/feeds.py`
+- `tests/feeds/test_data_components.py`
+
+**Blocking stories:** CH-1.
+
+**Current status:** **Blocked by CH-1**.
+
+---
+
+## RF-2 — Centralise filter-selection iteration and choice normalisation
+
+**User story:** As a maintainer, I want one implementation of “which filters are
+selected and what is their spec?”.
+
+**Required task:**
+- Add one generator returning `(spec, filter_key, value)` for selected filters
+  and use it in `build_filters`, `resolve_order` and `_resolve_filter_choices`.
+- Put one scalar/pair/`{value,label}` normaliser in a shared module; adapt at each
+  call site.
+- Reuse it from `forms/builder.py`, `dynamic/feeds.py` and `blocks/inputs.py`.
+- Remove the now-unused compatibility paths.
+
+**Acceptance criteria:**
+- [ ] The filter-selection loop exists once.
+- [ ] One option normaliser serves forms, feeds and input blocks.
+- [ ] Behaviour is unchanged for existing tests.
+- [ ] No duplicate type-splitting or `model:key` parsing remains.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/feeds.py`
+- `src/wagtail_daisIE/forms/builder.py`
+- `src/wagtail_daisIE/blocks/inputs.py`
+- `tests/feeds/test_data_components.py`
+- `tests/forms/test_form_pages.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## RF-3 — Centralise button-appearance and stream-value helpers
+
+**User story:** As a maintainer, I want button styling and “first stream item”
+logic to have one source of truth.
+
+**Required task:**
+- Add `build_button_appearance_css(value, fallback="btn")` in
+  `base_blocks/css.py`; replace the four local “appearance or fallback”
+  implementations.
+- Add one `stream_value(...)` helper and replace `_first_stream_value`,
+  `_first_stream_item` and `_mapping_value`.
+- Use it in feeds, actions and resolvers.
+- Add unit tests for the new helpers.
+
+**Acceptance criteria:**
+- [ ] One button-appearance helper is used everywhere.
+- [ ] One stream-unwrapping helper is used everywhere.
+- [ ] Existing appearance tests pass unchanged.
+- [ ] No private duplicate remains.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/base_blocks/css.py`
+- `src/wagtail_daisIE/dynamic/feeds.py`
+- `src/wagtail_daisIE/dynamic/action_blocks.py`
+- `src/wagtail_daisIE/dynamic/resolvers.py`
+- `tests/blocks/test_blocks.py`
+- `tests/dynamic/test_action_blocks.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## RF-4 — Collapse field-layout mixins and repeated declarations
+
+**User story:** As a maintainer, I want field-layout behaviour declared once and
+inherited by every input block.
+
+**Required task:**
+- Replace `FieldLayoutMixin`, `FieldGroupLayoutMixin` and
+  `FieldOptionLayoutMixin` with one mixin configured by `layout_field_key` and
+  builder.
+- Declare `field_layout` on the mixin; stop repeating it in ten block classes.
+- Add one shared `get_form_layout` helper for the “Field layout” group.
+- Consolidate the duplicated `helper_text`/`helper_position`/`helper_design`
+  declarations in Checkbox/Toggle.
+- Remove redundant `field_*_sr_only`/`option_*_sr_only` context keys if no
+  template reads them; keep the classes and `*_layout_configured`.
+
+**Acceptance criteria:**
+- [ ] One mixin implements field, group and option layout context.
+- [ ] Each input block declares the layout field through the mixin, not by
+      copy-paste.
+- [ ] The editor “Field layout” group is added by one helper.
+- [ ] No unused `sr_only` context keys remain.
+- [ ] Rendering and form-layout tests pass unchanged.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/base_blocks/field_layout.py`
+- `src/wagtail_daisIE/blocks/inputs.py`
+- `tests/blocks/test_field_layout.py`
+- `tests/blocks/test_feedback_input_blocks.py`
+
+**Blocking stories:** AG-5.
+
+**Current status:** **Blocked by AG-5**.
+
+---
+
+## RF-5 — Deduplicate action button/form helpers and naming
+
+**User story:** As a maintainer, I want action buttons and action forms to share
+one confirmation, URL and appearance implementation.
+
+**Required task:**
+- Share the legacy stream adapter between `ActionConfirmationStreamBlock` and
+  `ActionConfirmStreamBlock`.
+- Extract `_action_url(value)` and use it in both `ActionBlock` and
+  `ActionFormBlock`.
+- Rename `has_confirm`/`has_confirmation` to one concept.
+- Derive `ActionButtonBlock`’s form layout from a shared button base instead of a
+  hand-copied list, so new `ButtonBlock` fields cannot silently leak or go
+  missing.
+- Add a regression test that the action button exposes exactly the intended
+  fields.
+
+**Acceptance criteria:**
+- [ ] One legacy confirmation adapter exists.
+- [ ] One action-URL helper exists.
+- [ ] One confirmation-presence name is used.
+- [ ] Action button fields are tested and stay in sync with the button base.
+- [ ] Existing action tests pass.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/action_blocks.py`
+- `src/wagtail_daisIE/blocks/link.py`
+- `tests/dynamic/test_action_blocks.py`
+
+**Blocking stories:** CH-2.
+
+**Current status:** **Blocked by CH-2**.
+
+---
+
+## RF-6 — Deduplicate item rendering and form field accessors
+
+**User story:** As a maintainer, I want feed cards, calendar events and form
+stream fields to share rendering/access helpers.
+
+**Required task:**
+- Extract one `render_items(...)` helper from feed and calendar item rendering;
+  keep only the marker class and context differences as parameters.
+- Add one `first_stream_value(field)` helper for `DaisieFormField` accessors.
+- Keep templates and visible output unchanged.
+- Add tests for feed items and calendar events after the extraction.
+
+**Acceptance criteria:**
+- [ ] Feed and calendar item rendering share one implementation.
+- [ ] Form field stream accessors use one helper.
+- [ ] Output HTML is unchanged.
+- [ ] Existing feed/calendar/form tests pass.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/feeds.py`
+- `src/wagtail_daisIE/feeds/blocks_data.py`
+- `src/wagtail_daisIE/forms/fields.py`
+- `tests/feeds/test_data_components.py`
+- `tests/forms/test_form_pages.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## RF-7 — Stabilise PaletteStreamBlock child resolution
+
+**User story:** As a maintainer, I want palette streams to stop patching
+Wagtail’s private initialisation order.
+
+**Required task:**
+- Override `__init__` and assign `self.child_blocks` explicitly instead of using
+  a property setter plus `self.__dict__` manipulation.
+- Keep lazy palette resolution, compact deconstruction and the tab-nesting guard.
+- Add a regression test that every palette stream resolves its children and
+  deconstructs to `RegisteredBlock`.
+
+**Acceptance criteria:**
+- [ ] No `self.__dict__` access is needed for palette resolution.
+- [ ] Migrations still serialise as `wagtail_daisIE.blockref.RegisteredBlock`.
+- [ ] Tab palette and compact-block tests pass.
+- [ ] A future Wagtail child-block assignment cannot silently break palettes.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/blocks/stream.py`
+- `tests/core/test_compact_blocks.py`
+- `tests/blocks/test_tabs.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## RF-8 — Remove duck-typing, private reach-throughs and `clean()` side effects
+
+**User story:** As a maintainer, I want model contracts and validation to be
+explicit.
+
+**Required task:**
+- Use `Feed` model attributes directly in `render_feed` instead of `getattr`
+  defaults for layout, infinite scroll and submit CSS.
+- Replace `feed._meta.get_field("item").stream_block` with
+  `feed.item.stream_block`.
+- Remove untested `render_stream` input shapes that production never produces, or
+  document and test them.
+- Move `ActionFormBlock.clean()`’s name/required normalisation into
+  `to_python`/`get_context`; `clean()` only validates.
+- Add tests for mis-wired feed objects, form normalisation and validation.
+
+**Acceptance criteria:**
+- [ ] A mis-wired feed fails loudly instead of rendering with silent defaults.
+- [ ] No private model-meta reach-through remains.
+- [ ] `render_stream` accepts only documented shapes.
+- [ ] `clean()` performs no mutation beyond returning validated value.
+- [ ] Tests cover the contracts.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/feeds.py`
+- `src/wagtail_daisIE/dynamic/action_blocks.py`
+- `tests/feeds/test_data_components.py`
+- `tests/dynamic/test_action_blocks.py`
+
+**Blocking stories:** CH-5.
+
+**Current status:** **Blocked by CH-5**.
+
+---
+
+# Epic 18 — Remove dead and unreachable code
+
+**Outcome:** no maintained symbol, setting or template is unreachable, and no
+documented helper lacks a consumer or documentation.
+
+## Status overview
+
+| ID | Story | Status | Blocked by |
+|---|---|---|---|
+| DC-1 | Remove write-only contextvars and their hooks | Ready | — |
+| DC-2 | Remove orphaned modules, helpers and constants | Ready | — |
+| DC-3 | Remove dead feed code, test-only wrappers and unused context keys | Blocked | RF-2 |
+| DC-4 | Remove the dead MJML nesting data and unreachable email blocks | Ready | — |
+| DC-5 | Audit remaining public helpers and stale settings/docstrings | Ready | — |
+
+---
+
+## DC-1 — Remove write-only contextvars and their hooks
+
+**User story:** As a maintainer, I want admin requests to stop computing context
+values nobody reads.
+
+**Required task:**
+- Remove `get_current_model_fields` and its contextvar.
+- Remove `get_current_context_model_key` and its contextvar.
+- Remove the corresponding `set_*` calls and `_form_page_model_fields`/
+  `_feed_context_model_key` hooks if they have no other consumer.
+- Keep `get_current_model_key`, which `ModelFieldSelect` uses.
+- Add/update a test that the form-page selector still resolves the active model.
+
+**Acceptance criteria:**
+- [ ] No write-only contextvar remains.
+- [ ] Form-page model-field selection still works.
+- [ ] The admin create/edit hooks contain no dead assignments.
+- [ ] Tests cover the surviving selector path.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/context.py`
+- `src/wagtail_daisIE/wagtail_hooks.py`
+- `src/wagtail_daisIE/forms/models.py`
+- `tests/forms/test_form_pages.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## DC-2 — Remove orphaned modules, helpers and constants
+
+**User story:** As a maintainer, I want unused internal symbols deleted rather
+than maintained.
+
+**Required task:**
+- Delete `blocks/forms.py`.
+- Delete `DaisyUIThemeColorPanel`, `IconField`, `IconValue.is_wagtail`,
+  `DEFAULT_ICONIFY_COLLECTIONS`, `Recipient.as_dict`,
+  `AccountURLs.reset_password_from_key_url`/`confirm_email_url`.
+- Delete `RESPONSIVE_CLASSES`, `CONTENT_OPENERS`, `EXCEPTION_STATUS_HANDLERS`,
+  `ContextModel.is_callable_source`, `generate_tailwind_fractions`,
+  `get_draftail_font_sizes`, `daisyui_theme_font_inline_cdns`.
+- Remove any `__all__` entries for deleted symbols.
+- Update docs/README references where they exist.
+
+**Acceptance criteria:**
+- [ ] Every listed symbol is deleted.
+- [ ] No import or `__all__` references a deleted symbol.
+- [ ] `ruff check` on changed files reports no unused imports.
+- [ ] Docs do not mention deleted helpers.
+- [ ] Full tests still import and pass.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/blocks/forms.py` (delete)
+- `src/wagtail_daisIE/panels.py`
+- `src/wagtail_daisIE/icons/fields.py`, `registry.py`, `value.py`
+- `src/wagtail_daisIE/notifications/context.py`
+- `src/wagtail_daisIE/dynamic/auth.py`
+- `src/wagtail_daisIE/choices/responsive.py`, `utils.py`
+- `src/wagtail_daisIE/utils.py`
+- `src/wagtail_daisIE/allauth_ui/sync.py`
+- `src/wagtail_daisIE/errors/handlers.py`
+- `src/wagtail_daisIE/templatetags/wagtail_daisIE_tags.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## DC-3 — Remove dead feed code, test-only wrappers and unused context keys
+
+**User story:** As a maintainer, I want feed compatibility shims removed once
+centralisation is complete.
+
+**Required task:**
+- Delete `FILTER_TYPES`.
+- Delete `resolve_choices` and its unreachable `resolve_order` fallback.
+- Delete `apply_filters`; update tests to `apply_queryset_filters`.
+- Delete the `layout_classes` return key and the feed filter `menu_item_css` key.
+- Delete `CountlessPage.start_index`/`end_index`.
+- Remove `_configured_models` and the unreachable `Page.DoesNotExist` if not
+  already covered by CH-6.
+- Update tests that relied on the removed wrappers.
+
+**Acceptance criteria:**
+- [ ] No production or test reference remains to any listed symbol.
+- [ ] Feed filter, pagination and layout tests pass via public functions.
+- [ ] No unused context key is produced.
+- [ ] Query counts and rendered HTML are unchanged.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/dynamic/feeds.py`
+- `src/wagtail_daisIE/dynamic/views.py`
+- `tests/feeds/test_data_components.py`
+- `tests/core/test_main_design.py` (only if it references a removed key)
+
+**Blocking stories:** RF-2.
+
+**Current status:** **Blocked by RF-2**.
+
+---
+
+## DC-4 — Remove the dead MJML nesting data and unreachable email blocks
+
+**User story:** As a maintainer, I want the email builder to carry only the data
+its renderer uses.
+
+**Required task:**
+- Delete `ENDING_TAGS`, `HEAD_TAGS`, `BODY_LEVEL`, `SECTION_LEVEL`,
+  `COLUMN_LEVEL`, `MJML_CHILDREN`, `MJML_PARENTS`, the `mj-hero` mutation loop and
+  `can_contain`/`is_ending`, unless a validation feature is being added in the
+  same change.
+- Delete `EmailCopyrightBlock` and `EmailBlockquoteBlock`.
+- Delete the now-unreachable `emails/blocks/blockquote.html`.
+- Keep `MJML_ATTRS`/`ATTR_MAPS` and document why.
+- Update the module docstring and `docs/emails.md`.
+
+**Acceptance criteria:**
+- [ ] The MJML module contains only attributes the renderer reads.
+- [ ] No dead email block or template remains.
+- [ ] Email rendering and MJML tests pass unchanged.
+- [ ] Docs describe only live email components.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/notifications/mjml.py`
+- `src/wagtail_daisIE/notifications/email_blocks/leaves.py`
+- `src/wagtail_daisIE/templates/wagtail_daisIE/emails/blocks/blockquote.html`
+  (delete)
+- `tests/notifications/test_email_mjml.py`
+- `docs/emails.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## DC-5 — Audit remaining public helpers and stale settings/docstrings
+
+**User story:** As a maintainer, I want every surviving helper to be either used,
+documented and tested, or removed.
+
+**Required task:**
+- For each of `compile_classnames`, `resolved_palette_keys`,
+  `get_detail_page_keys`, `bridges_for_template`, `get_allauth_email`,
+  `reset_providers`, `JIT_PLACEHOLDER_ID`/`JIT_CONFIG_ID`, and the
+  `use_cache=False`/`page_number`/`overrides` optional paths: either add a
+  documented public contract plus a test, or delete it.
+- Replace the `DaisieFieldSelect` placeholder docstring and finalise
+  `ModelFieldSelect`.
+- Remove `USE_L10N` from `test/settings.py`.
+- Remove the legacy `limit`/`offset` stripping in `feed_controls.js` if no link
+  emits them, or document why it stays.
+- Update `docs/extending.md` for any retained public helper.
+
+**Acceptance criteria:**
+- [ ] Every retained public symbol has a doc entry or test.
+- [ ] Every unused optional path is removed or tested.
+- [ ] No placeholder or stale docstring remains.
+- [ ] No obsolete Django setting remains.
+- [ ] Legacy query glue is justified or removed.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/tailwindcss/compiler.py`, `__init__.py`
+- `src/wagtail_daisIE/blocks/palettes.py`
+- `src/wagtail_daisIE/detail_pages/registry.py`
+- `src/wagtail_daisIE/notifications/registry.py`
+- `src/wagtail_daisIE/allauth_emails/catalogue.py`
+- `src/wagtail_daisIE/icons/registry.py`
+- `src/wagtail_daisIE/forms/fields.py`
+- `src/wagtail_daisIE/test/settings.py`
+- `src/wagtail_daisIE/static/wagtail_daisIE/js/feed_controls.js`
+- `tests/` for retained helpers
+- `docs/extending.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+# Epic 19 — Test suite hygiene
+
+**Outcome:** the suite keeps only tests that guard package-maintained
+complexity, shares fixtures, and produces trustworthy signals.
+
+## Status overview
+
+| ID | Story | Status | Blocked by |
+|---|---|---|---|
+| TH-1 | Fix tautological and duplicate tests | Ready | — |
+| TH-2 | Remove low-value upstream and absence guards | Ready | — |
+| TH-3 | Consolidate shared fixtures and helpers | Ready | — |
+| TH-4 | Speed up demo loader tests | Ready | — |
+| TH-5 | Cover untested complex branches | Blocked | CH-1, CH-6, AG-1 |
+
+---
+
+## TH-1 — Fix tautological and duplicate tests
+
+**User story:** As a maintainer, I want every assertion to be able to fail.
+
+**Required task:**
+- Fix `test_toggle_default_off` (`or True`) to assert the actual input state.
+- Remove the self-referential help-ID containment assertion.
+- Remove the redundant `or` in the hidden-label test.
+- Delete exact duplicates: widget hidden-input test, tab palette deconstruction,
+  placeholder strings.
+- Merge overlapping icon-only and Toggle/Swap assertions into one owner.
+
+**Acceptance criteria:**
+- [ ] No `or True` or self-referential assertion remains.
+- [ ] Duplicate test bodies are removed.
+- [ ] Each contract has one owning test file.
+- [ ] No coverage is lost for the remaining assertions.
+
+**Expected file changes:**
+- `tests/blocks/test_visibility.py`
+- `tests/blocks/test_feedback_input_blocks.py`
+- `tests/core/test_widgets.py`
+- `tests/blocks/test_tabs.py`
+- `tests/core/test_compact_blocks.py`
+- `tests/core/test_tailwind_placeholder.py`
+- `tests/menus/test_menu_design.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## TH-2 — Remove low-value upstream and absence guards
+
+**User story:** As a maintainer, I want tests that guard this codebase, not
+Django, Wagtail or the standard library.
+
+**Required task:**
+- Remove or fold: choice-registry uniqueness/resolvability, nonce hex generation,
+  `test_legacy_field_is_removed`, `SimpleNamespace` serve-delegation stubs,
+  removed search-field assertions, duplicate menu scope CSS.
+- Keep one representative test where a mapping/format contract still matters.
+- Replace private-internal assertions with observable behaviour where practical.
+
+**Acceptance criteria:**
+- [ ] Removed tests guard only upstream or absence facts.
+- [ ] Remaining tests assert observable package behaviour.
+- [ ] No private cache/internal attribute is the sole proof of a contract.
+- [ ] Suite count drops without losing coverage of changed code.
+
+**Expected file changes:**
+- `tests/core/test_choice_lists.py`
+- `tests/core/test_tailwind_api.py`
+- `tests/core/test_page_audience.py`
+- `tests/menus/test_menu_design.py`
+- `tests/blocks/test_blocks.py`
+- `tests/core/test_main_design.py`
+- `tests/blocks/test_input_widget_design.py`
+- `tests/forms/test_form_pages.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## TH-3 — Consolidate shared fixtures and helpers
+
+**User story:** As a maintainer, I want repeated setup in one place so tests stay
+consistent.
+
+**Required task:**
+- Add a shared email-template fixture for the five notification/allauth copies.
+- Add a context-registry fixture that always resets caches.
+- Share the recursive block walker between tab and sparse-storage tests.
+- Share the choice-field double, field-layout assertion helper and
+  `ModelFieldSelect` setup.
+- Parametrise the four legacy-confirmation normalisation tests.
+
+**Acceptance criteria:**
+- [ ] No fixture is copy-pasted in more than one test module.
+- [ ] Registry resets cannot leak between tests.
+- [ ] Legacy confirmation coverage is one parametrised test.
+- [ ] At least 200 lines of duplicated setup are removed.
+
+**Expected file changes:**
+- `tests/conftest.py`
+- new `tests/notifications/conftest.py`
+- `tests/notifications/*`
+- `tests/allauth_emails/*`
+- `tests/dynamic/test_dynamic_context_models.py`
+- `tests/feeds/test_data_components.py`
+- `tests/blocks/test_tabs.py`
+- `tests/core/test_sparse_storage.py`
+- `tests/forms/test_form_pages.py`
+- `tests/dynamic/test_action_blocks.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## TH-4 — Speed up demo loader tests
+
+**User story:** As a maintainer, I want loader coverage without seeding the whole
+demo eight times per run.
+
+**Required task:**
+- Use a class-level/session-level seeded fixture or `setUpTestData`.
+- Replace the hardcoded `/tmp` media root with `tmp_path`.
+- Keep explicit tests for idempotency and `--force`.
+- Ensure no seeded state leaks between tests.
+
+**Acceptance criteria:**
+- [ ] `load_initial_data` runs at most once per test class unless testing
+      re-runs.
+- [ ] Media files never leak outside `tmp_path`.
+- [ ] Idempotency and `--force` remain covered.
+- [ ] Demo tests are materially faster.
+
+**Expected file changes:**
+- `demo/home/tests.py`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## TH-5 — Cover untested complex branches
+
+**User story:** As a maintainer, I want the failure paths of new complex code
+tested.
+
+**Required task:**
+- Add tests for `_resolve_source_page` query-param path, invalid values,
+  overflow and `.specific`.
+- Add tests for `_filter_choices_url` `NoReverseMatch` and source-page query.
+- Add tests for `_resolve_filter_choices` model-mismatch, unknown filter and
+  non-choice types.
+- Add tests for `_raw_choices` dotted import, non-callable and resolution errors.
+- Add tests for `_choice_limit` invalid/negative/capped values.
+- Add tests for `search_queryset` no-fields, blank query and limit.
+- Add tests for `model_options` failing/falsy `get_absolute_url`.
+
+**Acceptance criteria:**
+- [ ] Every listed branch has a test.
+- [ ] Tests assert logging or fallback behaviour explicitly.
+- [ ] No new production branch is added solely to make a test pass.
+- [ ] Coverage of `dynamic/feeds.py`, `querysets.py` and `views.py` increases.
+
+**Expected file changes:**
+- `tests/feeds/test_data_components.py`
+- `tests/dynamic/test_dynamic_context_models.py`
+
+**Blocking stories:** CH-1, CH-6, AG-1.
+
+**Current status:** **Blocked by CH-1, CH-6 and AG-1**.
+
+---
+
+# Epic 20 — Roadmap and documentation reconciliation
+
+**Outcome:** the roadmap and docs describe exactly what exists, and generated
+assets are committed deliberately.
+
+## Status overview
+
+| ID | Story | Status | Blocked by |
+|---|---|---|---|
+| RM-1 | Reconcile roadmap statuses, checkboxes and acceptance wording | Blocked | Epics 15–19 |
+| RM-2 | Reconcile docs with implemented behaviour | Blocked | AG-5, AG-6, AG-7, DC-2, DC-4, DC-5 |
+| RM-3 | Keep the generated base stylesheet in sync | Ready | — |
+
+---
+
+## RM-1 — Reconcile roadmap statuses, checkboxes and acceptance wording
+
+**User story:** As a maintainer, I want the roadmap to be trustworthy at a
+glance.
+
+**Required task:**
+- Check the acceptance boxes for FT-1, AR-1 (or mark superseded), UI-1…UI-5 and
+  FD-1…FD-4.
+- Update FL-1 to reflect the removed `options` control.
+- Update UI-4 to the implemented search limit.
+- Update TS-2 to reflect the surfaced `logic_label`.
+- Add the new epics to `V-1`’s blocking list and acceptance criteria.
+- Check the shared definition-of-done items actually satisfied.
+- Record the new stories’ evidence as they complete.
+
+**Acceptance criteria:**
+- [ ] No Done story has unchecked acceptance without an explicit superseded
+      note.
+- [ ] Acceptance wording matches code.
+- [ ] `V-1` lists every new story and covers the new behaviours.
+- [ ] The definition-of-done checklist reflects real verification.
+
+**Expected file changes:**
+- `ROADMAP.md`
+
+**Blocking stories:** all stories in Epics 15–19.
+
+**Current status:** **Blocked by Epics 15–19**.
+
+---
+
+## RM-2 — Reconcile docs with implemented behaviour
+
+**User story:** As a developer, I want docs and help pages to describe only what
+the code does.
+
+**Required task:**
+- Remove `fieldset` from the Action form field list, or explicitly document why
+  it is not supported.
+- Update `ModelFieldSelect` docs and the field-layout docs for the controls that
+  remain.
+- Document the `ContextModel.fields` allow-list behaviour implemented in AG-7.
+- Remove references to deleted helpers, blocks and MJML data.
+- Complete the guide cross-links required by HG-5/HG-8 once HG-1…HG-7 exist.
+- Verify `docs/forms.md`, `docs/data-components.md`, `docs/context-models.md`,
+  `docs/emails.md`, `docs/visibility.md`, `docs/extending.md`, `README.md` and the
+  affected help pages.
+
+**Acceptance criteria:**
+- [ ] No doc claims an inert control, unsupported field or deleted helper.
+- [ ] Every help-page cross-link resolves.
+- [ ] Docs and help pages use the same terminology.
+- [ ] HG-8 can be closed on the strength of this review.
+
+**Expected file changes:**
+- `docs/data-components.md`
+- `docs/forms.md`
+- `docs/context-models.md`
+- `docs/emails.md`
+- `docs/visibility.md`
+- `docs/extending.md`
+- `README.md`
+- `src/wagtail_daisIE/templates/wagtail_daisIE/help/pages/*.html`
+
+**Blocking stories:** AG-5, AG-6, AG-7, DC-2, DC-4, DC-5.
+
+**Current status:** **Blocked by AG-5, AG-6, AG-7, DC-2, DC-4 and DC-5**.
+
+---
+
+## RM-3 — Keep the generated base stylesheet in sync
+
+**User story:** As a maintainer, I want the committed base stylesheet to be
+intentional, not an accidental working-tree change.
+
+**Required task:**
+- Review the modified `daisie-base.css` (currently a minified regeneration of the
+  committed formatted file).
+- Rebuild it through the approved `just build-css` handover and commit the
+  result, or revert to the committed version.
+- Confirm the file format (minified vs formatted) matches the repository
+  convention and the build command.
+- Add a CI or handover check if drift is expected to recur.
+
+**Acceptance criteria:**
+- [ ] The working tree is clean for `daisie-base.css`.
+- [ ] The committed file matches `just build-css` output.
+- [ ] No manual edit of generated CSS is required.
+- [ ] Handover output records the rebuild.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/static/wagtail_daisIE/css/daisie-base.css`
+- optionally `.github/workflows/test.yml` or `justfile` for a drift check
+
+**Blocking stories:** none.
+
+**Current status:** **Ready** — requires a build/handover step.
+
+---
+
+## Dependency order for the new epics
+
+1. **CH-1…CH-6** first: they fix behaviour before refactoring.
+2. **RF-2** and **RF-3** can run in parallel with CH work; **RF-1** follows CH-1.
+3. **RF-4** follows **AG-5**; **RF-5** follows **CH-2**; **RF-8** follows **CH-5**.
+4. **DC-1**, **DC-2**, **DC-4** are independent; **DC-3** follows **RF-2**;
+   **DC-5** last among cleanup.
+5. **AG-1…AG-7** can run alongside Epics 15 and 17; **AG-3** follows **AG-5**.
+6. **TH-1…TH-4** are independent; **TH-5** follows **CH-1**, **CH-6**, **AG-1**.
+7. **RM-1** and **RM-2** last; **RM-3** any time.
+8. **V-1** remains last and must list all new stories.
