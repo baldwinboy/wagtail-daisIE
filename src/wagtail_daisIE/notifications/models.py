@@ -228,6 +228,7 @@ class EmailTemplate(
         request=None,
         site=None,
         from_email=None,
+        extra_context=None,
     ):
         """Render to a subject/HTML/text bundle for the given context."""
         from .rendering import render_email_template
@@ -239,6 +240,7 @@ class EmailTemplate(
             request=request,
             site=site,
             from_email=from_email,
+            extra_context=extra_context,
         )
 
 
@@ -424,11 +426,11 @@ class EmailCampaign(
         related_name="+",
         verbose_name=_("Email template"),
     )
-    audience = models.ForeignKey(
+    audiences = models.ManyToManyField(
         Audience,
-        on_delete=models.PROTECT,
         related_name="campaigns",
-        verbose_name=_("Audience"),
+        blank=True,
+        verbose_name=_("Audiences"),
     )
     status = models.CharField(
         max_length=16,
@@ -476,7 +478,7 @@ class EmailCampaign(
     panels = [
         FieldPanel("name"),
         FieldPanel("template"),
-        FieldPanel("audience"),
+        FieldPanel("audiences"),
         FieldPanel("context"),
         MultiFieldPanel(
             [
@@ -500,6 +502,22 @@ class EmailCampaign(
 
     def __str__(self):
         return self.name
+
+    def get_recipients(self):
+        """Return the deduplicated recipients of every targeted audience."""
+        from .campaigns import recipient_email
+
+        recipients = []
+        seen = set()
+        for audience in self.audiences.filter(is_active=True):
+            for recipient in audience.get_recipients():
+                email = recipient_email(recipient)
+                key = email.strip().lower() if email else None
+                if key is None or key in seen:
+                    continue
+                seen.add(key)
+                recipients.append(recipient)
+        return recipients
 
     def get_payload(self):
         payload = {}

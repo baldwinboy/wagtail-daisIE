@@ -241,6 +241,13 @@ def _builtin_group():
                 "description": "Reach related user data via recipient.user.",
             },
             {
+                "token": "{{ unsubscribe_url }}",
+                "description": (
+                    "Per-recipient unsubscribe URL when a manual audience member "
+                    "can be identified; empty otherwise."
+                ),
+            },
+            {
                 "token": "{{ payload.… }}",
                 "description": (
                     "Values supplied by the bridge, integration or campaign "

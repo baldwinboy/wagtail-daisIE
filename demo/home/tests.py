@@ -239,4 +239,4 @@ class LoadInitialDataTests(WagtailPageTestCase):
         )
         html = self.client.get(url).content.decode()
         assert latest.title in html
-        assert "1 item" in html
+        assert "Load more" not in html

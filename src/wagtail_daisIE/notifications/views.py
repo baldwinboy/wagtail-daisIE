@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from django.contrib import messages
 from django.core.cache import cache
+from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.http import HttpResponse
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.utils.html import format_html
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -78,3 +79,36 @@ def subscribe(request):
 
     messages.success(request, _("Thanks! You are subscribed."))
     return _redirect_back(request, subscribed=True)
+
+
+_UNSUBSCRIBE_SALT = "wagtail_daisIE.unsubscribe"
+_UNSUBSCRIBE_MAX_AGE = 60 * 60 * 24 * 30
+
+
+def unsubscribe(request, token):
+    """Deactivate a manual audience member identified by a signed token."""
+    member = None
+    try:
+        unsigned = TimestampSigner(salt=_UNSUBSCRIBE_SALT).unsign(
+            token, max_age=_UNSUBSCRIBE_MAX_AGE
+        )
+        member = AudienceMember.objects.filter(pk=int(unsigned)).first()
+    except (BadSignature, SignatureExpired, ValueError, TypeError):
+        member = None
+
+    if member is None:
+        return render(
+            request,
+            "wagtail_daisIE/notifications/unsubscribe.html",
+            {"valid": False},
+        )
+
+    if member.is_active:
+        member.is_active = False
+        member.save(update_fields=["is_active"])
+
+    return render(
+        request,
+        "wagtail_daisIE/notifications/unsubscribe.html",
+        {"valid": True, "member": member},
+    )

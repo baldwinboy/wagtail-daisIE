@@ -12,4 +12,5 @@ app_name = "wagtail_daisIE_notifications"
 
 urlpatterns = [
     path("subscribe/", views.subscribe, name="subscribe"),
+    path("unsubscribe/<str:token>/", views.unsubscribe, name="unsubscribe"),
 ]

@@ -138,9 +138,9 @@ WAGTAIL_DAISIE_AUDIENCE_RULES = {
 
 ## Campaigns
 
-An **Email campaign** sends an `EmailTemplate` to an audience. Fields:
+An **Email campaign** sends an `EmailTemplate` to one or more audiences. Fields:
 
-* **Template** and **Audience**.
+* **Template** and **Audiences** (multiple).
 * **Send mode** — `manual` or `scheduled`.
 * **Scheduled at** and **Repeat** (`one-off`, `daily`, `weekly`, `monthly`).
 * **Variables** — extra key/value pairs exposed as `{{ payload.<name> }}`.
@@ -179,9 +179,17 @@ run_scheduled_campaigns.delay()
 
 Schedule it with django-celery-beat or your preferred scheduler.
 
-> Compliance (double opt-in, unsubscribe links) is intentionally left to the
-> project. `AudienceMember.is_active` is the opt-out lever; set it to `False`
-> to stop sending to an address.
+> Unsubscribe links are provided automatically for manual audience members:
+> `{{ unsubscribe_url }}` renders a signed link that deactivates the member.
+> Rule-based audiences have no member to deactivate, so `unsubscribe_url` is
+> empty for those recipients. `AudienceMember.is_active` remains the opt-out
+> lever.
+>
+> A custom per-recipient provider can override or extend this via
+> `WAGTAIL_DAISIE_UNSUBSCRIBE_URL_PROVIDER` (dotted path to a callable). It
+> receives the recipient (and `campaign`/`bridge`/`source` where available) and
+> returns a string or mapping; a string becomes `unsubscribe_url`, a mapping is
+> merged into the template context. Missing or failing providers are ignored.
 
 ## Newsletter signup
 
@@ -200,5 +208,9 @@ Include the subscribe URLs in your project:
 
 The endpoint (`wagtail_daisIE_notifications:subscribe`) is rate-limited and
 accepts `email`, `audience` and optional `name`. It responds with JSON to AJAX
-requests and redirects otherwise. Projects that need consent/unsubscribe flows
-should point the blocks at their own endpoint instead.
+requests and redirects otherwise.
+
+The matching unsubscribe endpoint is
+`wagtail_daisIE_notifications:unsubscribe` (`newsletter/unsubscribe/<token>/`).
+Tokens are signed and expire after 30 days; following a valid link sets the
+member's `is_active` to `False`.
