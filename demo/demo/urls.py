@@ -4,6 +4,7 @@ from django.urls import include, path
 from search import views as search_views
 from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
+from wagtail.contrib.sitemaps.views import sitemap
 from wagtail.documents import urls as wagtaildocs_urls
 
 
@@ -16,6 +17,7 @@ urlpatterns = [
     path("daisie/tailwind/", include("wagtail_daisIE.tailwindcss.urls")),
     path("daisie/", include("wagtail_daisIE.dynamic.urls")),
     path("", include("wagtail_daisIE.favicon.urls")),
+    path("sitemap.xml", sitemap),
     path("search/", search_views.search, name="search"),
 ]
 

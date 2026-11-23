@@ -63,7 +63,9 @@ dev = [
     "pytest-cov==7.1.0",
     "pytest-django==4.14.0",
     "ruff==0.17.2",
+    "wagtail-font-awesome-svg==2.0",
 ]
+
 [build-system]
 requires = ["uv_build>=0.12.23,<0.13"]
 build-backend = "uv_build"
@@ -80,5 +82,6 @@ source-exclude = [
 ]
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
 DJANGO_SETTINGS_MODULE = "wagtail_daisIE.test.settings"
 addopts = "--no-migrations"

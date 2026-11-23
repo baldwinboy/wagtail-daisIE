@@ -14,6 +14,8 @@ import os
 
 from pathlib import Path
 
+import dj_database_url
+
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 BASE_DIR = PROJECT_DIR.parent
@@ -36,12 +38,17 @@ INSTALLED_APPS = [
     "wagtail_daisIE.allauth_emails",
     "django_htmx",
     "draftail_text_utils",
+    "base",
     "blog",
-    "home",
+    "breads",
+    "locations",
+    "people",
+    "recipes",
     "search",
     "wagtail.contrib.forms",
     "wagtail.contrib.routable_page",
     "wagtail.contrib.redirects",
+    "wagtail.contrib.settings",
     "wagtail.contrib.table_block",
     "wagtail.embeds",
     "wagtail.sites",
@@ -62,10 +69,12 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.sites",
+    "wagtail.contrib.sitemaps",
     "colorfield",
+    "wagtailfontawesomesvg",
     "allauth",
     "allauth.account",
-    "django_tailwind_cli"
+    "django_tailwind_cli",
 ]
 
 MIDDLEWARE = [
@@ -98,6 +107,9 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "wagtail_daisIE.icons.context_processors.icon_assets",
+                "wagtail_daisIE.allauth_ui.context_processors.allauth_base",
+                "wagtail_daisIE.allauth_ui.context_processors.allauth_theme",
+                "wagtail_daisIE.allauth_ui.context_processors.chrome_menus",
             ],
         },
     },
@@ -109,12 +121,17 @@ WSGI_APPLICATION = "demo.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("DATABASE_NAME", BASE_DIR / "db.sqlite3"),
+if "DATABASE_URL" in os.environ:
+    DATABASES = {"default": dj_database_url.config(conn_max_age=500)}
+    if os.environ["DATABASE_URL"].startswith("postgres://"):
+        INSTALLED_APPS.append("django.contrib.postgres")
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.environ.get("DATABASE_NAME", BASE_DIR / "db.sqlite3"),
+        }
     }
-}
 
 
 # Password validation
@@ -143,7 +160,7 @@ LANGUAGE_CODE = "en-us"
 
 TIME_ZONE = "UTC"
 
-USE_I18N = True
+USE_I18N = False
 
 USE_TZ = True
 
@@ -221,6 +238,8 @@ WAGTAILDOCS_EXTENSIONS = [
 
 SITE_ID = 1
 
+WAGTAIL_DAISIE_CALLY_URL = "/static/vendor/cally/cally.js"
+
 # Context models: values authors can reference in content as {{ key.field }}.
 WAGTAIL_DAISIE_CONTEXT_MODELS = {
     "user": {
@@ -260,16 +279,36 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
     },
     "bread_suggestion": {
         "label": "Bread suggestion",
-        "model": "blog.BreadSuggestion",
+        "model": "breads.BreadSuggestion",
         "source": "url",
         "lookup_field": "pk",
     },
     "bread": {
         "label": "Bread",
-        "model": "blog.Bread",
+        "model": "breads.Bread",
         "source": "url",
         "lookup_field": "pk",
         "url_source": "url",
+        "select_related": ["image"],
+    },
+    "location": {
+        "label": "Location",
+        "model": "locations.Location",
+        "source": "url",
+        "lookup_field": "pk",
+        "select_related": ["image"],
+    },
+    "recipe": {
+        "label": "Recipe",
+        "model": "recipes.Recipe",
+        "source": "url",
+        "lookup_field": "pk",
+    },
+    "person": {
+        "label": "Person",
+        "model": "people.Person",
+        "source": "url",
+        "lookup_field": "pk",
         "select_related": ["image"],
     },
     "tag": {
@@ -281,13 +320,13 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
     },
     "basket": {
         "label": "Bread basket",
-        "model": "blog.Bread",
-        "source": "blog.actions.basket_items",
+        "model": "breads.Bread",
+        "source": "breads.actions.basket_items",
     },
     "basket_count": {
         "label": "Basket item count",
-        "model": "blog.Bread",
-        "source": "blog.actions.basket_count",
+        "model": "breads.Bread",
+        "source": "breads.actions.basket_count",
     },
 }
 
@@ -295,14 +334,50 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
 WAGTAIL_DAISIE_DETAIL_PAGES = {
     "bread": {
         "label": "Bread",
-        "model": "blog.Bread",
-        "page_type": "blog.BreadDetailPage",
-        "parent": "blog.BreadIndexPage",
-        "template_page": "blog.BreadDetailTemplate",
-        "generated_index": "blog.BreadGeneratedPagesIndexPage",
+        "model": "breads.Bread",
+        "page_type": "breads.BreadDetailPage",
+        "parent": "breads.BreadsIndexPage",
+        "template_page": "breads.BreadDetailTemplate",
+        "generated_index": "breads.BreadGeneratedPagesIndexPage",
         "lookup_field": "pk",
         "lookup_in": "path",
         "publish_field": "is_available",
+        "title_source": "name",
+        "slug_source": "name",
+    },
+    "location": {
+        "label": "Location",
+        "model": "locations.Location",
+        "page_type": "locations.LocationDetailPage",
+        "parent": "locations.LocationsIndexPage",
+        "template_page": "locations.LocationDetailTemplate",
+        "generated_index": "locations.LocationGeneratedPagesIndexPage",
+        "lookup_field": "pk",
+        "lookup_in": "path",
+        "title_source": "name",
+        "slug_source": "name",
+    },
+    "recipe": {
+        "label": "Recipe",
+        "model": "recipes.Recipe",
+        "page_type": "recipes.RecipeDetailPage",
+        "parent": "recipes.RecipesIndexPage",
+        "template_page": "recipes.RecipeDetailTemplate",
+        "generated_index": "recipes.RecipeGeneratedPagesIndexPage",
+        "lookup_field": "pk",
+        "lookup_in": "path",
+        "title_source": "name",
+        "slug_source": "name",
+    },
+    "person": {
+        "label": "Person",
+        "model": "people.Person",
+        "page_type": "people.PersonDetailPage",
+        "parent": "people.PeopleIndexPage",
+        "template_page": "people.PersonDetailTemplate",
+        "generated_index": "people.PersonGeneratedPagesIndexPage",
+        "lookup_field": "pk",
+        "lookup_in": "path",
         "title_source": "name",
         "slug_source": "name",
     },
@@ -312,9 +387,9 @@ WAGTAIL_DAISIE_DETAIL_PAGES = {
 WAGTAIL_DAISIE_APPROVAL_WORKFLOWS = {
     "bread_suggestion": {
         "label": "Bread suggestion",
-        "model": "blog.BreadSuggestion",
+        "model": "breads.BreadSuggestion",
         "approval_field": "is_approved",
-        "handler": "blog.workflows.approve_bread_suggestion",
+        "handler": "breads.workflows.approve_bread_suggestion",
         "converted_field": "bread",
     },
 }
@@ -343,15 +418,15 @@ WAGTAIL_DAISIE_FORM_FIELD_TYPES = {
 WAGTAIL_DAISIE_ACTIONS = {
     "basket.add": {
         "label": "Add to basket",
-        "handler": "blog.actions.basket_add",
+        "handler": "breads.actions.basket_add",
     },
     "basket.remove": {
         "label": "Remove from basket",
-        "handler": "blog.actions.basket_remove",
+        "handler": "breads.actions.basket_remove",
     },
     "basket.clear": {
         "label": "Clear basket",
-        "handler": "blog.actions.basket_clear",
+        "handler": "breads.actions.basket_clear",
     },
 }
 
@@ -387,8 +462,11 @@ WAGTAIL_DAISIE_NOTIFICATION_BRIDGES = {
 # DaisyUI styling for the allauth account pages and forms.
 WAGTAIL_DAISIE_ALLAUTH_UI = True
 
-# Render allauth pages with the same chrome as standard pages.
-WAGTAIL_DAISIE_ALLAUTH_BASE_TEMPLATE = "base.html"
+# Render allauth pages with the package's DaisyUI auth chrome (themed page,
+# centred max-w-xl column, daisIE header/footer menus). It must expose the
+# `content`/`header`/`footer` blocks that `allauth/layouts/base.html` fills;
+# the site `base.html` provides them but not the auth column width.
+WAGTAIL_DAISIE_ALLAUTH_BASE_TEMPLATE = "wagtail_daisIE/allauth/base.html"
 
 # htmx integration (django-htmx) for feeds, actions and form blocks.
 WAGTAIL_DAISIE_HTMX = True
@@ -406,7 +484,11 @@ DRAFTAIL_TEXT_UTILS = {
     "FEATURES": {"DYNAMIC_LINK": True},
 }
 
+# JIT compilation falls back to django-tailwind-cli when no TAILWIND_CSS_API
+# is configured (see wagtail_daisIE.tailwindcss.compiler). The CLI needs the
+# daisyUI plugin enabled, otherwise system check W004 fires.
 TAILWIND_CLI_USE_DAISY_UI = True
+TAILWIND_CSS_API = os.environ.get("TAILWIND_CSS_API")
 
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
@@ -426,3 +508,5 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.locmem.EmailBackend",
     },
 }
+
+EMAIL_SUBJECT_PREFIX = "[bakerydemo] "

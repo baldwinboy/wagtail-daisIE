@@ -29,7 +29,7 @@ class SuggestionFormField(DaisieFormField):
 
 
 class SuggestionFormPage(DaisieFormPage):
-    parent_page_types = ["home.HomePage"]
+    parent_page_types = ["base.HomePage"]
     subpage_types = []
 ```
 

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Bug Fixes
+
+* memoise block `check()` so shared palette instances are validated once; the
+  unmemoised walk visited millions of nodes and effectively hung
+  `manage.py check`, `makemigrations` and `migrate`.
+
 ## [3.7.2](https://github.com/baldwinboy/wagtail-daisIE/compare/v3.7.1...v3.7.2) (2026-11-09)
 
 

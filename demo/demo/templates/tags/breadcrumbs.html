@@ -1,0 +1,16 @@
+{% load wagtailcore_tags %}
+
+{% if ancestors %}
+  <nav class="breadcrumbs mx-auto w-full max-w-7xl px-10 py-2" aria-label="Breadcrumb">
+    <ul>
+      <li><a href="/">Home</a></li>
+      {% for ancestor in ancestors %}
+        {% if not forloop.last %}
+          <li><a href="{% pageurl ancestor %}">{{ ancestor.title }}</a></li>
+        {% else %}
+          <li>{{ ancestor.title }}</li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
+{% endif %}

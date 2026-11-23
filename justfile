@@ -53,6 +53,11 @@ test:
     uv run pytest
     node --test tests/js/*.test.mjs
 
+# Run the demo project's own tests against demo settings.
+test-demo:
+    uv run ./demo/manage.py test base
+
+# Run JavaScript tests.
 test-js:
     node --test tests/js/*.test.mjs
 

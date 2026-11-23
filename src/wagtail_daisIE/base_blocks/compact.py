@@ -17,6 +17,8 @@ untouched: ``StreamField.deconstruct`` is the only caller, and it is used solely
 by the migration autodetector and ``migrate``.
 """
 
+from contextvars import ContextVar
+
 from wagtail import blocks
 from wagtail.blocks.base import DeclarativeSubBlocksMetaclass
 
@@ -24,6 +26,20 @@ from wagtail_daisIE.blockref import register_block
 
 from .groups import group_rank
 from .storage import SparseStructValueMixin
+
+
+#: Memoised ``check()`` results for the block walk currently in progress.
+#:
+#: Wagtail's ``StreamBlock.check``/``StructBlock.check``/``ListBlock.check``
+#: recurse through ``child_blocks`` with no memoisation, so a leaf instance
+#: shared by *N* parents is re-checked *N* times. This package's palette shares
+#: instances heavily, which makes a single ``StreamField.check`` visit millions
+#: of nodes. The cache is scoped to one outermost walk (it is a ContextVar, so
+#: it is per-thread and per-task) and keyed by object identity plus the ``field``
+#: argument Wagtail passes, since results are field-dependent.
+_CHECK_CACHE: ContextVar[dict[tuple[int, int], list] | None] = ContextVar(
+    "wagtail_daisIE_block_check_cache", default=None
+)
 
 
 class CompactBlockMetaclass(DeclarativeSubBlocksMetaclass):
@@ -58,6 +74,26 @@ class CompactBlockMixin:
                 {},
             )
         return super().deconstruct_with_lookup(lookup)
+
+    def check(self, **kwargs):
+        """Return this block's check errors, computed once per instance.
+
+        Results are cached for the duration of the outermost ``check`` call so
+        shared child instances are validated once rather than once per path.
+        """
+        cache = _CHECK_CACHE.get()
+        outermost = cache is None
+        if outermost:
+            cache = {}
+            token = _CHECK_CACHE.set(cache)
+        try:
+            key = (id(self), id(kwargs.get("field")))
+            if key not in cache:
+                cache[key] = super().check(**kwargs)
+            return cache[key]
+        finally:
+            if outermost:
+                _CHECK_CACHE.reset(token)
 
 
 class DaisieStructBlock(

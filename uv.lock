@@ -1387,6 +1387,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "pytest-django" },
     { name = "ruff" },
+    { name = "wagtail-font-awesome-svg" },
 ]
 
 [package.metadata]
@@ -1420,6 +1421,19 @@ dev = [
     { name = "pytest-cov", specifier = "==7.1.0" },
     { name = "pytest-django", specifier = "==4.14.0" },
     { name = "ruff", specifier = "==0.17.2" },
+    { name = "wagtail-font-awesome-svg", specifier = "==2.0" },
+]
+
+[[package]]
+name = "wagtail-font-awesome-svg"
+version = "2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "wagtail" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ba/4f/636d4bc6ac1571e9f88ba9e03543cb898c9a364c0e8968a799f5d35aa28a/wagtail_font_awesome_svg-2.0.tar.gz", hash = "sha256:aac01b5ea8b0c3de3e363a91aa5067f514b9cd385224d6ba7153d9de47120493", size = 713975, upload-time = "2025-08-23T18:09:23.185Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/10/b5/50d24da612a9681a8dec95efa632a2a6d00935b3d2bf1d8491bb66182461/wagtail_font_awesome_svg-2.0-py3-none-any.whl", hash = "sha256:031e0d3d64ec96a87216519502c97a29ef6e6f10f4f8d6bbb4c98dce567bd9b7", size = 1970705, upload-time = "2025-08-23T18:09:21.245Z" },
 ]
 
 [[package]]

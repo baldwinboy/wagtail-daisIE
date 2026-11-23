@@ -552,15 +552,17 @@ Quality gates:
 
 ## 12. Demo content
 
-`demo/blog/management/commands/load_initial_data.py` reads
+`demo/base/management/commands/load_initial_data.py` reads
 `demo/fixtures/content.json` and media from `demo/fixtures/media/`, then seeds
 themes, menus, error pages, email templates, notification audiences and feeds
 programmatically. It is idempotent; use `--force` to recreate.
 Block values passed to StreamFields must use the JSONish `{"type", "value"}`
 form (with chooser values as primary keys) so nested blocks resolve. The loader
 assigns values to live model fields (no migration state), so it is unaffected by
-compact block serialization; `demo/home/tests.py::LoadInitialDataTests` covers
-seeding and idempotency.
+compact block serialization; `demo/base/tests/` covers seeding and idempotency.
+Seeded page bodies wrap their content in a centred `column` block
+(`max-w-7xl`, `mx-auto`, `px-10`); only full-bleed blocks (`hero`, `carousel`,
+`marquee`, `mockup_*`) stay at the top level.
 
 ## 13. References
 

@@ -12,7 +12,7 @@ A detail type uses four pages:
 
 | Role | Page type | Purpose |
 |------|-----------|---------|
-| Listing / index | a normal `StyledPageMixin` page (e.g. `BreadIndexPage`) | Navigable page under Home that lists records with a Feed block. One per entity. |
+| Listing / index | a normal `StyledPageMixin` page (e.g. `BreadsIndexPage`) | Navigable page under Home that lists records with a Feed block. One per entity. |
 | Shared template | a `ModelDetailTemplate` subclass | Non-navigable, slug-less page holding the theme, background, design, body and bindings. One per detail type. |
 | Generated index | a `GeneratedPagesIndexPage` subclass | Admin-only container under the listing page. It is not publicly navigable. |
 | Generated detail | a `ModelDetailPage` subclass | One page per public record, created under the generated index. |
@@ -27,11 +27,11 @@ The generated-index segment is never part of the public URL.
 WAGTAIL_DAISIE_DETAIL_PAGES = {
     "bread": {
         "label": "Bread",
-        "model": "blog.Bread",
-        "page_type": "blog.BreadDetailPage",
-        "parent": "blog.BreadIndexPage",
-        "template_page": "blog.BreadDetailTemplate",
-        "generated_index": "blog.BreadGeneratedPagesIndexPage",
+        "model": "breads.Bread",
+        "page_type": "breads.BreadDetailPage",
+        "parent": "breads.BreadsIndexPage",
+        "template_page": "breads.BreadDetailTemplate",
+        "generated_index": "breads.BreadGeneratedPagesIndexPage",
         "lookup_field": "slug",
         "lookup_in": "path",
         "publish_field": "is_available",
@@ -68,19 +68,19 @@ from wagtail_daisIE.detail_pages.models import (
 from wagtail_daisIE.pages import StyledPageMixin
 
 
-class BreadIndexPage(GeneratedPagesRouteMixin, StyledPageMixin):
+class BreadsIndexPage(GeneratedPagesRouteMixin, StyledPageMixin):
     """Navigable listing: holds a Feed block and links to each record."""
 
     template = "blog/bread_index_page.html"
-    parent_page_types = ["home.HomePage"]
-    subpage_types = ["blog.BreadGeneratedPagesIndexPage"]
+    parent_page_types = ["base.HomePage"]
+    subpage_types = ["breads.BreadGeneratedPagesIndexPage"]
     max_count = 1
 
 
 class BreadDetailTemplate(ModelDetailTemplate):
     """Shared, non-navigable content and design for the generated pages."""
 
-    parent_page_types = ["home.HomePage"]
+    parent_page_types = ["base.HomePage"]
     subpage_types = []
     max_count = 1
 
@@ -88,13 +88,13 @@ class BreadDetailTemplate(ModelDetailTemplate):
 class BreadGeneratedPagesIndexPage(GeneratedPagesIndexPage):
     """Admin-only container for generated bread pages."""
 
-    parent_page_types = ["blog.BreadIndexPage"]
-    subpage_types = ["blog.BreadDetailPage"]
+    parent_page_types = ["breads.BreadsIndexPage"]
+    subpage_types = ["breads.BreadDetailPage"]
 
 
 class BreadDetailPage(ModelDetailPage):
     template = "blog/bread_detail_page.html"
-    parent_page_types = ["blog.BreadGeneratedPagesIndexPage"]
+    parent_page_types = ["breads.BreadGeneratedPagesIndexPage"]
     subpage_types = []
 ```
 
@@ -112,7 +112,7 @@ from django.contrib.contenttypes.fields import GenericRelation
 class Bread(models.Model):
     # ...
     detail_pages = GenericRelation(
-        "blog.BreadDetailPage",
+        "breads.BreadDetailPage",
         content_type_field="source_content_type",
         object_id_field="source_object_id",
         related_query_name="bread_detail_pages",

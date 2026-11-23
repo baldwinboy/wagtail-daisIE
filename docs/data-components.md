@@ -541,5 +541,5 @@ components:
 * **Bread calendar** — breads grouped by `added_on`, with an add-to basket
   action per event card.
 
-See `demo/blog/actions.py`, `demo/blog/filters.py`, `demo/blog/models.py` and
-`demo/blog/management/commands/load_initial_data.py`.
+See `demo/breads/actions.py`, `demo/blog/filters.py`, `demo/breads/models.py`
+and `demo/base/management/commands/load_initial_data.py`.

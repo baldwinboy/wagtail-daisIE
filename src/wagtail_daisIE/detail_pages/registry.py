@@ -5,11 +5,11 @@ Projects declare which context models get a dedicated Wagtail page::
     WAGTAIL_DAISIE_DETAIL_PAGES = {
         "bread": {
             "label": _("Bread"),
-            "model": "blog.Bread",
-            "page_type": "blog.BreadDetailPage",
-            "parent": "blog.BreadIndexPage",
-            "template_page": "blog.BreadDetailTemplate",
-            "generated_index": "blog.BreadGeneratedPagesIndexPage",
+            "model": "breads.Bread",
+            "page_type": "breads.BreadDetailPage",
+            "parent": "breads.BreadsIndexPage",
+            "template_page": "breads.BreadDetailTemplate",
+            "generated_index": "breads.BreadGeneratedPagesIndexPage",
             "lookup_field": "slug",
             "lookup_in": "path",
             "publish_field": "is_available",

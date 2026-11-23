@@ -9,9 +9,7 @@ from blog.models import BlogIndexPage, BlogPage
 
 def live_posts(request=None, page=None):
     queryset = (
-        BlogPage.objects.live()
-        .order_by("-date_published")
-        .select_related("image")
+        BlogPage.objects.live().order_by("-date_published").select_related("image")
     )
     if isinstance(page, BlogIndexPage):
         queryset = queryset.descendant_of(page)
