@@ -1,8 +1,10 @@
 from base.detail_page_mixins import DetailIndexPageMixin, DetailPageMixin
 from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from taggit.managers import TaggableManager
+from wagtail.admin.panels import FieldPanel, MultiFieldPanel
 from wagtail.fields import StreamField
 from wagtail.models import DraftStateMixin, Orderable, RevisionMixin
 
@@ -154,10 +156,17 @@ class Bread(models.Model):
 class BreadsIndexPage(DetailIndexPageMixin):
     """Navigable bread listing; holds the breads Feed block."""
 
-    template = "breads/breads_index_page.html"
+    introduction = models.TextField(help_text="Text to describe the page", blank=True)
     parent_page_types = ["base.HomePage"]
     subpage_types = ["breads.BreadGeneratedPagesIndexPage"]
     max_count = 1
+    content_panels = StyledPageMixin.content_panels + [
+        MultiFieldPanel(
+            [FieldPanel("introduction")],
+            heading=_("Promo"),
+            classname="collapsed",
+        ),
+    ]
 
 
 class BreadGeneratedPagesIndexPage(GeneratedPagesIndexPage):
@@ -172,7 +181,6 @@ class BreadDetailTemplate(ModelDetailTemplate):
 
 
 class BreadDetailPage(DetailPageMixin):
-    template = "breads/bread_detail_page.html"
     parent_page_types = ["breads.BreadGeneratedPagesIndexPage"]
     subpage_types = []
 

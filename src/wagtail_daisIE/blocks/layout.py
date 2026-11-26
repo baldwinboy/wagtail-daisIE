@@ -47,7 +47,7 @@ class LayoutItemBlock(VisibilityMixin, DaisieStructBlock):
             block_value.get("design"),
             grid=bool(block_parent_context.get("layout_item_grid")),
         )
-        audience_keys = block_value.get("audience") or []
+        audience_keys = (block_value.get("audience") or {}).get("audience") or []
         request = block_parent_context.get("request")
         context["audience_allowed"] = evaluate_audience(audience_keys, request)
         return context

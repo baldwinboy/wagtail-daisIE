@@ -88,9 +88,7 @@ class BlogPage(StyledPageMixin):
     def authors(self):
         return [
             n.person
-            for n in self.blog_person_relationship.filter(
-                person__live=True
-            ).select_related("person")
+            for n in self.blog_person_relationship.select_related("person")
         ]
 
     @property

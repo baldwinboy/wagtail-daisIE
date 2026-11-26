@@ -1,2137 +1,2147 @@
 {
- "collections": {
-  "1": "Root",
-  "2": "Bakeries",
-  "3": "Other",
-  "4": "BreadPage Images",
-  "5": "Recipes"
- },
- "images": {
-  "baking-soda": {
-   "collection": 3,
-   "title": "Baking Soda",
-   "file": "original_images/bakingsoda.webp",
-   "description": "A bowl of baking soda with a wooden spoon resting on top, ready for use in baking or cooking",
-   "created_at": "2019-03-22T06:13:09.773Z",
-   "focal_point_x": 322,
-   "focal_point_y": 319
+  "collections": {
+    "1": "Root",
+    "2": "Bakeries",
+    "3": "Other",
+    "4": "BreadPage Images",
+    "5": "Recipes"
   },
-  "bedouins": {
-   "collection": 2,
-   "title": "Bedouins",
-   "file": "original_images/Bedouins_making_bread.jpg",
-   "description": "Two Bedouin men sitting on the ground, skillfully making traditional bread",
-   "created_at": "2019-02-21T07:59:50.671Z"
-  },
-  "golden-baguettes": {
-   "collection": 2,
-   "title": "Golden Baguettes",
-   "file": "original_images/bread5.jpg",
-   "description": "Two freshly baked loaves of bread resting on a wooden tray, showcasing their golden crusts and inviting aroma",
-   "created_at": "2019-02-19T08:08:37.723Z"
-  },
-  "artisan-boule": {
-   "collection": 2,
-   "title": "Artisan Boule",
-   "file": "original_images/bread6.jpg",
-   "description": "A freshly baked loaf of bread resting on a cooling rack, showcasing its golden crust and inviting texture",
-   "created_at": "2019-02-19T08:08:38.028Z"
-  },
-  "rustic-country-loaf": {
-   "collection": 2,
-   "title": "Rustic Country Loaf",
-   "file": "original_images/breads4.jpg",
-   "description": "A loaf of bread resting on a rustic wooden table, showcasing its golden crust and inviting texture",
-   "created_at": "2019-02-17T08:10:34.723Z"
-  },
-  "misc-breads": {
-   "collection": 4,
-   "title": "Misc Breads",
-   "file": "original_images/mixed_variety_of_traditional_european_sourdough_and_rye_round_bread_loaves.jpg",
-   "description": "A selection of various breads elegantly arranged on a table, showcasing different shapes and textures",
-   "created_at": "2019-02-23T07:48:34.909Z"
-  },
-  "landshvedebr-d": {
-   "collection": 2,
-   "title": "Ølandshvedebrød",
-   "file": "original_images/Olandshvedebrod_6082070226.jpg",
-   "description": "A loaf of Olandshvedebrod resting on a cooling rack, showcasing its golden crust and inviting texture",
-   "created_at": "2019-02-21T08:05:08.529Z"
-  },
-  "rye-bread": {
-   "collection": 4,
-   "title": "Rye Bread",
-   "file": "original_images/Sourdough_rye_with_walnuts.jpg",
-   "description": "A loaf of sourdough rye with walnuts resting on a napkin atop a kitchen counter",
-   "created_at": "2019-02-23T08:18:10.895Z"
-  },
-  "soda-bread": {
-   "collection": 2,
-   "title": "Soda Bread",
-   "file": "original_images/soda_bread.jpg",
-   "description": "A piece of soda bread resting on a wooden table, showcasing its rustic texture and golden-brown crust",
-   "created_at": "2019-02-21T08:10:30.772Z"
-  },
-  "yeast": {
-   "collection": 2,
-   "title": "Yeast",
-   "file": "original_images/yeast.avif",
-   "description": "A close-up of small brown bits on a white surface, highlighting the texture and details of yeast extract",
-   "created_at": "2019-02-21T07:50:10.793Z"
-  },
-  "roberta-johnson": {
-   "collection": 3,
-   "title": "Roberta Johnson",
-   "file": "original_images/roberta_johnson.jpeg",
-   "description": "Roberta Johnson smiling with eyes closed near a plant with orange flowers",
-   "created_at": "2019-02-17T07:43:46.304Z"
-  },
-  "olivia-ava": {
-   "collection": 3,
-   "title": "Olivia Ava",
-   "file": "original_images/olivia_ava.jpeg",
-   "description": "A woman named Olivia Ava with a stylish afro hairstyle, radiating confidence and charm",
-   "created_at": "2019-04-01T07:30:10.713Z"
-  },
-  "lightnin-hopkins": {
-   "collection": 3,
-   "title": "Lightnin' Hopkins",
-   "file": "original_images/lightnin_hopkins.jpg",
-   "description": "A black and white portrait of Lightnin' Hopkins",
-   "created_at": "2019-04-01T07:31:21.251Z"
-  },
-  "muddy-waters": {
-   "collection": 3,
-   "title": "Muddy Waters",
-   "file": "original_images/muddy_waters_hUPkmSW.jpg",
-   "description": "A man named Muddy Waters wearing a stylish hat and a pair of sunglasses, smiling with his mouth open",
-   "created_at": "2019-03-31T06:36:23.486Z"
-  },
-  "rye-bread-2": {
-   "collection": 4,
-   "title": "Rye Bread",
-   "file": "original_images/Sourdough_rye_with_walnuts.jpg",
-   "description": "A loaf of sourdough rye with walnuts resting on a napkin atop a kitchen counter",
-   "created_at": "2019-02-23T08:18:10.895Z",
-   "focal_point_x": 519,
-   "focal_point_y": 414
-  },
-  "yeast-2": {
-   "collection": 2,
-   "title": "Yeast",
-   "file": "original_images/yeast.avif",
-   "description": "A close-up of small brown bits on a white surface, highlighting the texture and details of yeast extract",
-   "created_at": "2019-02-21T07:50:10.793Z"
-  },
-  "soda-bread-2": {
-   "collection": 2,
-   "title": "Soda Bread",
-   "file": "original_images/soda_bread.jpg",
-   "description": "A piece of soda bread resting on a wooden table, showcasing its rustic texture and golden-brown crust",
-   "created_at": "2019-02-21T08:10:30.772Z"
-  },
-  "rustic-country-loaf-2": {
-   "collection": 2,
-   "title": "Rustic Country Loaf",
-   "file": "original_images/breads4.jpg",
-   "description": "A loaf of bread resting on a rustic wooden table, showcasing its golden crust and inviting texture",
-   "created_at": "2019-02-17T08:10:34.723Z"
-  },
-  "bedouins-2": {
-   "collection": 2,
-   "title": "Bedouins",
-   "file": "original_images/Bedouins_making_bread.jpg",
-   "description": "Two Bedouin men sitting on the ground, skillfully making traditional bread",
-   "created_at": "2019-02-21T07:59:50.671Z"
-  },
-  "baking-soda-2": {
-   "collection": 3,
-   "title": "Baking Soda",
-   "file": "original_images/bakingsoda.webp",
-   "description": "A bowl of baking soda with a wooden spoon resting on top, ready for use in baking or cooking",
-   "created_at": "2019-03-22T06:13:09.773Z",
-   "focal_point_x": 322,
-   "focal_point_y": 319
-  },
-  "golden-baguettes-2": {
-   "collection": 2,
-   "title": "Golden Baguettes",
-   "file": "original_images/bread5.jpg",
-   "description": "Two freshly baked loaves of bread resting on a wooden tray, showcasing their golden crusts and inviting aroma",
-   "created_at": "2019-02-19T08:08:37.723Z"
-  },
-  "landshvedebr-d-2": {
-   "collection": 2,
-   "title": "Ølandshvedebrød",
-   "file": "original_images/Olandshvedebrod_6082070226.jpg",
-   "description": "A loaf of Olandshvedebrod resting on a cooling rack, showcasing its golden crust and inviting texture",
-   "created_at": "2019-02-21T08:05:08.529Z"
-  },
-  "artisan-boule-2": {
-   "collection": 2,
-   "title": "Artisan Boule",
-   "file": "original_images/bread6.jpg",
-   "description": "A freshly baked loaf of bread resting on a cooling rack, showcasing its golden crust and inviting texture",
-   "created_at": "2019-02-19T08:08:38.028Z"
-  },
-  "misc-breads-2": {
-   "collection": 4,
-   "title": "Misc Breads",
-   "file": "original_images/mixed_variety_of_traditional_european_sourdough_and_rye_round_bread_loaves.jpg",
-   "description": "A selection of various breads elegantly arranged on a table, showcasing different shapes and textures",
-   "created_at": "2019-02-23T07:48:34.909Z"
-  },
-  "baking-soda-3": {
-   "collection": 3,
-   "title": "Baking Soda",
-   "file": "original_images/bakingsoda.webp",
-   "description": "A bowl of baking soda with a wooden spoon resting on top, ready for use in baking or cooking",
-   "created_at": "2019-03-22T06:13:09.773Z",
-   "focal_point_x": 322,
-   "focal_point_y": 319
-  },
-  "belgian-waffle": {
-   "collection": 4,
-   "title": "Belgian Waffle",
-   "file": "original_images/Belgische_waffeln.jpg",
-   "description": "A Belgian waffle topped with fresh fruit and whipped cream, elegantly presented on a black plate",
-   "created_at": "2019-02-23T07:48:34.735Z"
-  },
-  "misc-breads-3": {
-   "collection": 4,
-   "title": "Misc Breads",
-   "file": "original_images/mixed_variety_of_traditional_european_sourdough_and_rye_round_bread_loaves.jpg",
-   "description": "A selection of various breads elegantly arranged on a table, showcasing different shapes and textures",
-   "created_at": "2019-02-23T07:48:34.909Z"
-  },
-  "artisan-boule-3": {
-   "collection": 2,
-   "title": "Artisan Boule",
-   "file": "original_images/bread6.jpg",
-   "description": "A freshly baked loaf of bread resting on a cooling rack, showcasing its golden crust and inviting texture",
-   "created_at": "2019-02-19T08:08:38.028Z"
-  },
-  "boston-cream-pie": {
-   "collection": 3,
-   "title": "Boston Cream Pie",
-   "file": "original_images/bostoncream.png",
-   "description": "A plate featuring three Boston Cream Pies, each adorned with rich chocolate frosting",
-   "created_at": "2019-03-22T06:29:18.751Z",
-   "focal_point_x": 465,
-   "focal_point_y": 291,
-   "focal_point_width": 923,
-   "focal_point_height": 582
-  },
-  "seeded-harvest-loaf": {
-   "collection": 2,
-   "title": "Seeded Harvest Loaf",
-   "file": "original_images/breads3.jpg",
-   "description": "High-angle close-up view of a rectangular granola bar",
-   "created_at": "2019-02-17T08:10:34.580Z"
-  },
-  "dark-rye-sourdough": {
-   "collection": 2,
-   "title": "Dark Rye Sourdough",
-   "file": "original_images/breads1.jpg",
-   "description": "Brown bread with powdered sugar sprinkled on top",
-   "created_at": "2019-02-17T08:10:34.237Z"
-  },
-  "anadama-bread": {
-   "collection": 4,
-   "title": "Anadama_bread",
-   "file": "original_images/Anadama_bread_1.jpg",
-   "description": "A loaf of anadama bread resting on a wooden cutting board, showcasing its rustic texture and golden-brown crust",
-   "created_at": "2019-02-23T07:48:33.730Z"
-  },
-  "anpan": {
-   "collection": 4,
-   "title": "Anpan",
-   "file": "original_images/Bean-jam-bunanpankatori-cityjapan.JPG",
-   "description": "A plate of two Anpan, a traditional Japanese sweet bread filled with red bean paste",
-   "created_at": "2019-02-23T07:48:34.650Z"
-  },
-  "appam": {
-   "collection": 4,
-   "title": "Appam",
-   "file": "original_images/Appam_served_with_Coconut_Milk_in_Tamil_Nadu.JPG",
-   "description": "Two Appam pancakes served with coconut milk arranged neatly on a tray",
-   "created_at": "2019-02-23T07:48:34.056Z"
-  },
-  "arepa": {
-   "collection": 4,
-   "title": "Arepa",
-   "file": "original_images/Arepa_asada.JPG",
-   "description": "A plate featuring a golden arepa, a traditional cornmeal dish, with a cheese filling, garnished and ready to be enjoyed",
-   "created_at": "2019-02-23T07:48:34.189Z"
-  },
-  "bagel": {
-   "collection": 4,
-   "title": "Bagel",
-   "file": "original_images/Bagel.jpg",
-   "description": "A freshly baked bagel displayed against a clean white background, highlighting its golden-brown crust and round shape",
-   "created_at": "2019-02-23T07:48:34.296Z"
-  },
-  "baguette": {
-   "collection": 4,
-   "title": "Baguette",
-   "file": "original_images/Baguette_de_pain_WikiCheese_Lausanne.jpg",
-   "description": "A baguette resting on a white surface, showcasing its long shape and crusty exterior",
-   "created_at": "2019-02-23T07:48:34.417Z"
-  },
-  "bammies": {
-   "collection": 4,
-   "title": "Bammies",
-   "file": "original_images/Bammies.jpg",
-   "description": "A plate displaying three pieces of Bammies, cut in half-circle shapes",
-   "created_at": "2019-02-23T07:48:34.498Z"
-  },
-  "bazin": {
-   "collection": 4,
-   "title": "Bazin",
-   "file": "original_images/Bazin.jpg",
-   "description": "A plate of Bazin (center) served with a stew and whole hard-boiled eggs",
-   "created_at": "2019-02-23T07:48:34.571Z"
-  },
-  "bhakri": {
-   "collection": 4,
-   "title": "Bhakri",
-   "file": "original_images/traditional_indian_bhakri_flatbread.jpg",
-   "description": "Close-up of bhakri flatbreads layered on top of one another, showcasing their texture and golden-brown color",
-   "created_at": "2019-02-23T08:25:03.822Z"
-  },
-  "afghan-bolani": {
-   "collection": 4,
-   "title": "Afghan Bolani",
-   "file": "original_images/Bolani_Afghan_bread_01.jpg",
-   "description": "A plate of Afghan Bolani accompanied by a serving of sour cream",
-   "created_at": "2019-02-23T07:48:34.809Z"
-  },
-  "glacier-descending-near-hof": {
-   "collection": 1,
-   "title": "Glacier descending near Hof",
-   "file": "original_images/hof-cornell-university-filter.jpg",
-   "description": "A glacier descending near Hof, with water cascading over the rugged mountain landscape",
-   "created_at": "2019-03-29T17:46:14.914Z"
-  },
-  "image-by-sverrir-thorolfsson": {
-   "collection": 1,
-   "title": "Image by Sverrir Thorolfsson",
-   "file": "original_images/reykjavik-sverrir-thorolfsson.jpg",
-   "description": "A panoramic view of a large body of water in Reykjavik, reflecting the city's skyline and surrounding landscapes",
-   "created_at": "2019-03-29T17:31:36.429Z"
-  },
-  "old-buildings-above-vik": {
-   "collection": 1,
-   "title": "Old buildings above Vik",
-   "file": "original_images/vik.jpg",
-   "description": "",
-   "created_at": "2019-03-29T18:00:33.977Z"
-  },
-  "image-by-var-gu-mundsson": {
-   "collection": 1,
-   "title": "Image by Ævar Guðmundsson",
-   "file": "original_images/aevar-gudmundsson-selfoss.jpg",
-   "description": "A stunning view of the Selfoss Waterfall cascading into a river, surrounded by natural beauty and rugged terrain",
-   "created_at": "2019-03-29T17:27:55.769Z"
-  },
-  "h-fn-from-above": {
-   "collection": 1,
-   "title": "Höfn from above",
-   "file": "original_images/Hofn.jpg",
-   "description": "Aerial view of Höfn showcasing a winding river surrounded by lush land and scenic landscapes",
-   "created_at": "2019-03-29T18:04:27.068Z"
-  },
-  "akranes": {
-   "collection": 1,
-   "title": "Akranes",
-   "file": "original_images/Akranes.jpg",
-   "description": "Snow-capped mountain range in Akranes, showcasing the beauty of nature's peaks against a clear blue sky",
-   "created_at": "2019-03-29T18:08:27.770Z"
-  },
-  "hot-cross-buns-stacked": {
-   "collection": 5,
-   "title": "Hot_cross_buns_(stacked)",
-   "file": "original_images/Hot_cross_buns_stacked.jpg",
-   "description": "A plate stacked with freshly baked hot cross buns",
-   "created_at": "2025-02-11T17:08:57.935Z"
-  }
- },
- "people": [
-  {
-   "key": "roberta-johnson",
-   "first_name": "Roberta",
-   "last_name": "Johnson",
-   "job_title": "Editorial Manager",
-   "image": "roberta-johnson",
-   "introduction": "Roberta Johnson, Editorial Manager.",
-   "social": []
-  },
-  {
-   "key": "olivia-ava",
-   "first_name": "Olivia",
-   "last_name": "Ava",
-   "job_title": "Director",
-   "image": "olivia-ava",
-   "introduction": "Olivia Ava, Director.",
-   "social": []
-  },
-  {
-   "key": "lightnin-hopkins",
-   "first_name": "Lightnin'",
-   "last_name": "Hopkins",
-   "job_title": "Designer",
-   "image": "lightnin-hopkins",
-   "introduction": "Lightnin' Hopkins, Designer.",
-   "social": []
-  },
-  {
-   "key": "muddy-waters",
-   "first_name": "Muddy",
-   "last_name": "Waters",
-   "job_title": "Assistant Editor",
-   "image": "muddy-waters",
-   "introduction": "Muddy Waters, Assistant Editor.",
-   "social": []
-  }
- ],
- "blog_index": {
-  "title": "Blog",
-  "slug": "blog",
-  "seo_title": "Wagtail Bakeries Blog",
-  "introduction": "Welcome to our blog",
-  "image": "seeded-harvest-loaf"
- },
- "posts": [
-  {
-   "slug": "wild-yeast",
-   "title": "Tracking Wild Yeast",
-   "subtitle": "The art of cultivating yeast",
-   "introduction": "Yeasts, with their single-celled growth habit, can be contrasted with molds, which grow hyphae. Fungal species that can take both forms (depending on temperature or other conditions) are called dimorphic fungi (\"dimorphic\" means \"having two forms\").",
-   "image": "yeast-2",
-   "body": [
-    {
-     "type": "paragraph_block",
-     "value": "<p>Yeasts are eukaryotic, single-celled microorganisms classified as members of the fungus kingdom. The yeast lineage[which?] originated hundreds of millions of years ago, and 1,500 species are currently identified.[1][2][3] They are estimated to constitute 1% of all described fungal species.[4] Yeasts are unicellular organisms which evolved from multicellular ancestors,[5] with some species having the ability to develop multicellular characteristics by forming strings of connected budding cells known as pseudohyphae or false hyphae.[6] Yeast sizes vary greatly, depending on species and environment, typically measuring 3–4 µm in diameter, although some yeasts can grow to 40 µm in size.[7] Most yeasts reproduce asexually by mitosis, and many do so by the asymmetric division process known as budding.</p><h3>Contrast with Molds</h3><p>Yeasts, with their single-celled growth habit, can be contrasted with molds, which grow hyphae. Fungal species that can take both forms (depending on temperature or other conditions) are called dimorphic fungi (\"dimorphic\" means \"having two forms\").<br/></p><p>By fermentation, the yeast species Saccharomyces cerevisiae converts carbohydrates to carbon dioxide and alcohols – for thousands of years the carbon dioxide has been used in baking and the alcohol in alcoholic beverages.[8] It is also a centrally important model organism in modern cell biology research, and is one of the most thoroughly researched eukaryotic microorganisms. Researchers have used it to gather information about the biology of the eukaryotic cell and ultimately human biology.[9] Other species of yeasts, such as Candida albicans, are opportunistic pathogens and can cause infections in humans. Yeasts have recently been used to generate electricity in microbial fuel cells,[10] and produce ethanol for the biofuel industry.<br/></p><p>Yeasts do not form a single taxonomic or phylogenetic grouping. The term \"yeast\" is often taken as a synonym for Saccharomyces cerevisiae,[11] but the phylogenetic diversity of yeasts is shown by their placement in two separate phyla: the Ascomycota and the Basidiomycota. The budding yeasts (\"true yeasts\") are classified in the order Saccharomycetales,[12] within the phylum Ascomycota.<br/></p>",
-     "id": "e015f74c-47d0-4631-b768-fa20e5ec1deb"
+  "images": {
+    "baking-soda": {
+      "collection": 3,
+      "title": "Baking Soda",
+      "file": "original_images/bakingsoda.webp",
+      "description": "A bowl of baking soda with a wooden spoon resting on top, ready for use in baking or cooking",
+      "created_at": "2019-03-22T06:13:09.773Z",
+      "focal_point_x": 322,
+      "focal_point_y": 319
     },
-    {
-     "type": "image_block",
-     "value": {
-      "image": "rye-bread-2",
-      "caption": "Raised Yummy",
-      "attribution": "Creative Commons"
-     }
+    "bedouins": {
+      "collection": 2,
+      "title": "Bedouins",
+      "file": "original_images/Bedouins_making_bread.jpg",
+      "description": "Two Bedouin men sitting on the ground, skillfully making traditional bread",
+      "created_at": "2019-02-21T07:59:50.671Z"
+    },
+    "golden-baguettes": {
+      "collection": 2,
+      "title": "Golden Baguettes",
+      "file": "original_images/bread5.jpg",
+      "description": "Two freshly baked loaves of bread resting on a wooden tray, showcasing their golden crusts and inviting aroma",
+      "created_at": "2019-02-19T08:08:37.723Z"
+    },
+    "artisan-boule": {
+      "collection": 2,
+      "title": "Artisan Boule",
+      "file": "original_images/bread6.jpg",
+      "description": "A freshly baked loaf of bread resting on a cooling rack, showcasing its golden crust and inviting texture",
+      "created_at": "2019-02-19T08:08:38.028Z"
+    },
+    "rustic-country-loaf": {
+      "collection": 2,
+      "title": "Rustic Country Loaf",
+      "file": "original_images/breads4.jpg",
+      "description": "A loaf of bread resting on a rustic wooden table, showcasing its golden crust and inviting texture",
+      "created_at": "2019-02-17T08:10:34.723Z"
+    },
+    "misc-breads": {
+      "collection": 4,
+      "title": "Misc Breads",
+      "file": "original_images/mixed_variety_of_traditional_european_sourdough_and_rye_round_bread_loaves.jpg",
+      "description": "A selection of various breads elegantly arranged on a table, showcasing different shapes and textures",
+      "created_at": "2019-02-23T07:48:34.909Z"
+    },
+    "landshvedebr-d": {
+      "collection": 2,
+      "title": "Ølandshvedebrød",
+      "file": "original_images/Olandshvedebrod_6082070226.jpg",
+      "description": "A loaf of Olandshvedebrod resting on a cooling rack, showcasing its golden crust and inviting texture",
+      "created_at": "2019-02-21T08:05:08.529Z"
+    },
+    "rye-bread": {
+      "collection": 4,
+      "title": "Rye Bread",
+      "file": "original_images/Sourdough_rye_with_walnuts.jpg",
+      "description": "A loaf of sourdough rye with walnuts resting on a napkin atop a kitchen counter",
+      "created_at": "2019-02-23T08:18:10.895Z"
+    },
+    "soda-bread": {
+      "collection": 2,
+      "title": "Soda Bread",
+      "file": "original_images/soda_bread.jpg",
+      "description": "A piece of soda bread resting on a wooden table, showcasing its rustic texture and golden-brown crust",
+      "created_at": "2019-02-21T08:10:30.772Z"
+    },
+    "yeast": {
+      "collection": 2,
+      "title": "Yeast",
+      "file": "original_images/yeast.avif",
+      "description": "A close-up of small brown bits on a white surface, highlighting the texture and details of yeast extract",
+      "created_at": "2019-02-21T07:50:10.793Z"
+    },
+    "roberta-johnson": {
+      "collection": 3,
+      "title": "Roberta Johnson",
+      "file": "original_images/roberta_johnson.jpeg",
+      "description": "Roberta Johnson smiling with eyes closed near a plant with orange flowers",
+      "created_at": "2019-02-17T07:43:46.304Z"
+    },
+    "olivia-ava": {
+      "collection": 3,
+      "title": "Olivia Ava",
+      "file": "original_images/olivia_ava.jpeg",
+      "description": "A woman named Olivia Ava with a stylish afro hairstyle, radiating confidence and charm",
+      "created_at": "2019-04-01T07:30:10.713Z"
+    },
+    "lightnin-hopkins": {
+      "collection": 3,
+      "title": "Lightnin' Hopkins",
+      "file": "original_images/lightnin_hopkins.jpg",
+      "description": "A black and white portrait of Lightnin' Hopkins",
+      "created_at": "2019-04-01T07:31:21.251Z"
+    },
+    "muddy-waters": {
+      "collection": 3,
+      "title": "Muddy Waters",
+      "file": "original_images/muddy_waters_hUPkmSW.jpg",
+      "description": "A man named Muddy Waters wearing a stylish hat and a pair of sunglasses, smiling with his mouth open",
+      "created_at": "2019-03-31T06:36:23.486Z"
+    },
+    "rye-bread-2": {
+      "collection": 4,
+      "title": "Rye Bread",
+      "file": "original_images/Sourdough_rye_with_walnuts.jpg",
+      "description": "A loaf of sourdough rye with walnuts resting on a napkin atop a kitchen counter",
+      "created_at": "2019-02-23T08:18:10.895Z",
+      "focal_point_x": 519,
+      "focal_point_y": 414
+    },
+    "yeast-2": {
+      "collection": 2,
+      "title": "Yeast",
+      "file": "original_images/yeast.avif",
+      "description": "A close-up of small brown bits on a white surface, highlighting the texture and details of yeast extract",
+      "created_at": "2019-02-21T07:50:10.793Z"
+    },
+    "soda-bread-2": {
+      "collection": 2,
+      "title": "Soda Bread",
+      "file": "original_images/soda_bread.jpg",
+      "description": "A piece of soda bread resting on a wooden table, showcasing its rustic texture and golden-brown crust",
+      "created_at": "2019-02-21T08:10:30.772Z"
+    },
+    "rustic-country-loaf-2": {
+      "collection": 2,
+      "title": "Rustic Country Loaf",
+      "file": "original_images/breads4.jpg",
+      "description": "A loaf of bread resting on a rustic wooden table, showcasing its golden crust and inviting texture",
+      "created_at": "2019-02-17T08:10:34.723Z"
+    },
+    "bedouins-2": {
+      "collection": 2,
+      "title": "Bedouins",
+      "file": "original_images/Bedouins_making_bread.jpg",
+      "description": "Two Bedouin men sitting on the ground, skillfully making traditional bread",
+      "created_at": "2019-02-21T07:59:50.671Z"
+    },
+    "baking-soda-2": {
+      "collection": 3,
+      "title": "Baking Soda",
+      "file": "original_images/bakingsoda.webp",
+      "description": "A bowl of baking soda with a wooden spoon resting on top, ready for use in baking or cooking",
+      "created_at": "2019-03-22T06:13:09.773Z",
+      "focal_point_x": 322,
+      "focal_point_y": 319
+    },
+    "golden-baguettes-2": {
+      "collection": 2,
+      "title": "Golden Baguettes",
+      "file": "original_images/bread5.jpg",
+      "description": "Two freshly baked loaves of bread resting on a wooden tray, showcasing their golden crusts and inviting aroma",
+      "created_at": "2019-02-19T08:08:37.723Z"
+    },
+    "landshvedebr-d-2": {
+      "collection": 2,
+      "title": "Ølandshvedebrød",
+      "file": "original_images/Olandshvedebrod_6082070226.jpg",
+      "description": "A loaf of Olandshvedebrod resting on a cooling rack, showcasing its golden crust and inviting texture",
+      "created_at": "2019-02-21T08:05:08.529Z"
+    },
+    "artisan-boule-2": {
+      "collection": 2,
+      "title": "Artisan Boule",
+      "file": "original_images/bread6.jpg",
+      "description": "A freshly baked loaf of bread resting on a cooling rack, showcasing its golden crust and inviting texture",
+      "created_at": "2019-02-19T08:08:38.028Z"
+    },
+    "misc-breads-2": {
+      "collection": 4,
+      "title": "Misc Breads",
+      "file": "original_images/mixed_variety_of_traditional_european_sourdough_and_rye_round_bread_loaves.jpg",
+      "description": "A selection of various breads elegantly arranged on a table, showcasing different shapes and textures",
+      "created_at": "2019-02-23T07:48:34.909Z"
+    },
+    "baking-soda-3": {
+      "collection": 3,
+      "title": "Baking Soda",
+      "file": "original_images/bakingsoda.webp",
+      "description": "A bowl of baking soda with a wooden spoon resting on top, ready for use in baking or cooking",
+      "created_at": "2019-03-22T06:13:09.773Z",
+      "focal_point_x": 322,
+      "focal_point_y": 319
+    },
+    "belgian-waffle": {
+      "collection": 4,
+      "title": "Belgian Waffle",
+      "file": "original_images/Belgische_waffeln.jpg",
+      "description": "A Belgian waffle topped with fresh fruit and whipped cream, elegantly presented on a black plate",
+      "created_at": "2019-02-23T07:48:34.735Z"
+    },
+    "misc-breads-3": {
+      "collection": 4,
+      "title": "Misc Breads",
+      "file": "original_images/mixed_variety_of_traditional_european_sourdough_and_rye_round_bread_loaves.jpg",
+      "description": "A selection of various breads elegantly arranged on a table, showcasing different shapes and textures",
+      "created_at": "2019-02-23T07:48:34.909Z"
+    },
+    "artisan-boule-3": {
+      "collection": 2,
+      "title": "Artisan Boule",
+      "file": "original_images/bread6.jpg",
+      "description": "A freshly baked loaf of bread resting on a cooling rack, showcasing its golden crust and inviting texture",
+      "created_at": "2019-02-19T08:08:38.028Z"
+    },
+    "boston-cream-pie": {
+      "collection": 3,
+      "title": "Boston Cream Pie",
+      "file": "original_images/bostoncream.png",
+      "description": "A plate featuring three Boston Cream Pies, each adorned with rich chocolate frosting",
+      "created_at": "2019-03-22T06:29:18.751Z",
+      "focal_point_x": 465,
+      "focal_point_y": 291,
+      "focal_point_width": 923,
+      "focal_point_height": 582
+    },
+    "seeded-harvest-loaf": {
+      "collection": 2,
+      "title": "Seeded Harvest Loaf",
+      "file": "original_images/breads3.jpg",
+      "description": "High-angle close-up view of a rectangular granola bar",
+      "created_at": "2019-02-17T08:10:34.580Z"
+    },
+    "dark-rye-sourdough": {
+      "collection": 2,
+      "title": "Dark Rye Sourdough",
+      "file": "original_images/breads1.jpg",
+      "description": "Brown bread with powdered sugar sprinkled on top",
+      "created_at": "2019-02-17T08:10:34.237Z"
+    },
+    "anadama-bread": {
+      "collection": 4,
+      "title": "Anadama_bread",
+      "file": "original_images/Anadama_bread_1.jpg",
+      "description": "A loaf of anadama bread resting on a wooden cutting board, showcasing its rustic texture and golden-brown crust",
+      "created_at": "2019-02-23T07:48:33.730Z"
+    },
+    "anpan": {
+      "collection": 4,
+      "title": "Anpan",
+      "file": "original_images/Bean-jam-bunanpankatori-cityjapan.JPG",
+      "description": "A plate of two Anpan, a traditional Japanese sweet bread filled with red bean paste",
+      "created_at": "2019-02-23T07:48:34.650Z"
+    },
+    "appam": {
+      "collection": 4,
+      "title": "Appam",
+      "file": "original_images/Appam_served_with_Coconut_Milk_in_Tamil_Nadu.JPG",
+      "description": "Two Appam pancakes served with coconut milk arranged neatly on a tray",
+      "created_at": "2019-02-23T07:48:34.056Z"
+    },
+    "arepa": {
+      "collection": 4,
+      "title": "Arepa",
+      "file": "original_images/Arepa_asada.JPG",
+      "description": "A plate featuring a golden arepa, a traditional cornmeal dish, with a cheese filling, garnished and ready to be enjoyed",
+      "created_at": "2019-02-23T07:48:34.189Z"
+    },
+    "bagel": {
+      "collection": 4,
+      "title": "Bagel",
+      "file": "original_images/Bagel.jpg",
+      "description": "A freshly baked bagel displayed against a clean white background, highlighting its golden-brown crust and round shape",
+      "created_at": "2019-02-23T07:48:34.296Z"
+    },
+    "baguette": {
+      "collection": 4,
+      "title": "Baguette",
+      "file": "original_images/Baguette_de_pain_WikiCheese_Lausanne.jpg",
+      "description": "A baguette resting on a white surface, showcasing its long shape and crusty exterior",
+      "created_at": "2019-02-23T07:48:34.417Z"
+    },
+    "bammies": {
+      "collection": 4,
+      "title": "Bammies",
+      "file": "original_images/Bammies.jpg",
+      "description": "A plate displaying three pieces of Bammies, cut in half-circle shapes",
+      "created_at": "2019-02-23T07:48:34.498Z"
+    },
+    "bazin": {
+      "collection": 4,
+      "title": "Bazin",
+      "file": "original_images/Bazin.jpg",
+      "description": "A plate of Bazin (center) served with a stew and whole hard-boiled eggs",
+      "created_at": "2019-02-23T07:48:34.571Z"
+    },
+    "bhakri": {
+      "collection": 4,
+      "title": "Bhakri",
+      "file": "original_images/traditional_indian_bhakri_flatbread.jpg",
+      "description": "Close-up of bhakri flatbreads layered on top of one another, showcasing their texture and golden-brown color",
+      "created_at": "2019-02-23T08:25:03.822Z"
+    },
+    "afghan-bolani": {
+      "collection": 4,
+      "title": "Afghan Bolani",
+      "file": "original_images/Bolani_Afghan_bread_01.jpg",
+      "description": "A plate of Afghan Bolani accompanied by a serving of sour cream",
+      "created_at": "2019-02-23T07:48:34.809Z"
+    },
+    "glacier-descending-near-hof": {
+      "collection": 1,
+      "title": "Glacier descending near Hof",
+      "file": "original_images/hof-cornell-university-filter.jpg",
+      "description": "A glacier descending near Hof, with water cascading over the rugged mountain landscape",
+      "created_at": "2019-03-29T17:46:14.914Z"
+    },
+    "image-by-sverrir-thorolfsson": {
+      "collection": 1,
+      "title": "Image by Sverrir Thorolfsson",
+      "file": "original_images/reykjavik-sverrir-thorolfsson.jpg",
+      "description": "A panoramic view of a large body of water in Reykjavik, reflecting the city's skyline and surrounding landscapes",
+      "created_at": "2019-03-29T17:31:36.429Z"
+    },
+    "old-buildings-above-vik": {
+      "collection": 1,
+      "title": "Old buildings above Vik",
+      "file": "original_images/vik.jpg",
+      "description": "",
+      "created_at": "2019-03-29T18:00:33.977Z"
+    },
+    "image-by-var-gu-mundsson": {
+      "collection": 1,
+      "title": "Image by Ævar Guðmundsson",
+      "file": "original_images/aevar-gudmundsson-selfoss.jpg",
+      "description": "A stunning view of the Selfoss Waterfall cascading into a river, surrounded by natural beauty and rugged terrain",
+      "created_at": "2019-03-29T17:27:55.769Z"
+    },
+    "h-fn-from-above": {
+      "collection": 1,
+      "title": "Höfn from above",
+      "file": "original_images/Hofn.jpg",
+      "description": "Aerial view of Höfn showcasing a winding river surrounded by lush land and scenic landscapes",
+      "created_at": "2019-03-29T18:04:27.068Z"
+    },
+    "akranes": {
+      "collection": 1,
+      "title": "Akranes",
+      "file": "original_images/Akranes.jpg",
+      "description": "Snow-capped mountain range in Akranes, showcasing the beauty of nature's peaks against a clear blue sky",
+      "created_at": "2019-03-29T18:08:27.770Z"
+    },
+    "hot-cross-buns-stacked": {
+      "collection": 5,
+      "title": "Hot_cross_buns_(stacked)",
+      "file": "original_images/Hot_cross_buns_stacked.jpg",
+      "description": "A plate stacked with freshly baked hot cross buns",
+      "created_at": "2025-02-11T17:08:57.935Z"
     }
-   ],
-   "date_published": "2019-01-12",
-   "tags": [
-    "yeast",
-    "fermentation"
-   ],
-   "authors": [
-    "roberta-johnson"
-   ]
   },
-  {
-   "slug": "bread-circuses",
-   "title": "Bread and Circuses",
-   "subtitle": "The art of baking",
-   "introduction": "Baking is a method of cooking food that uses prolonged dry heat, normally in an oven, but also in hot ashes, or on hot stones. The most common baked item is bread but many other types of foods are baked.",
-   "image": "bedouins-2",
-   "body": [
+  "people": [
     {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"gupgl\">Heat is <b>gradually</b> transferred &quot;from the surface of cakes, cookies, and breads to their centre. As heat travels through it transforms batters and doughs into baked goods with a firm dry crust and a softer centre&quot;.[2] Baking can be combined with grilling to produce a hybrid barbecue variant by using both methods simultaneously, or one after the other. Baking is related to barbecuing because the concept of the masonry oven is similar to that of a smoke pit.</p>",
-     "id": "03f86cc1-3c67-4b94-872e-af9ff708e4e6"
+      "key": "roberta-johnson",
+      "first_name": "Roberta",
+      "last_name": "Johnson",
+      "job_title": "Editorial Manager",
+      "image": "roberta-johnson",
+      "introduction": "Roberta Johnson, Editorial Manager.",
+      "social": []
     },
     {
-     "type": "image_block",
-     "value": {
-      "image": "soda-bread-2",
-      "caption": "Soda Bread",
-      "attribution": "Creative Commons"
-     }
+      "key": "olivia-ava",
+      "first_name": "Olivia",
+      "last_name": "Ava",
+      "job_title": "Director",
+      "image": "olivia-ava",
+      "introduction": "Olivia Ava, Director.",
+      "social": []
     },
     {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"yci2r\">Because of historical social and familial roles, <a href=\"https://en.wikipedia.org/wiki/Baking\">baking</a> has traditionally been performed at home by women for domestic consumption and by men in bakeries and restaurants for local consumption. When production was industrialized, baking was automated by machines in large factories. The art of baking remains a fundamental skill and is important for nutrition, as baked goods, especially breads, are a common but important food, both from an economic and cultural point of view. A person who crafts baked goods as a profession is called a baker.</p>",
-     "id": "fed17107-0d58-45e5-8b80-58d1ba188045"
+      "key": "lightnin-hopkins",
+      "first_name": "Lightnin'",
+      "last_name": "Hopkins",
+      "job_title": "Designer",
+      "image": "lightnin-hopkins",
+      "introduction": "Lightnin' Hopkins, Designer.",
+      "social": []
     },
     {
-     "type": "image_block",
-     "value": {
-      "image": "rustic-country-loaf-2",
-      "caption": "Sourdough bread",
-      "attribution": "Creative Commons"
-     }
+      "key": "muddy-waters",
+      "first_name": "Muddy",
+      "last_name": "Waters",
+      "job_title": "Assistant Editor",
+      "image": "muddy-waters",
+      "introduction": "Muddy Waters, Assistant Editor.",
+      "social": []
     }
-   ],
-   "date_published": "2019-02-14",
-   "tags": [
-    "yeast",
-    "fire",
-    "baking"
-   ],
-   "authors": [
-    "olivia-ava"
-   ]
-  },
-  {
-   "slug": "icelandic-baking",
-   "title": "The Great Icelandic Baking Show",
-   "subtitle": "Viking bakeries and Norse donuts",
-   "introduction": "Nordic bread culture has existed in Denmark, Finland, Norway, and Sweden from prehistoric time through to the present.",
-   "image": "landshvedebr-d-2",
-   "body": [
-    {
-     "type": "paragraph_block",
-     "value": "<p>Four grain types dominated in the Nordic countries: barley and rye are the oldest; wheat and oats are more recent. During the Iron Age (500 AD – 1050 AD), rye became the most commonly used grain, followed by barley and oats. Rye was also the most commonly used grain for bread up until the beginning of the 20th century. Today, older grain types such as emmer and spelt are once again being cultivated and new bread types are being developed from these grains.</p><p>Archaeological finds in Denmark indicate use of the two triticum (wheat) species, emmer and einkorn, during the Mesolithic Period (8900 BC – 3900 BC). There is no direct evidence of bread-making, but cereals have been crushed, cooked and served as porridge since at least 4,200 BC. During the Neolithic Period (3900 BC – 1800 BC), when agriculture was introduced, barley seems to have taken over to some extent, and ceramic plates apparently used for baking are found. Moulded cereals, with water added to make a dough and baked or fried in the shape of bread, are known as burial gifts in Iron Age graves (200 AD onwards) in the Mälardalen area of central Sweden. However, it is not certain that this bread was eaten; it could just have been a burial gift. During the Bronze Age (1800 BC – 500 AD), oats and the triticum species spelt seem to have been the most commonly used grains, and we see the first real ovens, probably used for baking small loaves and perhaps the first bread (probably around 400 AD).</p><p><br/></p>",
-     "id": "5a0af64d-01b0-4a7a-abc2-6ca6a7faab23"
-    },
-    {
-     "type": "image_block",
-     "value": {
-      "image": "baking-soda-2",
-      "caption": "Baking Soda",
-      "attribution": "Creative Commons"
-     }
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p>Scandinavian soldiers in Roman times apparently learned baking techniques when working as mercenaries in the Roman army (200–400 AD). They subsequently took the technique home with them to show that they had been employed in high status work on the continent[citation needed]. Early Christian traditions promoted an interest in bread. Culturally, German traditions have influenced most of the bread types in the Nordic countries. In the eastern part of Finland, there is a cultural link to Russia and Slavic bread traditions.</p><p>In the Nordic countries, bread was the main part of a meal until the late 18th century. Four different bread regions can be found in the Nordic area in the late 19th century. In the south, soft rye bread dominated. Further north came crisp bread, usually baked with rye, then thin and crispy barley bread. In the far north, soft barley loaves dominated. During the 19th century, potatoes began to become the centrepiece of meals and bread was put aside as an extra source of carbohydrates in a meal. Bread still retained its key function for breakfast, as the open sandwich is a starter for most Nordic people today and potatoes are used as a centrepiece in lunches and dinners.</p>",
-     "id": "d327ccf8-308d-4145-9f1f-0bac66a36276"
-    },
-    {
-     "type": "image_block",
-     "value": {
-      "image": "golden-baguettes-2",
-      "caption": "Fresh baked",
-      "attribution": "Creative Commons"
-     }
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p>A history of Nordic bread from around 1000 AD and some contemporary types and bread innovations is presented below. Countries are presented in alphabetic order (Denmark, Finland, Iceland, Norway and Sweden). The names of the bread types are mostly given in both the contemporary national language and in English.</p>",
-     "id": "e0755385-6cf2-4b57-8612-17d5d29fadb6"
-    }
-   ],
-   "date_published": "2019-03-21",
-   "tags": [
-    "grain",
-    "fermentation"
-   ],
-   "authors": [
-    "lightnin-hopkins"
-   ]
-  },
-  {
-   "slug": "joy-baking-soda",
-   "title": "The Joy of (Baking) Soda",
-   "subtitle": "The ingredients of traditional soda bread are flour, bread soda, salt, and buttermilk.",
-   "introduction": "During the early years of European settlement of the Americas, settlers and some groups of Indigenous peoples of the Americas used soda or pearl ash, more commonly known as potash (pot ash) or potassium carbonate, as a leavening agent (the forerunner to baking soda) in quick breads.",
-   "image": "baking-soda-3",
-   "body": [
-    {
-     "type": "paragraph_block",
-     "value": "<p>Since it has long been known and is widely used, the salt has many related names such as baking soda, bread soda, cooking soda, and bicarbonate of soda. In colloquial usage, the names sodium bicarbonate and bicarbonate of soda are often truncated. Forms such as sodium bicarb, bicarb soda, bicarbonate, bicarb, or even bica are common. The word saleratus, from Latin <i>sal æratus</i> meaning \"aerated salt\", was widely used in the 19th century for both sodium bicarbonate and potassium bicarbonate.</p>",
-     "id": "dd7625bb-2b39-4729-a1e0-55c8f43473a4"
-    },
-    {
-     "type": "image_block",
-     "value": {
-      "image": "artisan-boule-2",
-      "caption": "Fresh baked",
-      "attribution": "Creative Commons"
-     }
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p>The prefix, bi, in bicarbonate comes from an outdated naming system and is based on the observation that there is twice as much carbonate (CO3) per sodium in <a href=\"https://en.wikipedia.org/wiki/Sodium_bicarbonate\">sodium bicarbonate</a> (NaHCO3) as there is carbonate per sodium in sodium carbonate (Na2CO3) and other carbonates. The modern way of analyzing the situation based on the exact chemical composition (which was unknown when the name sodium bicarbonate was coined) says this the other way around: there is half as much sodium in NaHCO3 as in Na2CO3 (Na versus Na2).</p>",
-     "id": "f05234bc-2ad4-40cd-990b-36e1172b8129"
-    },
-    {
-     "type": "image_block",
-     "value": {
-      "image": "misc-breads-2",
-      "caption": "Cornucopia of Breads",
-      "attribution": "Creative Commons"
-     }
-    }
-   ],
-   "date_published": "2019-02-08",
-   "tags": [
-    "grain",
-    "soda",
-    "yeast"
-   ],
-   "authors": [
-    "lightnin-hopkins",
-    "roberta-johnson"
-   ]
-  },
-  {
-   "slug": "sliced-bread",
-   "title": "The Greatest Thing Since Sliced Bread",
-   "subtitle": "Innovation in the brick oven",
-   "introduction": "Sandwich bread (also referred to as sandwich loaf)  is bread that is prepared specifically to be used for the preparation of sandwiches.",
-   "image": "misc-breads-3",
-   "body": [
-    {
-     "type": "paragraph_block",
-     "value": "<p>Sandwich breads are produced in many varieties, such as white, whole wheat, sourdough, rye, multigrain and others. Sandwich bread may be formulated to slice easily,[8] cleanly or uniformly, and may have a fine crumb (the soft, inner part of bread) and a light texture.[4] Sandwich bread may be designed to have a balanced proportion of crumb and crust, whereby the bread holds and supports fillings in place and reduces drips and messiness. <a href=\"https://en.wikipedia.org/wiki/Sandwich_bread\">Some may be designed</a> to not become crumbly, hardened, dried or have too squishy a texture.</p>",
-     "id": "6fbdf2bd-8994-40ed-b645-959e7dbf2d1e"
-    },
-    {
-     "type": "block_quote",
-     "value": {
-      "text": "Vegetables are a must on a diet. I suggest carrot cake, zucchini bread, and pumpkin pie.",
-      "attribute_name": "Jim Davis"
-     },
-     "id": "244030ba-e734-4c10-a819-4abac3dfdd21"
-    },
-    {
-     "type": "image_block",
-     "value": {
-      "image": "belgian-waffle",
-      "caption": "Belgian Waffle",
-      "attribution": "Creative Commons"
-     }
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p>Sandwich bread can refer to cross-sectionally square, sliced white and wheat bread, which has been described as \"perfectly designed for holding square luncheon meat\".[10] The bread used for preparing finger sandwiches is sometimes referred to as sandwich bread.[10] Pan de molde is a sandwich loaf.[11][12] Some sandwich breads are designed for use in the creation of specific types of sandwiches, such as the submarine sandwich.[13] For barbecuing, use of a high-quality white sandwich bread has been described as suitable for toasting over a fire.[14] Gluten-free sandwich bread may be prepared using gluten-free flour, teff flour.[15][16] and other ingredients.<br/></p><p>In the 1930s in the United States, the term sandwich loaf referred to sliced bread.[10] In contemporary times, U.S. consumers sometimes refer to white bread such as Wonder Bread as sandwich bread and sandwich loaf.[1] Wonder Bread produced and marketed a bread called Wonder Round sandwich bread, which was designed to be used with round-shaped cold cuts and other fillings such as eggs and hamburgers, but it was discontinued due to low consumer demand.[17] American sandwich breads have historically included some fat derived from the use of milk or oil to enrich the bread.</p>",
-     "id": "ef3345bb-a75c-4723-8662-15b006dae55e"
-    }
-   ],
-   "date_published": "2019-02-02",
-   "tags": [
-    "sandwich",
-    "baking"
-   ],
-   "authors": [
-    "roberta-johnson",
-    "lightnin-hopkins"
-   ]
-  },
-  {
-   "slug": "desserts-benefits",
-   "title": "Desserts with Benefits",
-   "subtitle": "Banana toffee chocolate pie?",
-   "introduction": "A Boston cream pie is a yellow butter cake that is filled with custard or cream and topped with chocolate glaze.",
-   "image": "boston-cream-pie",
-   "body": [
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"2t5ek\">Despite its name, it is in fact a cake, and not a pie.[2] The dessert acquired its name when cakes and pies were cooked in the same pans, and the words were used interchangeably.[3] In the latter part of the 19th century, this type of cake was variously called a &quot;cream pie&quot;, a &quot;chocolate cream pie&quot;, or a &quot;custard cake&quot;.[3]</p><p data-block-key=\"3lq30\">Owners of the Parker House Hotel in Boston claim that the Boston cream pie was first created at the hotel by Armenian-French chef M. Sanzian in 1856.[4] Called a &quot;Chocolate Cream Pie&quot;, this cake consisted of two layers of French butter sponge cake filled with crème pâtissière and brushed with a rum syrup, its side coated with crème pâtissière overlain with toasted sliced almonds, and the top coated with chocolate fondant.[5] However, historians dispute this claim to primacy; while this cake may have been served then, there is no specific contemporaneous evidence of it, and custard-filled cake was already popular at that time.[3]</p>",
-     "id": "b793eb57-cf99-4c2e-abc5-e3d5a8ea486b"
-    },
-    {
-     "type": "image_block",
-     "value": {
-      "image": "artisan-boule-3",
-      "caption": "Central Bakery",
-      "attribution": "Creative Commons"
-     }
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"lhqbi\">The cake is likely derived from the Washington pie, a two-layer yellow cake filled with jam and topped with confectioner&#x27;s sugar, for which pastry cream of custard eventually replaced the jam, and a chocolate glaze replaced the confectioner&#x27;s sugar.[2] Today, the cake is topped with a chocolate glaze (such as ganache) and sometimes powdered sugar or a cherry.</p><p data-block-key=\"oauyc\">The name first appeared in the 1872 Methodist Almanac.[3] Another early printed use of the term &quot;Boston cream pie&quot; occurred in the Granite Iron Ware Cook Book, printed in 1878.[2] The earliest known recipe of the modern variant was printed in Miss Parloa&#x27;s Kitchen Companion in 1887 as &quot;Chocolate Cream Pie&quot;.[2]</p><p data-block-key=\"11hv6\">And on another note, here are cookies baking in the oven:</p><embed embedtype=\"media\" url=\"https://www.youtube.com/watch?v=ofCHfv2lOTE\"/><p data-block-key=\"dlchc\"></p>",
-     "id": "ac48af95-b3be-4602-8c2f-5c43fc080f17"
-    }
-   ],
-   "date_published": "2019-02-24",
-   "tags": [
-    "dessert"
-   ],
-   "authors": [
-    "olivia-ava"
-   ]
-  }
- ],
- "home": {
-  "title": "Home",
-  "body": [
-   {
-    "type": "rich_text",
-    "value": "<p><b>Bread</b> is a <a href=\"https://en.wikipedia.org/wiki/Staple_food\">staple food</a> prepared from a <a href=\"https://en.wikipedia.org/wiki/Dough\">dough</a> of <a href=\"https://en.wikipedia.org/wiki/Flour\">flour</a> and <a href=\"https://en.wikipedia.org/wiki/Water\">water</a>, usually by <a href=\"https://en.wikipedia.org/wiki/Baking\">baking</a>. Throughout recorded history it has been popular around the world and is one of the oldest artificial foods, having been of importance since the dawn of <a href=\"https://en.wikipedia.org/wiki/Agriculture#History\">agriculture</a>.</p><p>Proportions of types of flour and other ingredients vary widely, as do modes of preparation. As a result, types, shapes, sizes, and textures of breads differ around the world. Bread may be <a href=\"https://en.wikipedia.org/wiki/Leaven\">leavened</a> by processes such as reliance on naturally occurring <a href=\"https://en.wikipedia.org/wiki/Sourdough\">sourdough</a> microbes, chemicals, industrially produced yeast, or high-pressure aeration. Some bread is cooked before it can leaven, including for traditional or religious reasons. Non-cereal ingredients such as fruits, nuts and fats may be included. Commercial bread commonly contains additives to improve flavor, texture, color, shelf life, and ease of manufacturing.</p>"
-   }
   ],
-  "image": "dark-rye-sourdough",
-  "hero": {
-   "lead": "A sample site designed to demonstrate the capabilities of the Wagtail Content Management System.",
-   "cta_text": "Learn more about Wagtail",
-   "image": "dark-rye-sourdough",
-   "heading": "Welcome to the Wagtail Bakery!",
-   "cta_page": "about"
+  "blog_index": {
+    "title": "Blog",
+    "slug": "blog",
+    "seo_title": "Wagtail Bakeries Blog",
+    "introduction": "Welcome to our blog",
+    "image": "seeded-harvest-loaf"
   },
-  "featured_section": {
-   "title": "Blog"
-  }
- },
- "breads": [
-  {
-   "name": "Anadama",
-   "introduction": "It is not readily agreed exactly when or where the bread originated, except it existed before 1850 in Rockport, Massachusetts. It is thought to have come from the local fishing community, but it may have come through the Finnish community of local stonecutters.",
-   "image": "anadama-bread",
-   "origin": "United States (New England)",
-   "bread_type": "Yeast bread",
-   "ingredients": [
+  "posts": [
+    {
+      "slug": "wild-yeast",
+      "title": "Tracking Wild Yeast",
+      "subtitle": "The art of cultivating yeast",
+      "introduction": "Yeasts, with their single-celled growth habit, can be contrasted with molds, which grow hyphae. Fungal species that can take both forms (depending on temperature or other conditions) are called dimorphic fungi (\"dimorphic\" means \"having two forms\").",
+      "image": "yeast-2",
+      "body": [
+        {
+          "type": "paragraph_block",
+          "value": "<p>Yeasts are eukaryotic, single-celled microorganisms classified as members of the fungus kingdom. The yeast lineage[which?] originated hundreds of millions of years ago, and 1,500 species are currently identified.[1][2][3] They are estimated to constitute 1% of all described fungal species.[4] Yeasts are unicellular organisms which evolved from multicellular ancestors,[5] with some species having the ability to develop multicellular characteristics by forming strings of connected budding cells known as pseudohyphae or false hyphae.[6] Yeast sizes vary greatly, depending on species and environment, typically measuring 3–4 µm in diameter, although some yeasts can grow to 40 µm in size.[7] Most yeasts reproduce asexually by mitosis, and many do so by the asymmetric division process known as budding.</p><h3>Contrast with Molds</h3><p>Yeasts, with their single-celled growth habit, can be contrasted with molds, which grow hyphae. Fungal species that can take both forms (depending on temperature or other conditions) are called dimorphic fungi (\"dimorphic\" means \"having two forms\").<br/></p><p>By fermentation, the yeast species Saccharomyces cerevisiae converts carbohydrates to carbon dioxide and alcohols – for thousands of years the carbon dioxide has been used in baking and the alcohol in alcoholic beverages.[8] It is also a centrally important model organism in modern cell biology research, and is one of the most thoroughly researched eukaryotic microorganisms. Researchers have used it to gather information about the biology of the eukaryotic cell and ultimately human biology.[9] Other species of yeasts, such as Candida albicans, are opportunistic pathogens and can cause infections in humans. Yeasts have recently been used to generate electricity in microbial fuel cells,[10] and produce ethanol for the biofuel industry.<br/></p><p>Yeasts do not form a single taxonomic or phylogenetic grouping. The term \"yeast\" is often taken as a synonym for Saccharomyces cerevisiae,[11] but the phylogenetic diversity of yeasts is shown by their placement in two separate phyla: the Ascomycota and the Basidiomycota. The budding yeasts (\"true yeasts\") are classified in the order Saccharomycetales,[12] within the phylum Ascomycota.<br/></p>",
+          "id": "e015f74c-47d0-4631-b768-fa20e5ec1deb"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "rye-bread-2",
+            "caption": "Raised Yummy",
+            "attribution": "Creative Commons"
+          }
+        }
+      ],
+      "date_published": "2019-01-12",
+      "tags": [
+        "yeast",
+        "fermentation"
+      ],
+      "authors": [
+        "roberta-johnson"
+      ]
+    },
+    {
+      "slug": "bread-circuses",
+      "title": "Bread and Circuses",
+      "subtitle": "The art of baking",
+      "introduction": "Baking is a method of cooking food that uses prolonged dry heat, normally in an oven, but also in hot ashes, or on hot stones. The most common baked item is bread but many other types of foods are baked.",
+      "image": "bedouins-2",
+      "body": [
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"gupgl\">Heat is <b>gradually</b> transferred &quot;from the surface of cakes, cookies, and breads to their centre. As heat travels through it transforms batters and doughs into baked goods with a firm dry crust and a softer centre&quot;.[2] Baking can be combined with grilling to produce a hybrid barbecue variant by using both methods simultaneously, or one after the other. Baking is related to barbecuing because the concept of the masonry oven is similar to that of a smoke pit.</p>",
+          "id": "03f86cc1-3c67-4b94-872e-af9ff708e4e6"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "soda-bread-2",
+            "caption": "Soda Bread",
+            "attribution": "Creative Commons"
+          }
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"yci2r\">Because of historical social and familial roles, <a href=\"https://en.wikipedia.org/wiki/Baking\">baking</a> has traditionally been performed at home by women for domestic consumption and by men in bakeries and restaurants for local consumption. When production was industrialized, baking was automated by machines in large factories. The art of baking remains a fundamental skill and is important for nutrition, as baked goods, especially breads, are a common but important food, both from an economic and cultural point of view. A person who crafts baked goods as a profession is called a baker.</p>",
+          "id": "fed17107-0d58-45e5-8b80-58d1ba188045"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "rustic-country-loaf-2",
+            "caption": "Sourdough bread",
+            "attribution": "Creative Commons"
+          }
+        }
+      ],
+      "date_published": "2019-02-14",
+      "tags": [
+        "yeast",
+        "fire",
+        "baking"
+      ],
+      "authors": [
+        "olivia-ava"
+      ]
+    },
+    {
+      "slug": "icelandic-baking",
+      "title": "The Great Icelandic Baking Show",
+      "subtitle": "Viking bakeries and Norse donuts",
+      "introduction": "Nordic bread culture has existed in Denmark, Finland, Norway, and Sweden from prehistoric time through to the present.",
+      "image": "landshvedebr-d-2",
+      "body": [
+        {
+          "type": "paragraph_block",
+          "value": "<p>Four grain types dominated in the Nordic countries: barley and rye are the oldest; wheat and oats are more recent. During the Iron Age (500 AD – 1050 AD), rye became the most commonly used grain, followed by barley and oats. Rye was also the most commonly used grain for bread up until the beginning of the 20th century. Today, older grain types such as emmer and spelt are once again being cultivated and new bread types are being developed from these grains.</p><p>Archaeological finds in Denmark indicate use of the two triticum (wheat) species, emmer and einkorn, during the Mesolithic Period (8900 BC – 3900 BC). There is no direct evidence of bread-making, but cereals have been crushed, cooked and served as porridge since at least 4,200 BC. During the Neolithic Period (3900 BC – 1800 BC), when agriculture was introduced, barley seems to have taken over to some extent, and ceramic plates apparently used for baking are found. Moulded cereals, with water added to make a dough and baked or fried in the shape of bread, are known as burial gifts in Iron Age graves (200 AD onwards) in the Mälardalen area of central Sweden. However, it is not certain that this bread was eaten; it could just have been a burial gift. During the Bronze Age (1800 BC – 500 AD), oats and the triticum species spelt seem to have been the most commonly used grains, and we see the first real ovens, probably used for baking small loaves and perhaps the first bread (probably around 400 AD).</p><p><br/></p>",
+          "id": "5a0af64d-01b0-4a7a-abc2-6ca6a7faab23"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "baking-soda-2",
+            "caption": "Baking Soda",
+            "attribution": "Creative Commons"
+          }
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p>Scandinavian soldiers in Roman times apparently learned baking techniques when working as mercenaries in the Roman army (200–400 AD). They subsequently took the technique home with them to show that they had been employed in high status work on the continent[citation needed]. Early Christian traditions promoted an interest in bread. Culturally, German traditions have influenced most of the bread types in the Nordic countries. In the eastern part of Finland, there is a cultural link to Russia and Slavic bread traditions.</p><p>In the Nordic countries, bread was the main part of a meal until the late 18th century. Four different bread regions can be found in the Nordic area in the late 19th century. In the south, soft rye bread dominated. Further north came crisp bread, usually baked with rye, then thin and crispy barley bread. In the far north, soft barley loaves dominated. During the 19th century, potatoes began to become the centrepiece of meals and bread was put aside as an extra source of carbohydrates in a meal. Bread still retained its key function for breakfast, as the open sandwich is a starter for most Nordic people today and potatoes are used as a centrepiece in lunches and dinners.</p>",
+          "id": "d327ccf8-308d-4145-9f1f-0bac66a36276"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "golden-baguettes-2",
+            "caption": "Fresh baked",
+            "attribution": "Creative Commons"
+          }
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p>A history of Nordic bread from around 1000 AD and some contemporary types and bread innovations is presented below. Countries are presented in alphabetic order (Denmark, Finland, Iceland, Norway and Sweden). The names of the bread types are mostly given in both the contemporary national language and in English.</p>",
+          "id": "e0755385-6cf2-4b57-8612-17d5d29fadb6"
+        }
+      ],
+      "date_published": "2019-03-21",
+      "tags": [
+        "grain",
+        "fermentation"
+      ],
+      "authors": [
+        "lightnin-hopkins"
+      ]
+    },
+    {
+      "slug": "joy-baking-soda",
+      "title": "The Joy of (Baking) Soda",
+      "subtitle": "The ingredients of traditional soda bread are flour, bread soda, salt, and buttermilk.",
+      "introduction": "During the early years of European settlement of the Americas, settlers and some groups of Indigenous peoples of the Americas used soda or pearl ash, more commonly known as potash (pot ash) or potassium carbonate, as a leavening agent (the forerunner to baking soda) in quick breads.",
+      "image": "baking-soda-3",
+      "body": [
+        {
+          "type": "paragraph_block",
+          "value": "<p>Since it has long been known and is widely used, the salt has many related names such as baking soda, bread soda, cooking soda, and bicarbonate of soda. In colloquial usage, the names sodium bicarbonate and bicarbonate of soda are often truncated. Forms such as sodium bicarb, bicarb soda, bicarbonate, bicarb, or even bica are common. The word saleratus, from Latin <i>sal æratus</i> meaning \"aerated salt\", was widely used in the 19th century for both sodium bicarbonate and potassium bicarbonate.</p>",
+          "id": "dd7625bb-2b39-4729-a1e0-55c8f43473a4"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "artisan-boule-2",
+            "caption": "Fresh baked",
+            "attribution": "Creative Commons"
+          }
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p>The prefix, bi, in bicarbonate comes from an outdated naming system and is based on the observation that there is twice as much carbonate (CO3) per sodium in <a href=\"https://en.wikipedia.org/wiki/Sodium_bicarbonate\">sodium bicarbonate</a> (NaHCO3) as there is carbonate per sodium in sodium carbonate (Na2CO3) and other carbonates. The modern way of analyzing the situation based on the exact chemical composition (which was unknown when the name sodium bicarbonate was coined) says this the other way around: there is half as much sodium in NaHCO3 as in Na2CO3 (Na versus Na2).</p>",
+          "id": "f05234bc-2ad4-40cd-990b-36e1172b8129"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "misc-breads-2",
+            "caption": "Cornucopia of Breads",
+            "attribution": "Creative Commons"
+          }
+        }
+      ],
+      "date_published": "2019-02-08",
+      "tags": [
+        "grain",
+        "soda",
+        "yeast"
+      ],
+      "authors": [
+        "lightnin-hopkins",
+        "roberta-johnson"
+      ]
+    },
+    {
+      "slug": "sliced-bread",
+      "title": "The Greatest Thing Since Sliced Bread",
+      "subtitle": "Innovation in the brick oven",
+      "introduction": "Sandwich bread (also referred to as sandwich loaf)  is bread that is prepared specifically to be used for the preparation of sandwiches.",
+      "image": "misc-breads-3",
+      "body": [
+        {
+          "type": "paragraph_block",
+          "value": "<p>Sandwich breads are produced in many varieties, such as white, whole wheat, sourdough, rye, multigrain and others. Sandwich bread may be formulated to slice easily,[8] cleanly or uniformly, and may have a fine crumb (the soft, inner part of bread) and a light texture.[4] Sandwich bread may be designed to have a balanced proportion of crumb and crust, whereby the bread holds and supports fillings in place and reduces drips and messiness. <a href=\"https://en.wikipedia.org/wiki/Sandwich_bread\">Some may be designed</a> to not become crumbly, hardened, dried or have too squishy a texture.</p>",
+          "id": "6fbdf2bd-8994-40ed-b645-959e7dbf2d1e"
+        },
+        {
+          "type": "block_quote",
+          "value": {
+            "text": "Vegetables are a must on a diet. I suggest carrot cake, zucchini bread, and pumpkin pie.",
+            "attribute_name": "Jim Davis"
+          },
+          "id": "244030ba-e734-4c10-a819-4abac3dfdd21"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "belgian-waffle",
+            "caption": "Belgian Waffle",
+            "attribution": "Creative Commons"
+          }
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p>Sandwich bread can refer to cross-sectionally square, sliced white and wheat bread, which has been described as \"perfectly designed for holding square luncheon meat\".[10] The bread used for preparing finger sandwiches is sometimes referred to as sandwich bread.[10] Pan de molde is a sandwich loaf.[11][12] Some sandwich breads are designed for use in the creation of specific types of sandwiches, such as the submarine sandwich.[13] For barbecuing, use of a high-quality white sandwich bread has been described as suitable for toasting over a fire.[14] Gluten-free sandwich bread may be prepared using gluten-free flour, teff flour.[15][16] and other ingredients.<br/></p><p>In the 1930s in the United States, the term sandwich loaf referred to sliced bread.[10] In contemporary times, U.S. consumers sometimes refer to white bread such as Wonder Bread as sandwich bread and sandwich loaf.[1] Wonder Bread produced and marketed a bread called Wonder Round sandwich bread, which was designed to be used with round-shaped cold cuts and other fillings such as eggs and hamburgers, but it was discontinued due to low consumer demand.[17] American sandwich breads have historically included some fat derived from the use of milk or oil to enrich the bread.</p>",
+          "id": "ef3345bb-a75c-4723-8662-15b006dae55e"
+        }
+      ],
+      "date_published": "2019-02-02",
+      "tags": [
+        "sandwich",
+        "baking"
+      ],
+      "authors": [
+        "roberta-johnson",
+        "lightnin-hopkins"
+      ]
+    },
+    {
+      "slug": "desserts-benefits",
+      "title": "Desserts with Benefits",
+      "subtitle": "Banana toffee chocolate pie?",
+      "introduction": "A Boston cream pie is a yellow butter cake that is filled with custard or cream and topped with chocolate glaze.",
+      "image": "boston-cream-pie",
+      "body": [
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"2t5ek\">Despite its name, it is in fact a cake, and not a pie.[2] The dessert acquired its name when cakes and pies were cooked in the same pans, and the words were used interchangeably.[3] In the latter part of the 19th century, this type of cake was variously called a &quot;cream pie&quot;, a &quot;chocolate cream pie&quot;, or a &quot;custard cake&quot;.[3]</p><p data-block-key=\"3lq30\">Owners of the Parker House Hotel in Boston claim that the Boston cream pie was first created at the hotel by Armenian-French chef M. Sanzian in 1856.[4] Called a &quot;Chocolate Cream Pie&quot;, this cake consisted of two layers of French butter sponge cake filled with crème pâtissière and brushed with a rum syrup, its side coated with crème pâtissière overlain with toasted sliced almonds, and the top coated with chocolate fondant.[5] However, historians dispute this claim to primacy; while this cake may have been served then, there is no specific contemporaneous evidence of it, and custard-filled cake was already popular at that time.[3]</p>",
+          "id": "b793eb57-cf99-4c2e-abc5-e3d5a8ea486b"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "artisan-boule-3",
+            "caption": "Central Bakery",
+            "attribution": "Creative Commons"
+          }
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"lhqbi\">The cake is likely derived from the Washington pie, a two-layer yellow cake filled with jam and topped with confectioner&#x27;s sugar, for which pastry cream of custard eventually replaced the jam, and a chocolate glaze replaced the confectioner&#x27;s sugar.[2] Today, the cake is topped with a chocolate glaze (such as ganache) and sometimes powdered sugar or a cherry.</p><p data-block-key=\"oauyc\">The name first appeared in the 1872 Methodist Almanac.[3] Another early printed use of the term &quot;Boston cream pie&quot; occurred in the Granite Iron Ware Cook Book, printed in 1878.[2] The earliest known recipe of the modern variant was printed in Miss Parloa&#x27;s Kitchen Companion in 1887 as &quot;Chocolate Cream Pie&quot;.[2]</p><p data-block-key=\"11hv6\">And on another note, here are cookies baking in the oven:</p><embed embedtype=\"media\" url=\"https://www.youtube.com/watch?v=ofCHfv2lOTE\"/><p data-block-key=\"dlchc\"></p>",
+          "id": "ac48af95-b3be-4602-8c2f-5c43fc080f17"
+        }
+      ],
+      "date_published": "2019-02-24",
+      "tags": [
+        "dessert"
+      ],
+      "authors": [
+        "olivia-ava"
+      ]
+    }
+  ],
+  "home": {
+    "title": "Home",
+    "body": [
+      {
+        "type": "rich_text",
+        "value": "<p><b>Bread</b> is a <a href=\"https://en.wikipedia.org/wiki/Staple_food\">staple food</a> prepared from a <a href=\"https://en.wikipedia.org/wiki/Dough\">dough</a> of <a href=\"https://en.wikipedia.org/wiki/Flour\">flour</a> and <a href=\"https://en.wikipedia.org/wiki/Water\">water</a>, usually by <a href=\"https://en.wikipedia.org/wiki/Baking\">baking</a>. Throughout recorded history it has been popular around the world and is one of the oldest artificial foods, having been of importance since the dawn of <a href=\"https://en.wikipedia.org/wiki/Agriculture#History\">agriculture</a>.</p><p>Proportions of types of flour and other ingredients vary widely, as do modes of preparation. As a result, types, shapes, sizes, and textures of breads differ around the world. Bread may be <a href=\"https://en.wikipedia.org/wiki/Leaven\">leavened</a> by processes such as reliance on naturally occurring <a href=\"https://en.wikipedia.org/wiki/Sourdough\">sourdough</a> microbes, chemicals, industrially produced yeast, or high-pressure aeration. Some bread is cooked before it can leaven, including for traditional or religious reasons. Non-cereal ingredients such as fruits, nuts and fats may be included. Commercial bread commonly contains additives to improve flavor, texture, color, shelf life, and ease of manufacturing.</p>"
+      }
+    ],
+    "image": "dark-rye-sourdough",
+    "hero": {
+      "lead": "A sample site designed to demonstrate the capabilities of the Wagtail Content Management System.",
+      "cta_text": "Learn more about Wagtail",
+      "image": "dark-rye-sourdough",
+      "heading": "Welcome to the Wagtail Bakery!",
+      "cta_page": "about"
+    },
+    "lead": {
+      "title": "Our most excellent bread",
+      "text": "<p>There's a lot that we can say about our bread but frankly we think you need to taste it to believe it. Crafted from lines of Python, Django and the old staples of HTML, CSS and JS we think you'll love what we're baking. With our demonstrations across our fair Island you're never far from a treat. Come visit us whenever you're nearby.</p>",
+      "image": "misc-breads"
+    }
+  },
+  "breads": [
+    {
+      "name": "Anadama",
+      "introduction": "It is not readily agreed exactly when or where the bread originated, except it existed before 1850 in Rockport, Massachusetts. It is thought to have come from the local fishing community, but it may have come through the Finnish community of local stonecutters.",
+      "image": "anadama-bread",
+      "origin": "United States (New England)",
+      "bread_type": "Yeast bread",
+      "ingredients": [
+        "Butter",
+        "Cornmeal",
+        "Molasses",
+        "Flour",
+        "Salt",
+        "Water",
+        "Yeast"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Anpan",
+      "introduction": "Anpan was first made in 1875, during the Meiji period, by a man called Yasubei Kimura, a samurai who lost his job with the rise of the conscript Imperial Army and the dissolution of the samurai as a social class.",
+      "image": "anpan",
+      "origin": "Japan",
+      "bread_type": "Sweet bun",
+      "ingredients": [
+        "Butter",
+        "Eggs",
+        "Milk",
+        "Red Bean Paste",
+        "Sugar",
+        "Flour",
+        "Salt",
+        "Yeast"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Appam",
+      "introduction": "Appam is a type of pancake made with fermented rice batter and coconut milk. It is a common food in Kerala, Tamil Nadu and Sri Lanka. It is eaten most frequently for breakfast or dinner.",
+      "image": "appam",
+      "origin": "India (Kerala)\nSri Lanka",
+      "bread_type": "Varies widely",
+      "ingredients": [
+        "Coconut Milk",
+        "Rice Flour",
+        "Sugar",
+        "Salt",
+        "Water",
+        "Yeast"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Arepa",
+      "introduction": "Arepa  is a type of food made of ground maize dough or cooked flour prominent in the cuisine of Colombia and Venezuela.",
+      "image": "arepa",
+      "origin": "South America (Northern)",
+      "bread_type": "Cornbread",
+      "ingredients": [
+        "Butter",
+        "Cheese",
+        "Cornmeal",
+        "Salt",
+        "Water"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Bagel",
+      "introduction": "Though the origins of bagels are somewhat obscure, it is known that they were widely consumed in eastern European Jewish communities from the 17th century.",
+      "image": "bagel",
+      "origin": "Polish/Ashkenazi Jewish",
+      "bread_type": "Yeast bread",
+      "ingredients": [
+        "Eggs",
+        "Poppy Seeds",
+        "Sesame Seeds",
+        "Sugar",
+        "Flour",
+        "Salt",
+        "Water",
+        "Yeast"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Baguette",
+      "introduction": "A baguette has a diameter of about 5 or 6 centimetres  and a usual length of about 65 centimetres (26 in), although a baguette can be up to a metre (39 in) long.",
+      "image": "baguette",
+      "origin": "France",
+      "bread_type": "Yeast bread",
+      "ingredients": [
+        "Flour",
+        "Salt",
+        "Water",
+        "Yeast"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Bammy",
+      "introduction": "Bammies, like wheat bread and tortillas, are served at any meal or consumed as a snack.",
+      "image": "bammies",
+      "origin": "Jamaica",
+      "bread_type": "Flatbread",
+      "ingredients": [
+        "Cassava",
+        "Coconut Milk",
+        "Oil",
+        "Salt"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Bazin",
+      "introduction": "When consumed, bazin may be \"crumpled and eaten with the fingers.\"",
+      "image": "bazin",
+      "origin": "Libya",
+      "bread_type": "Unleavened bread",
+      "ingredients": [
+        "Barley",
+        "Salt",
+        "Water"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Bhakri",
+      "introduction": "Bhakri  is a round flat unleavened bread often used in the cuisine of the state of mainly Maharashtra, but also in Gujarat.",
+      "image": "bhakri",
+      "origin": "India\nPakistan",
+      "bread_type": "Unleavened Flatbread",
+      "ingredients": [
+        "Oil",
+        "Whole Wheat Flour",
+        "Salt",
+        "Water"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Black bread",
+      "introduction": "Rye bread is a type of bread made with various proportions of flour from rye grain",
+      "image": "rye-bread",
+      "origin": "Scandinavia",
+      "bread_type": "Rye bread",
+      "ingredients": [
+        "Caraway Seeds",
+        "Molasses",
+        "Rye Flour",
+        "Vinegar",
+        "Salt",
+        "Water",
+        "Yeast"
+      ],
+      "added_on": "2019-02-10"
+    },
+    {
+      "name": "Bolani",
+      "introduction": "Perakai is made for special occasions like birthday parties, engagement parties or holidays.",
+      "image": "afghan-bolani",
+      "origin": "Afghanistan",
+      "bread_type": "Flatbread",
+      "ingredients": [
+        "Cilantro",
+        "Leek",
+        "Oil",
+        "Potato",
+        "Whole Wheat Flour",
+        "Salt",
+        "Water"
+      ],
+      "added_on": "2019-02-10",
+      "body": [
+        {
+          "type": "embed_block",
+          "value": {
+            "url": "https://www.youtube.com/watch?v=mwrGSfiB1Mg"
+          }
+        }
+      ]
+    }
+  ],
+  "countries": [
+    "Afghanistan",
+    "France",
+    "India\nPakistan",
+    "India (Kerala)\nSri Lanka",
+    "Jamaica",
+    "Japan",
+    "Libya",
+    "Polish/Ashkenazi Jewish",
+    "Scandinavia",
+    "South America (Northern)",
+    "United States (New England)"
+  ],
+  "bread_types": [
+    "Cornbread",
+    "Flatbread",
+    "Rye bread",
+    "Sweet bun",
+    "Unleavened Flatbread",
+    "Unleavened bread",
+    "Varies widely",
+    "Yeast bread"
+  ],
+  "ingredients": [
+    "Barley",
     "Butter",
-    "Cornmeal",
-    "Molasses",
-    "Flour",
-    "Salt",
-    "Water",
-    "Yeast"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Anpan",
-   "introduction": "Anpan was first made in 1875, during the Meiji period, by a man called Yasubei Kimura, a samurai who lost his job with the rise of the conscript Imperial Army and the dissolution of the samurai as a social class.",
-   "image": "anpan",
-   "origin": "Japan",
-   "bread_type": "Sweet bun",
-   "ingredients": [
-    "Butter",
-    "Eggs",
-    "Milk",
-    "Red Bean Paste",
-    "Sugar",
-    "Flour",
-    "Salt",
-    "Yeast"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Appam",
-   "introduction": "Appam is a type of pancake made with fermented rice batter and coconut milk. It is a common food in Kerala, Tamil Nadu and Sri Lanka. It is eaten most frequently for breakfast or dinner.",
-   "image": "appam",
-   "origin": "India (Kerala)\nSri Lanka",
-   "bread_type": "Varies widely",
-   "ingredients": [
-    "Coconut Milk",
-    "Rice Flour",
-    "Sugar",
-    "Salt",
-    "Water",
-    "Yeast"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Arepa",
-   "introduction": "Arepa  is a type of food made of ground maize dough or cooked flour prominent in the cuisine of Colombia and Venezuela.",
-   "image": "arepa",
-   "origin": "South America (Northern)",
-   "bread_type": "Cornbread",
-   "ingredients": [
-    "Butter",
+    "Caraway Seeds",
+    "Cassava",
     "Cheese",
+    "Cilantro",
+    "Coconut Milk",
     "Cornmeal",
-    "Salt",
-    "Water"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Bagel",
-   "introduction": "Though the origins of bagels are somewhat obscure, it is known that they were widely consumed in eastern European Jewish communities from the 17th century.",
-   "image": "bagel",
-   "origin": "Polish/Ashkenazi Jewish",
-   "bread_type": "Yeast bread",
-   "ingredients": [
     "Eggs",
+    "Flour",
+    "Leek",
+    "Milk",
+    "Molasses",
+    "Oil",
     "Poppy Seeds",
+    "Potato",
+    "Red Bean Paste",
+    "Rice Flour",
+    "Rye Flour",
+    "Salt",
     "Sesame Seeds",
     "Sugar",
-    "Flour",
-    "Salt",
-    "Water",
-    "Yeast"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Baguette",
-   "introduction": "A baguette has a diameter of about 5 or 6 centimetres  and a usual length of about 65 centimetres (26 in), although a baguette can be up to a metre (39 in) long.",
-   "image": "baguette",
-   "origin": "France",
-   "bread_type": "Yeast bread",
-   "ingredients": [
-    "Flour",
-    "Salt",
-    "Water",
-    "Yeast"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Bammy",
-   "introduction": "Bammies, like wheat bread and tortillas, are served at any meal or consumed as a snack.",
-   "image": "bammies",
-   "origin": "Jamaica",
-   "bread_type": "Flatbread",
-   "ingredients": [
-    "Cassava",
-    "Coconut Milk",
-    "Oil",
-    "Salt"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Bazin",
-   "introduction": "When consumed, bazin may be \"crumpled and eaten with the fingers.\"",
-   "image": "bazin",
-   "origin": "Libya",
-   "bread_type": "Unleavened bread",
-   "ingredients": [
-    "Barley",
-    "Salt",
-    "Water"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Bhakri",
-   "introduction": "Bhakri  is a round flat unleavened bread often used in the cuisine of the state of mainly Maharashtra, but also in Gujarat.",
-   "image": "bhakri",
-   "origin": "India\nPakistan",
-   "bread_type": "Unleavened Flatbread",
-   "ingredients": [
-    "Oil",
-    "Whole Wheat Flour",
-    "Salt",
-    "Water"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Black bread",
-   "introduction": "Rye bread is a type of bread made with various proportions of flour from rye grain",
-   "image": "rye-bread",
-   "origin": "Scandinavia",
-   "bread_type": "Rye bread",
-   "ingredients": [
-    "Caraway Seeds",
-    "Molasses",
-    "Rye Flour",
     "Vinegar",
-    "Salt",
     "Water",
-    "Yeast"
-   ],
-   "added_on": "2019-02-10"
-  },
-  {
-   "name": "Bolani",
-   "introduction": "Perakai is made for special occasions like birthday parties, engagement parties or holidays.",
-   "image": "afghan-bolani",
-   "origin": "Afghanistan",
-   "bread_type": "Flatbread",
-   "ingredients": [
-    "Cilantro",
-    "Leek",
-    "Oil",
-    "Potato",
     "Whole Wheat Flour",
-    "Salt",
-    "Water"
-   ],
-   "added_on": "2019-02-10"
-  }
- ],
- "countries": [
-  "Afghanistan",
-  "France",
-  "India\nPakistan",
-  "India (Kerala)\nSri Lanka",
-  "Jamaica",
-  "Japan",
-  "Libya",
-  "Polish/Ashkenazi Jewish",
-  "Scandinavia",
-  "South America (Northern)",
-  "United States (New England)"
- ],
- "bread_types": [
-  "Cornbread",
-  "Flatbread",
-  "Rye bread",
-  "Sweet bun",
-  "Unleavened Flatbread",
-  "Unleavened bread",
-  "Varies widely",
-  "Yeast bread"
- ],
- "ingredients": [
-  "Barley",
-  "Butter",
-  "Caraway Seeds",
-  "Cassava",
-  "Cheese",
-  "Cilantro",
-  "Coconut Milk",
-  "Cornmeal",
-  "Eggs",
-  "Flour",
-  "Leek",
-  "Milk",
-  "Molasses",
-  "Oil",
-  "Poppy Seeds",
-  "Potato",
-  "Red Bean Paste",
-  "Rice Flour",
-  "Rye Flour",
-  "Salt",
-  "Sesame Seeds",
-  "Sugar",
-  "Vinegar",
-  "Water",
-  "Whole Wheat Flour",
-  "Yeast"
- ],
- "locations": [
-  {
-   "name": "Hof",
-   "introduction": "Pie gingerbread cake caramels chocolate cake tiramisu wafer. Gummi bears chupa chups chocolate. Topping chupa chups bonbon cake pie caramels. Pie gingerbread cake caramels chocolate cake tiramisu wafer.",
-   "image": "glacier-descending-near-hof",
-   "address": "Hof 2,\r Lækjarhús,\r 785 Öræfi,\r Iceland",
-   "lat_long": "63.9095213,-16.7093877",
-   "days": [
-    {
-     "day": "MON",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "08:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "TUE",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "08:00",
-       "closing": "20:00"
-      }
-     ]
-    },
-    {
-     "day": "WED",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "08:00",
-       "closing": "20:00"
-      }
-     ]
-    },
-    {
-     "day": "THU",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "08:00",
-       "closing": "17:00"
-      }
-     ]
-    },
-    {
-     "day": "FRI",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "08:00",
-       "closing": "17:00"
-      }
-     ]
-    },
-    {
-     "day": "SAT",
-     "closed": true,
-     "slots": []
-    },
-    {
-     "day": "SUN",
-     "closed": true,
-     "slots": []
-    }
-   ]
-  },
-  {
-   "name": "Reykjavik",
-   "introduction": "Ice cream pie tiramisu carrot cake pie macaroon brownie wafer. Cupcake cookie cotton candy jelly-o macaroon tootsie roll ice cream. Biscuit caramels apple pie. Marshmallow lollipop gingerbread chocolate powder ice cream tootsie roll.",
-   "image": "image-by-sverrir-thorolfsson",
-   "address": "Laugavegur 36,\r 101 Reykjavík,\r Iceland",
-   "lat_long": "64.144018, -21.950953",
-   "days": [
-    {
-     "day": "MON",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "TUE",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "20:00"
-      }
-     ]
-    },
-    {
-     "day": "WED",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "06:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "THU",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "22:00"
-      }
-     ]
-    },
-    {
-     "day": "FRI",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "SAT",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "13:00"
-      }
-     ]
-    },
-    {
-     "day": "SUN",
-     "closed": true,
-     "slots": []
-    }
-   ]
-  },
-  {
-   "name": "Vik",
-   "introduction": "Chocolate bar tiramisu toffee. Topping pie powder candy canes jujubes liquorice. Apple pie muffin marshmallow tiramisu powder cotton candy topping. Apple pie tiramisu marshmallow sesame snaps.",
-   "image": "old-buildings-above-vik",
-   "address": "Klettsvegi 1,\r 870 Vík,\r Iceland",
-   "lat_long": "63.419061,-19.0064982",
-   "days": [
-    {
-     "day": "MON",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "06:00",
-       "closing": "20:00"
-      }
-     ]
-    },
-    {
-     "day": "TUE",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "05:00",
-       "closing": "21:00"
-      }
-     ]
-    },
-    {
-     "day": "WED",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "08:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "THU",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "07:00",
-       "closing": "19:00"
-      }
-     ]
-    },
-    {
-     "day": "FRI",
-     "closed": true,
-     "slots": []
-    },
-    {
-     "day": "SAT",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "07:00",
-       "closing": "19:00"
-      }
-     ]
-    },
-    {
-     "day": "SUN",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "12:00"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "name": "Selfoss",
-   "introduction": "Gummies dessert cake pastry jujubes cotton candy apple pie chocolate bar muffin. Bonbon soufflé icing brownie cheesecake candy canes. Sesame snaps chocolate pudding soufflé powder pastry pastry jelly beans. Chocolate cake caramels gingerbread bear claw gingerbread jelly-o.",
-   "image": "image-by-var-gu-mundsson",
-   "address": "Eyravegur,\r 800 Selfoss,\r Iceland",
-   "lat_long": "63.9375899, -21.0419085",
-   "days": [
-    {
-     "day": "MON",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "08:00",
-       "closing": "12:00"
-      },
-      {
-       "opening": "13:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "TUE",
-     "closed": true,
-     "slots": []
-    },
-    {
-     "day": "WED",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "12:00"
-      },
-      {
-       "opening": "13:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "THU",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "12:00"
-      },
-      {
-       "opening": "13:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "FRI",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "12:00"
-      },
-      {
-       "opening": "13:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "SAT",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "07:00",
-       "closing": "13:00"
-      }
-     ]
-    },
-    {
-     "day": "SUN",
-     "closed": true,
-     "slots": []
-    }
-   ]
-  },
-  {
-   "name": "Höfn",
-   "introduction": "Ice cream pie tiramisu carrot cake pie macaroon brownie wafer. Cupcake cookie cotton candy jelly-o macaroon tootsie roll ice cream. Biscuit caramels apple pie. Marshmallow lollipop gingerbread chocolate powder ice cream tootsie roll.",
-   "image": "h-fn-from-above",
-   "address": "Hafnarbraut,\r 780 Höfn í Hornafirði,\r Iceland",
-   "lat_long": "64.2518583,-15.2037097",
-   "days": [
-    {
-     "day": "MON",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "TUE",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "20:00"
-      }
-     ]
-    },
-    {
-     "day": "WED",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "06:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "THU",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "22:00"
-      }
-     ]
-    },
-    {
-     "day": "FRI",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "SAT",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "13:00"
-      }
-     ]
-    },
-    {
-     "day": "SUN",
-     "closed": true,
-     "slots": []
-    }
-   ]
-  },
-  {
-   "name": "Akranes",
-   "introduction": "Ice cream pie tiramisu carrot cake pie macaroon brownie wafer. Cupcake cookie cotton candy jelly-o macaroon tootsie roll ice cream. Biscuit caramels apple pie. Marshmallow lollipop gingerbread chocolate powder ice cream tootsie roll.",
-   "image": "akranes",
-   "address": "Skagabraut 43,\r 300 Akranes,\r Iceland",
-   "lat_long": "64.3214253,-22.0674947",
-   "days": [
-    {
-     "day": "MON",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "TUE",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "20:00"
-      }
-     ]
-    },
-    {
-     "day": "WED",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "06:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "THU",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "22:00"
-      }
-     ]
-    },
-    {
-     "day": "FRI",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "18:00"
-      }
-     ]
-    },
-    {
-     "day": "SAT",
-     "closed": false,
-     "slots": [
-      {
-       "opening": "09:00",
-       "closing": "13:00"
-      }
-     ]
-    },
-    {
-     "day": "SUN",
-     "closed": true,
-     "slots": []
-    }
-   ]
-  }
- ],
- "recipes": [
-  {
-   "name": "Hot Cross Bun",
-   "subtitle": "",
-   "introduction": "Hot Cross Buns are a popular and tasty yeasted pastry traditionally served before Easter.",
-   "date_published": "2019-03-21",
-   "recipe_headline": "<p data-block-key=\"wnjzt\">Homemade hot cross buns</p>",
-   "backstory": [
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"6n9mg\">The <a href=\"https://en.wikipedia.org/wiki/Greeks\">Greeks</a> in 6th century AD may have marked cakes with a cross.<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-6\">[6]</a></p><p data-block-key=\"8rf8i\">One theory is that the contemporary hot cross bun originates from <a href=\"https://en.wikipedia.org/wiki/St_Albans\">St Albans</a>, in <a href=\"https://en.wikipedia.org/wiki/England\">England</a>, where, in 1361, Brother Thomas Rodcliffe, a 14th-century <a href=\"https://en.wikipedia.org/wiki/Monk\">monk</a> at <a href=\"https://en.wikipedia.org/wiki/St_Albans_Abbey\">St Albans Abbey</a>, developed a similar recipe called an 'Alban Bun' and distributed the bun to the local poor on Good Friday.<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-7\">[7]</a></p><p data-block-key=\"3gg1l\">In 1592, during the reign of <a href=\"https://en.wikipedia.org/wiki/Elizabeth_I_of_England\">Elizabeth I of England</a>, the London Clerk of Markets issued a decree forbidding the sale of hot cross buns and other spiced breads, except at burials, on Good Friday, or at Christmas. The punishment for transgressing the decree was forfeiture of all the forbidden product to the poor. As a result of this decree, hot cross buns at the time were primarily made in domestic kitchens. Further attempts to suppress the sale of these items took place during the reign of <a href=\"https://en.wikipedia.org/wiki/James_I_of_England\">James I of England</a> (1603–1625).<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-8\">[8]</a></p><p data-block-key=\"5ursv\">The first definite record of hot cross buns comes from a London street cry: \"Good Friday comes this month, the old woman runs. With one or two a penny hot cross buns\", which appeared in <a href=\"https://en.wikipedia.org/wiki/Poor_Robin\"><i>Poor Robin's Almanac</i></a> for 1733.<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-9\">[9]</a> The line \"One a penny, two a penny, hot cross-buns\" appears in the English nursery rhyme \"<a href=\"https://en.wikipedia.org/wiki/Hot_Cross_Buns_(song)\">Hot Cross Buns</a>\" published in the <a href=\"https://en.wikipedia.org/wiki/London_Chronicle\"><i>London Chronicle</i></a> for 2–4 June 1767.<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-10\">[10]</a> Food historian Ivan Day states, \"The buns were made in London during the 18th century. But when you start looking for records or recipes earlier than that, you hit nothing.\"</p>",
-     "id": "59d484e9-4be9-40bf-9a3c-f73e64b50940"
-    }
-   ],
-   "body": [
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"9npzb\">Cooking temperatures:</p>",
-     "id": "0040ce21-b4ad-4b7d-8a49-277303070c2c"
-    },
-    {
-     "type": "typed_table_block",
-     "value": {
-      "columns": [
-       {
-        "type": "text",
-        "heading": "Oven"
-       },
-       {
-        "type": "numeric",
-        "heading": "°F"
-       },
-       {
-        "type": "numeric",
-        "heading": "°C"
-       },
-       {
-        "type": "rich_text",
-        "heading": "Cooking time"
-       }
-      ],
-      "rows": [
-       {
-        "values": [
-         "Gas Oven",
-         350.0,
-         180.0,
-         "<p data-block-key=\"6s6n5\">14 minutes</p>"
-        ]
-       },
-       {
-        "values": [
-         "Electric Oven",
-         375.0,
-         190.0,
-         "<p data-block-key=\"6s6n5\">15 minutes</p>"
-        ]
-       },
-       {
-        "values": [
-         "Fan Oven",
-         325.0,
-         170.0,
-         "<p data-block-key=\"6s6n5\">13 minutes</p>"
-        ]
-       }
-      ],
-      "caption": ""
-     },
-     "id": "38280209-450a-4d84-b739-90c2cb19d39d"
-    },
-    {
-     "type": "table_block",
-     "value": {
-      "data": [
-       [
-        "Buns",
-        "Prep time",
-        "Cooking time",
-        "Instructions"
-       ],
-       [
-        "12",
-        "30min",
-        "1.5h",
-        "All quantities as-is"
-       ],
-       [
-        "18",
-        "40min",
-        "2h",
-        "1.5x all amounts"
-       ],
-       [
-        "24",
-        "45min",
-        "Depending on oven size",
-        "2x all amounts"
-       ]
-      ],
-      "cell": [],
-      "first_row_is_table_header": true,
-      "first_col_is_header": true,
-      "table_caption": "Expected yield",
-      "table_header_choice": "both"
-     },
-     "id": "2b9b59cb-4dd7-4ebf-ac66-1ed43471609b"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<h2 data-block-key=\"7o1fp\">Ingredients</h2><p data-block-key=\"7jh9i\">For the buns:</p>",
-     "id": "d82664ec-29e9-4095-8b53-cd5e6c262d45"
-    },
-    {
-     "type": "ingredients_list",
-     "value": [
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"softi\">1 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cup\">cup</a> (240 <a href=\"https://en.wikibooks.org/wiki/Cookbook:ML\">mL</a>) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Milk\">milk</a></p>",
-       "id": "21a44ce4-9aa6-459c-b654-d8d2217e8c8f"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">4 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Teaspoon\">teaspoons</a> (20 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Water\">water</a></p>",
-       "id": "b7ca75fa-9ff9-401b-bd4e-8ca814efc8d8"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">1 cake fresh <a href=\"https://en.wikibooks.org/wiki/Cookbook:Yeast\">yeast</a></p>",
-       "id": "8a984eeb-dc99-4f76-95e4-cc591566b73b"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">3 cups (720 mL) all-purpose <a href=\"https://en.wikibooks.org/wiki/Cookbook:Flour\">flour</a></p>",
-       "id": "0b473c73-d8bd-41ff-97d3-4766a2caf7e2"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">⅓ cup (80 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Sugar\">sugar</a></p>",
-       "id": "5e68346f-b9fe-485c-8a99-ed66084bd9d4"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">¼ teaspoon (1.25 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cinnamon\">cinnamon</a></p>",
-       "id": "7e7ceced-d961-4a73-957d-8f2d4cbbad7f"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">¼ teaspoon (1.25 mL) ground <a href=\"https://en.wikibooks.org/wiki/Cookbook:Nutmeg\">nutmeg</a></p>",
-       "id": "4a1bc81e-9158-42e2-adac-1944f52ea8fd"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">1 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Egg\">egg</a> <a href=\"https://en.wikibooks.org/wiki/Cookbook:Beat\">beaten</a></p>",
-       "id": "ee667182-4945-43f5-a647-9a2d087f18b0"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">¼ cup (60 mL) melted <a href=\"https://en.wikibooks.org/wiki/Cookbook:Butter\">butter</a></p>",
-       "id": "e9e70968-d2cf-43dc-948b-13f09f1af9fe"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">1 cup (240 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Currant\">currants</a></p>",
-       "id": "49b6cf74-c684-4783-b5fd-c929cc9dcb75"
-      }
-     ],
-     "id": "05dc41fe-bd09-4e88-9e52-5ed7ff8b9b96"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"7o1fp\">For the glazing:</p>",
-     "id": "8e5c0d92-6131-426c-891b-af2fe90b6136"
-    },
-    {
-     "type": "ingredients_list",
-     "value": [
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"softi\">2 tbsp <a href=\"https://en.wikibooks.org/wiki/Cookbook:All-purpose_flour\">plain flour</a></p>",
-       "id": "4ea44c12-9aa6-459c-b654-d8d2217e8c8f"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">vegetable oil</p>",
-       "id": "c398ff9c-6bde-4535-819d-7cefe75e16f0"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"a8o1o\">1 tbsp <a href=\"https://en.wikibooks.org/wiki/Cookbook:Golden_Syrup\">golden syrup</a></p>",
-       "id": "9b08d44e-ea54-4fd1-a7ee-5a258e892eff"
-      }
-     ],
-     "id": "b610441f-3482-4613-80cf-688b885ac199"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<h2 data-block-key=\"9npzb\">Procedure</h2><p data-block-key=\"2m305\">Make sure to set aside a space for the buns to rise before baking.</p>",
-     "id": "343c9b9a-d30f-45aa-b879-5bd3e5922565"
-    },
-    {
-     "type": "steps_list",
-     "value": [
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"urko7\">Heat milk and water to lukewarm.</p>",
-        "difficulty": "S"
-       },
-       "id": "725285ae-b823-404e-8439-f5ebe3b48b31"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"94uy8\">Crumble yeast. Mix with ½ cup (120 mL) flour. Stir in tepid milk/water and mix well.</p>",
-        "difficulty": "S"
-       },
-       "id": "8c6d544a-0f3f-4d74-bc25-af31d3430e5b"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"94uy8\">Cover and set aside in warm place until yeast is active and frothing, about 10-15 minutes.</p>",
-        "difficulty": "S"
-       },
-       "id": "0d9383dd-b2fd-451f-ae74-9848d00b4bd1"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"94uy8\">Mix remaining flour, sugar, salt, cinnamon and nutmeg.</p>",
-        "difficulty": "S"
-       },
-       "id": "1422a5d2-4ed6-4688-bc60-499222c5c4ae"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"94uy8\">Stir egg and butter into the yeast mix, add the flour mixture and fruit. Mix well.</p>",
-        "difficulty": "S"
-       },
-       "id": "a3cc7df9-761b-4bed-8df4-0595c57d508c"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"94uy8\">Put dough onto a floured surface and knead. Return to bowl, and let rise until double in bulk, about 1 hour.</p>",
-        "difficulty": "L"
-       },
-       "id": "664603c3-765a-444a-b88b-3189db4a7de4"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"94uy8\">Turn onto a floured surface and knead again.</p>",
-        "difficulty": "M"
-       },
-       "id": "e06bb786-75ae-4327-b9f4-9725f60e6ce0"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"94uy8\">Preheat oven.</p>",
-        "difficulty": "S"
-       },
-       "id": "e356ab29-b906-4c36-a61d-146eb030b633"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"94uy8\">Divide dough into twelve pieces and shape into buns. Mark a deep cross on the top of each bun.</p>",
-        "difficulty": "M"
-       },
-       "id": "8cc7055d-0125-4f3d-b8ed-9e8834d00605"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"94uy8\">Arrange on a baking tray, cover with tea towel, and let rise for 30 minutes. Cook in preheated oven for indicated time or until golden brown.</p>",
-        "difficulty": "S"
-       },
-       "id": "5c2a400d-8024-4865-b639-f83fa0947c72"
-      }
-     ],
-     "id": "df102372-cd23-463c-b594-29b224bd409e"
-    },
-    {
-     "type": "heading_block",
-     "value": {
-      "heading_text": "Results",
-      "size": "h2"
-     },
-     "id": "ffb28d90-c41e-4293-b191-8dca27c867c8"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"hfzys\">With enough luck, you'll end up with a stack of delicious hot cross buns. Bon appétit!</p>",
-     "id": "b75db5e0-7944-4e09-b59b-dce45b11dc12"
-    },
-    {
-     "type": "image_block",
-     "value": {
-      "image": "hot-cross-buns-stacked",
-      "alt_text": "A plate stacked with freshly baked hot cross buns, made according to the recipe",
-      "decorative": false
-     },
-     "id": "85000435-f6f0-4649-8b70-daa43c775031"
-    }
-   ],
-   "authors": [
-    "olivia-ava"
-   ]
-  },
-  {
-   "name": "Southern Cornbread",
-   "subtitle": "",
-   "introduction": "Southern Cornbread is a hearty, unsweetened variety of cornbread, widely served in the Southeastern United States. It is easy to make and is usually served as the bread portion of lunch or dinner (supper). It is not unusual for some people to occasionally have a simple, quick meal—even breakfast—by crumbling cornbread into a glass of buttermilk and eating it.",
-   "date_published": "2019-03-21",
-   "recipe_headline": "",
-   "backstory": [],
-   "body": [
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"gv7ea\">Ingredients:</p>",
-     "id": "432fbbf5-210d-422c-ad4c-4147a205a25a"
-    },
-    {
-     "type": "ingredients_list",
-     "value": [
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"k7zw7\">2 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cup\">cups</a> yellow or white self-rising <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cornmeal\">corn meal</a></p>",
-       "id": "af8a3379-357c-4133-9397-66df6ea6fe68"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"wiza7\">1 large <a href=\"https://en.wikibooks.org/wiki/Cookbook:Egg\">egg</a></p>",
-       "id": "cdb5339c-49e0-43dd-ba85-cbb35d17b4a6"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"wiza7\">1¼–1½ cups <a href=\"https://en.wikibooks.org/wiki/Cookbook:Buttermilk\">buttermilk</a> or whole <a href=\"https://en.wikibooks.org/wiki/Cookbook:Milk\">milk</a></p>",
-       "id": "b68d5f75-8478-4e34-8fea-4b27fad06e52"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"wiza7\">¼ cup <a href=\"https://en.wikibooks.org/wiki/Cookbook:Olive_Oil\">olive oil</a> or <a href=\"https://en.wikibooks.org/wiki/Cookbook:Vegetable_oil\">vegetable oil</a></p>",
-       "id": "73dcf889-97e7-4abc-b0c1-35e221747702"
-      }
-     ],
-     "id": "4effba56-74c6-45a4-b295-a752b3121c96"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"44fqg\">Equipment needed:</p><ul><li data-block-key=\"9h6ph\">well-seasoned 8-inch or 10-inch cast-iron <a href=\"https://en.wikibooks.org/wiki/Cookbook:Frying_Pan\">skillet</a> (alternately: an ovenproof skillet or an 8x8-inch baking pan)</li><li data-block-key=\"6lqtr\">assorted measuring cups</li><li data-block-key=\"bdset\">medium or large mixing bowl</li></ul><p data-block-key=\"fkooo\">Steps:</p>",
-     "id": "4544593d-1ab4-49a0-833f-143f0d5434fa"
-    },
-    {
-     "type": "steps_list",
-     "value": [
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"8x9mu\">Preheat the oven to 425°F (220ºC). If using cast-iron skillet, place it in the oven to heat. Do not preheat other types of skillets or baking pans.</p>",
-        "difficulty": "S"
-       },
-       "id": "8d758f80-4833-4aa0-befd-9a06f6c26575"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"yjnpj\">If using non-cast-iron skillet or baking pan, coat with a non-stick spray.</p>",
-        "difficulty": "S"
-       },
-       "id": "c8845f2f-f1ca-4291-a2f0-2680c47dfd5c"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"yjnpj\">Beat egg in the bowl. Stir in buttermilk and oil.</p>",
-        "difficulty": "M"
-       },
-       "id": "6cd3c540-a110-4c4c-a194-b9ab60058105"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"yjnpj\">Stir in the cornmeal and mix until just moistened. Batter will be somewhat lumpy. Take care not to overmix.</p>",
-        "difficulty": "S"
-       },
-       "id": "ae73e89f-9674-486e-8df5-5db6fc430eb4"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"yjnpj\">Pour the batter into the skillet and place in the oven.</p>",
-        "difficulty": "S"
-       },
-       "id": "e0b41ad1-cae5-482d-ae31-f13b35f17830"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"yjnpj\">Bake until crust is a light golden brown and a toothpick inserted into the center comes out clean. For an 8-inch skillet this can be 25–30 minutes; for a 10-inch skillet or an 8x8-inch baking pan about 20–25 minutes.</p>",
-        "difficulty": "S"
-       },
-       "id": "7c8a44b1-38af-4d34-ac7e-ea9db44ab090"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"yjnpj\">Allow to cool for 5 minutes in pan before serving.</p>",
-        "difficulty": "S"
-       },
-       "id": "e6a607b9-f8e8-465e-a44a-26fccf9caa37"
-      }
-     ],
-     "id": "65daf49f-e92b-4179-b3c3-82dd9309624f"
-    },
-    {
-     "type": "heading_block",
-     "value": {
-      "heading_text": "Notes, tips, and variations",
-      "size": "h2"
-     },
-     "id": "26e29d41-c99a-4fde-9423-4130089691ba"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"44fqg\">Any leftover cornbread can be wrapped in a damp towel (to keep it moist) and stored in the refrigerator for several days. It can be frozen in storage bags for several months, but will usually become more crumbly if stored this way.</p><p data-block-key=\"1pep8\">As an alternative, the <a id=\"2\" linktype=\"document\">Skillet Cornbread (PDF)</a> recipe is very similar.</p>",
-     "id": "910c5024-a47a-45b1-a3a3-8f8bb5a8fa70"
-    }
-   ],
-   "authors": [
-    "roberta-johnson"
-   ]
-  },
-  {
-   "name": "Mincemeat Tart",
-   "subtitle": "",
-   "introduction": "Mincemeat Tarts are large (8 inch (20cm) diameter or more) open pastry tarts, sometimes with a lattice pastry top, and occasionally also containing baked or stewed apple. The smaller pastry topped tarts traditionally served at Christmas are known as Mince Pies.",
-   "date_published": "2019-03-21",
-   "recipe_headline": "<p data-block-key=\"e4s41\">Traditional British Mince Pies recipe</p>",
-   "backstory": [
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"o28ya\"><b>Mincemeat</b> is a mixture of chopped <a href=\"https://en.wikipedia.org/wiki/Dried_fruit\">dried fruit</a>, <a href=\"https://en.wikipedia.org/wiki/Distilled_spirits\">distilled spirits</a> and <a href=\"https://en.wikipedia.org/wiki/Spices\">spices</a>, and often <a href=\"https://en.wikipedia.org/wiki/Beef_suet\">beef suet</a>, usually used as a <a href=\"https://en.wikipedia.org/wiki/Pie\">pie</a> or <a href=\"https://en.wikipedia.org/wiki/Pastry\">pastry</a> filling. Mincemeat formerly contained <a href=\"https://en.wikipedia.org/wiki/Meat\">meat</a>, notably <a href=\"https://en.wikipedia.org/wiki/Beef\">beef</a> or <a href=\"https://en.wikipedia.org/wiki/Venison\">venison</a>. Many modern recipes replace the suet with vegetable <a href=\"https://en.wikipedia.org/wiki/Shortening\">shortening</a>. Mincemeat is found in the <a href=\"https://en.wikipedia.org/wiki/Anglosphere\">Anglosphere</a>.</p><p data-block-key=\"bob35\">Mincemeat Tarts are large (8 inch (20cm) diameter or more) open pastry tarts, sometimes with a lattice pastry top, and occasionally also containing baked or stewed apple. The smaller pastry topped tarts traditionally served at Christmas are known as Mince Pies.</p><p data-block-key=\"966kf\">Traditional British Mince Pies are made using shortcrust pastry - have a look at our <a id=\"1\" linktype=\"document\">Mince Pie recipe (PDF)</a>.</p>",
-     "id": "d9f5f6c7-fd6d-4573-a1b8-40ae8209a27c"
-    },
-    {
-     "type": "heading_block",
-     "value": {
-      "heading_text": "Etymology",
-      "size": "h2"
-     },
-     "id": "79f97d63-dcaa-4d4d-b215-d9ea888c2e89"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"o28ya\">The &quot;mince&quot; in mincemeat comes from the <a href=\"https://en.wikipedia.org/wiki/Middle_English\">Middle English</a> <i>mincen,</i> and the <a href=\"https://en.wikipedia.org/wiki/Old_French\">Old French</a> <i>mincier</i> both traceable to the <a href=\"https://en.wikipedia.org/wiki/Vulgar_Latin\">Vulgar Latin</a> <i>minutiare</i>, meaning <i>chop finely</i>. The word mincemeat is an adaptation of an earlier term <i>minced meat,</i> meaning finely chopped meat. Meat was also a term for food in general, not only animal flesh.</p>",
-     "id": "85e2ad5a-3eaa-498a-8847-0b5927ca093b"
-    }
-   ],
-   "body": [
-    {
-     "type": "heading_block",
-     "value": {
-      "heading_text": "Mincemeat ingredients",
-      "size": "h2"
-     },
-     "id": "cade027c-468d-4a7f-9f83-bda3d44f97ea"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"c6htq\">For 4½ <a href=\"https://en.wikibooks.org/wiki/Cookbook:Pint\">pints</a> (2.25 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Liter\">liters</a>):</p>",
-     "id": "6bda536d-9ae8-4854-ad33-b1f0fd8c5858"
-    },
-    {
-     "type": "ingredients_list",
-     "value": [
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"7fbou\">1 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Pound\">lb</a> (500 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Gram\">g</a>) seeded <a href=\"https://en.wikibooks.org/wiki/Cookbook:Raisin\">raisins</a></p>",
-       "id": "9aae6b82-f49d-43dd-a824-f840443464b7"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"v5vmj\">1 lb (500 g) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Currant\">currants</a></p>",
-       "id": "0b8ec68c-84b5-4563-aad9-50e44b3605ad"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"v5vmj\">½ lb (250 g) finely ground beef <a href=\"https://en.wikibooks.org/wiki/Cookbook:Suet\">suet</a></p>",
-       "id": "b52f9380-81e9-4226-9d23-6e4d496d3742"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"v5vmj\">Rind of 2 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Lemon\">lemons</a></p>",
-       "id": "1b79e2de-929b-4eee-9623-5f277e5cb5be"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"v5vmj\">½ lb (250 g) candied <a href=\"https://en.wikibooks.org/wiki/Cookbook:Orange\">orange</a> peel</p>",
-       "id": "b0bf03ca-dab6-41f8-85e6-9c2c821e7584"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"v5vmj\">½ lb (250 g) candied <a href=\"https://en.wikibooks.org/w/index.php?title=Cookbook:Citron&amp;action=edit&amp;redlink=1\">citron</a></p>",
-       "id": "b72f7056-6421-48fa-8ba3-e650e1b27d0f"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"v5vmj\">12 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Ounce\">oz</a> (375 g) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Sugar\">sugar</a></p>",
-       "id": "66975025-2b77-41cb-9491-d1a5305551d4"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"v5vmj\">2 lbs (1 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Kg\">kg</a>) green <a href=\"https://en.wikibooks.org/wiki/Cookbook:Apple\">apples</a>, peeled</p>",
-       "id": "502c8f7c-7a03-48b4-b2d2-8c1193b64c71"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"v5vmj\">½ <a href=\"https://en.wikibooks.org/wiki/Cookbook:Teaspoon\">tsp</a> (3 <a href=\"https://en.wikibooks.org/wiki/Cookbook:ML\">mL</a>) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Nutmeg\">nutmeg</a></p>",
-       "id": "a26e3eb0-4f35-4894-90dc-7e8760490b14"
-      },
-      {
-       "type": "item",
-       "value": "<p data-block-key=\"v5vmj\">½ tsp (3 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cinnamon\">cinnamon</a></p>",
-       "id": "bac79011-9015-479d-88b6-8d60631765f8"
-      }
-     ],
-     "id": "bb7bc568-0d2b-4c5b-bab1-daca2552b4c6"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"c6htq\">And a bit of brandy or rum if desired (recommended: ½ <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cup\">cup</a>, 120 mL) , as well as 1tbsp of salt.</p>",
-     "id": "1561749c-8851-4224-a2a5-8f5aaec41ec0"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"c6htq\">Additional ingredients for assembly:</p><ul><li data-block-key=\"4usn\"><a href=\"https://en.wikibooks.org/wiki/Cookbook:Shortcrust_Pastry\">Shortcrust Pastry</a>, homemade or store-bought</li><li data-block-key=\"aqohn\"><a href=\"https://en.wikibooks.org/wiki/Cookbook:Milk\">Milk</a></li><li data-block-key=\"5bb53\"><a href=\"https://en.wikibooks.org/wiki/Cookbook:Egg\">Egg</a> (optional)</li></ul>",
-     "id": "62fbc143-8142-42a1-b784-73122c4d7bfe"
-    },
-    {
-     "type": "heading_block",
-     "value": {
-      "heading_text": "Procedure",
-      "size": "h2"
-     },
-     "id": "c28b482e-821c-49b2-afc5-79c36e3ba4b3"
-    },
-    {
-     "type": "table_block",
-     "value": {
-      "data": [
-       [
-        "Oven",
-        "°F",
-        "°C",
-        "Cooking time"
-       ],
-       [
-        "Gas",
-        "400",
-        "210",
-        "18 min"
-       ],
-       [
-        "Electric",
-        "425",
-        "220",
-        "20 min"
-       ],
-       [
-        "Fan",
-        "375",
-        "200",
-        "16 min"
-       ]
-      ],
-      "cell": [],
-      "first_row_is_table_header": true,
-      "first_col_is_header": true,
-      "table_caption": "Cooking times and temperatures:"
-     },
-     "id": "2e12c587-71c0-49ff-b54f-13fbd052d2f7"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<p data-block-key=\"yo0t8\">Expected yield:</p>",
-     "id": "f6ad5e48-660c-465c-b7d3-c5ce4703ebb8"
-    },
-    {
-     "type": "typed_table_block",
-     "value": {
-      "columns": [
-       {
-        "type": "text",
-        "heading": "Yield"
-       },
-       {
-        "type": "rich_text",
-        "heading": "Instructions"
-       }
-      ],
-      "rows": [
-       {
-        "values": [
-         "1 large tart",
-         "<p data-block-key=\"77zjq\">Use amounts as-is</p>"
-        ]
-       },
-       {
-        "values": [
-         "2 small tarts",
-         "<p data-block-key=\"77zjq\">Use amounts as-is</p>"
-        ]
-       },
-       {
-        "values": [
-         "8 small mincemeat pies",
-         "<p data-block-key=\"77zjq\">Use amounts as-is</p>"
-        ]
-       },
-       {
-        "values": [
-         "16 small mincemeat pies",
-         "<p data-block-key=\"77zjq\">1.5x all amounts</p>"
-        ]
-       }
-      ]
-     },
-     "id": "221a0da4-0b18-4345-8e4a-e4d5b25d13cc"
-    },
-    {
-     "type": "heading_block",
-     "value": {
-      "heading_text": "Mincemeat",
-      "size": "h3"
-     },
-     "id": "3bd6226c-ad10-45b8-a8b9-5b677fd37b1c"
-    },
-    {
-     "type": "steps_list",
-     "value": [
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"fhzzy\">Wash and dry currants. Set aside.</p>",
-        "difficulty": "S"
-       },
-       "id": "73b06709-b5c1-43be-9efd-d851b42df8bf"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"2v20x\">Put citron, orange peel, lemon rind, raisins, apples, and suet through a meat grinder using the course grinder blade.</p>",
-        "difficulty": "S"
-       },
-       "id": "90870435-7caf-4de9-a0d2-b635d52bd26c"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"2v20x\">Mix in the currants, brandy, and spices.</p>",
-        "difficulty": "S"
-       },
-       "id": "8fc0b1b9-48d4-4bbf-84f9-166dff03ef9e"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"2v20x\">Store in a tightly covered plastic container in the refrigerator (do not freeze) for up to one year.</p>",
-        "difficulty": "S"
-       },
-       "id": "827b830b-be21-4dcf-87c7-ecf999932de8"
-      }
-     ],
-     "id": "f806364f-f7fa-48c7-8526-5e0c24233dd2"
-    },
-    {
-     "type": "heading_block",
-     "value": {
-      "heading_text": "Assembly",
-      "size": "h3"
-     },
-     "id": "5b5644a1-d00c-4850-94c1-71eb7712cdb8"
-    },
-    {
-     "type": "steps_list",
-     "value": [
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"fhzzy\">Let the pastry warm slightly to almost room temperature. Place on a floured cutting board and roll it out as necessary.</p>",
-        "difficulty": "S"
-       },
-       "id": "90b06737-b5c1-43be-9efd-d851b42df8bf"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"2v20x\">Use a doughnut cutter with the center removed or a 2½ inch round cookie cutter to cut out tart shells. Gently press into 1½ inch (4 cm) tart pans.</p>",
-        "difficulty": "S"
-       },
-       "id": "782977f2-d230-4e26-8289-cd7013239830"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"2v20x\">Fill shells with mincemeat and top with a 1 inch (2.5 cm) round piece of pastry cut with the doughnut hole cutter. For added decoration, cut or press a design into the 1 inch pastry round before placing in the center of the filled tart.</p>",
-        "difficulty": "M"
-       },
-       "id": "d1984cd2-3c26-434f-824e-0608600b68c6"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"2v20x\">Lightly brush the pastry lids with milk, or a mixture of milk and beaten egg.</p>",
-        "difficulty": "S"
-       },
-       "id": "b182ca39-999c-49ae-be6f-c32bcd011444"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"2v20x\">Bake at the needed temperature for approximately 20 mins or until pastry is lightly browned at the edges.</p>",
-        "difficulty": "S"
-       },
-       "id": "48e2204c-27e5-45c7-aaab-fd7756869bfd"
-      },
-      {
-       "type": "item",
-       "value": {
-        "text": "<p data-block-key=\"2v20x\">Allow to cool on a wire rack, and dust with icing sugar.</p>",
-        "difficulty": "S"
-       },
-       "id": "edc4783d-fb06-4729-bab8-79ca11ce3560"
-      }
-     ],
-     "id": "e819061e-a09c-4dae-b648-62afb1833451"
-    },
-    {
-     "type": "heading_block",
-     "value": {
-      "heading_text": "Notes, tips, and variations",
-      "size": "h2"
-     },
-     "id": "17e9c069-9572-47e3-8df1-e6148413766a"
-    },
-    {
-     "type": "paragraph_block",
-     "value": "<ul><li data-block-key=\"c6htq\">If you don&#x27;t want to make your own pastry, store-bought pie crust will work well.</li><li data-block-key=\"e9ke5\">Candied orange peel and citron can be found in most markets around Thanksgiving.</li><li data-block-key=\"bb50n\">Suet is pure beef fat and can be obtained from a butcher (they will grind it on request.) Vegetarians can substitute a solid vegetable fat such as Pura Vegetable Suet.</li><li data-block-key=\"v5vi\">People wanting a more alcoholic kick to their Mince Pie may also want to inject them with a little extra Brandy.</li></ul>",
-     "id": "02d6d181-10f9-42c0-bdae-48dd59cddf7f"
-    }
-   ],
-   "authors": [
-    "muddy-waters"
-   ]
-  }
- ],
- "contact": {
-  "title": "Contact Us",
-  "body": [
-   {
-    "type": "paragraph_block",
-    "value": "<p>We'd love to hear from you! Drop us a line to let us know what you liked or didn't like about your recent store visit, or if you have comments or questions about this site. </p><p>This form is for demo purposes only - email goes nowhere. Developers:  Edit the \"To Address\" field in the Form object in the Wagtail admin, and see the Email notes in the project readme to make your instance send live email.</p>",
-    "id": "25a48aa0-7b9b-47a9-ac24-bce39baf0a6c"
-   }
+    "Yeast"
   ],
-  "thank_you_text": "<p>Thanks!</p><p>We've received your message and will get back to you shortly.</p>"
- },
- "gallery": {
-  "title": "Gallery",
-  "introduction": "Some of our best-baked images, from around the world.",
-  "collection": 2
- },
- "about": {
-  "title": "About",
-  "introduction": "Things to know about this demo site",
-  "body": [
-   {
-    "type": "paragraph_block",
-    "value": "<h2>Welcome to the Wagtail Demo Site!</h2><p>If you've gotten this far, congratulations - you're running an instance of a killer content management system written for and on top of Django, <i>the framework for perfectionists with deadlines.</i></p><p>What does Wagtail get you that Django alone does not? </p><p></p><ul><li>Focus on content creators/managers, rather than developers (but developer-friendly!)</li><li>\"Page-centric\" content modeling</li><li>Beautiful, modern, intuitive user interface optimized for content people</li><li>Super-powerful hierarchical content management (\"content trees\")</li><li>User- and group-based permissions system attached to content hierarchies</li><li>Flexible image resizing with a ton of image display helpers</li><li>Innovative \"<a href=\"https://torchbox.com/blog/rich-text-fields-and-faster-horses/\">StreamFields</a>\" as an alternative to traditional \"anything goes\" rich text fields</li><li>Intuitive choosers for embedded Pages, Images, Documents and other content</li><li>Native integration with ElasticSearch to help you build powerful search features</li><li>Template tags to help create image renditions, smart links, and to navigate content trees</li></ul><p>If you're new to Wagtail, there are two primary paths to learning:</p><p></p><ul><li>The source code that powers this demo site</li><li>The official <a href=\"https://docs.wagtail.org/en/stable/getting_started/index.html\">tutorial</a></li></ul><p></p><p></p>",
-    "id": "c6629b9b-3e70-4e30-a00c-b1ab878c8df9"
-   }
-  ]
- }
+  "locations": [
+    {
+      "name": "Hof",
+      "introduction": "Pie gingerbread cake caramels chocolate cake tiramisu wafer. Gummi bears chupa chups chocolate. Topping chupa chups bonbon cake pie caramels. Pie gingerbread cake caramels chocolate cake tiramisu wafer.",
+      "image": "glacier-descending-near-hof",
+      "address": "Hof 2,\r Lækjarhús,\r 785 Öræfi,\r Iceland",
+      "lat_long": "63.9095213,-16.7093877",
+      "days": [
+        {
+          "day": "MON",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "08:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "TUE",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "08:00",
+              "closing": "20:00"
+            }
+          ]
+        },
+        {
+          "day": "WED",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "08:00",
+              "closing": "20:00"
+            }
+          ]
+        },
+        {
+          "day": "THU",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "08:00",
+              "closing": "17:00"
+            }
+          ]
+        },
+        {
+          "day": "FRI",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "08:00",
+              "closing": "17:00"
+            }
+          ]
+        },
+        {
+          "day": "SAT",
+          "closed": true,
+          "slots": []
+        },
+        {
+          "day": "SUN",
+          "closed": true,
+          "slots": []
+        }
+      ]
+    },
+    {
+      "name": "Reykjavik",
+      "introduction": "Ice cream pie tiramisu carrot cake pie macaroon brownie wafer. Cupcake cookie cotton candy jelly-o macaroon tootsie roll ice cream. Biscuit caramels apple pie. Marshmallow lollipop gingerbread chocolate powder ice cream tootsie roll.",
+      "image": "image-by-sverrir-thorolfsson",
+      "address": "Laugavegur 36,\r 101 Reykjavík,\r Iceland",
+      "lat_long": "64.144018, -21.950953",
+      "days": [
+        {
+          "day": "MON",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "TUE",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "20:00"
+            }
+          ]
+        },
+        {
+          "day": "WED",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "06:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "THU",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "22:00"
+            }
+          ]
+        },
+        {
+          "day": "FRI",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "SAT",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "13:00"
+            }
+          ]
+        },
+        {
+          "day": "SUN",
+          "closed": true,
+          "slots": []
+        }
+      ]
+    },
+    {
+      "name": "Vik",
+      "introduction": "Chocolate bar tiramisu toffee. Topping pie powder candy canes jujubes liquorice. Apple pie muffin marshmallow tiramisu powder cotton candy topping. Apple pie tiramisu marshmallow sesame snaps.",
+      "image": "old-buildings-above-vik",
+      "address": "Klettsvegi 1,\r 870 Vík,\r Iceland",
+      "lat_long": "63.419061,-19.0064982",
+      "days": [
+        {
+          "day": "MON",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "06:00",
+              "closing": "20:00"
+            }
+          ]
+        },
+        {
+          "day": "TUE",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "05:00",
+              "closing": "21:00"
+            }
+          ]
+        },
+        {
+          "day": "WED",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "08:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "THU",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "07:00",
+              "closing": "19:00"
+            }
+          ]
+        },
+        {
+          "day": "FRI",
+          "closed": true,
+          "slots": []
+        },
+        {
+          "day": "SAT",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "07:00",
+              "closing": "19:00"
+            }
+          ]
+        },
+        {
+          "day": "SUN",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "12:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Selfoss",
+      "introduction": "Gummies dessert cake pastry jujubes cotton candy apple pie chocolate bar muffin. Bonbon soufflé icing brownie cheesecake candy canes. Sesame snaps chocolate pudding soufflé powder pastry pastry jelly beans. Chocolate cake caramels gingerbread bear claw gingerbread jelly-o.",
+      "image": "image-by-var-gu-mundsson",
+      "address": "Eyravegur,\r 800 Selfoss,\r Iceland",
+      "lat_long": "63.9375899, -21.0419085",
+      "days": [
+        {
+          "day": "MON",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "08:00",
+              "closing": "12:00"
+            },
+            {
+              "opening": "13:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "TUE",
+          "closed": true,
+          "slots": []
+        },
+        {
+          "day": "WED",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "12:00"
+            },
+            {
+              "opening": "13:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "THU",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "12:00"
+            },
+            {
+              "opening": "13:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "FRI",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "12:00"
+            },
+            {
+              "opening": "13:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "SAT",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "07:00",
+              "closing": "13:00"
+            }
+          ]
+        },
+        {
+          "day": "SUN",
+          "closed": true,
+          "slots": []
+        }
+      ]
+    },
+    {
+      "name": "Höfn",
+      "introduction": "Ice cream pie tiramisu carrot cake pie macaroon brownie wafer. Cupcake cookie cotton candy jelly-o macaroon tootsie roll ice cream. Biscuit caramels apple pie. Marshmallow lollipop gingerbread chocolate powder ice cream tootsie roll.",
+      "image": "h-fn-from-above",
+      "address": "Hafnarbraut,\r 780 Höfn í Hornafirði,\r Iceland",
+      "lat_long": "64.2518583,-15.2037097",
+      "days": [
+        {
+          "day": "MON",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "TUE",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "20:00"
+            }
+          ]
+        },
+        {
+          "day": "WED",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "06:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "THU",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "22:00"
+            }
+          ]
+        },
+        {
+          "day": "FRI",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "SAT",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "13:00"
+            }
+          ]
+        },
+        {
+          "day": "SUN",
+          "closed": true,
+          "slots": []
+        }
+      ]
+    },
+    {
+      "name": "Akranes",
+      "introduction": "Ice cream pie tiramisu carrot cake pie macaroon brownie wafer. Cupcake cookie cotton candy jelly-o macaroon tootsie roll ice cream. Biscuit caramels apple pie. Marshmallow lollipop gingerbread chocolate powder ice cream tootsie roll.",
+      "image": "akranes",
+      "address": "Skagabraut 43,\r 300 Akranes,\r Iceland",
+      "lat_long": "64.3214253,-22.0674947",
+      "days": [
+        {
+          "day": "MON",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "TUE",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "20:00"
+            }
+          ]
+        },
+        {
+          "day": "WED",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "06:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "THU",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "22:00"
+            }
+          ]
+        },
+        {
+          "day": "FRI",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "18:00"
+            }
+          ]
+        },
+        {
+          "day": "SAT",
+          "closed": false,
+          "slots": [
+            {
+              "opening": "09:00",
+              "closing": "13:00"
+            }
+          ]
+        },
+        {
+          "day": "SUN",
+          "closed": true,
+          "slots": []
+        }
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "name": "Hot Cross Bun",
+      "subtitle": "",
+      "introduction": "Hot Cross Buns are a popular and tasty yeasted pastry traditionally served before Easter.",
+      "date_published": "2019-03-21",
+      "recipe_headline": "<p data-block-key=\"wnjzt\">Homemade hot cross buns</p>",
+      "backstory": [
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"6n9mg\">The <a href=\"https://en.wikipedia.org/wiki/Greeks\">Greeks</a> in 6th century AD may have marked cakes with a cross.<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-6\">[6]</a></p><p data-block-key=\"8rf8i\">One theory is that the contemporary hot cross bun originates from <a href=\"https://en.wikipedia.org/wiki/St_Albans\">St Albans</a>, in <a href=\"https://en.wikipedia.org/wiki/England\">England</a>, where, in 1361, Brother Thomas Rodcliffe, a 14th-century <a href=\"https://en.wikipedia.org/wiki/Monk\">monk</a> at <a href=\"https://en.wikipedia.org/wiki/St_Albans_Abbey\">St Albans Abbey</a>, developed a similar recipe called an 'Alban Bun' and distributed the bun to the local poor on Good Friday.<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-7\">[7]</a></p><p data-block-key=\"3gg1l\">In 1592, during the reign of <a href=\"https://en.wikipedia.org/wiki/Elizabeth_I_of_England\">Elizabeth I of England</a>, the London Clerk of Markets issued a decree forbidding the sale of hot cross buns and other spiced breads, except at burials, on Good Friday, or at Christmas. The punishment for transgressing the decree was forfeiture of all the forbidden product to the poor. As a result of this decree, hot cross buns at the time were primarily made in domestic kitchens. Further attempts to suppress the sale of these items took place during the reign of <a href=\"https://en.wikipedia.org/wiki/James_I_of_England\">James I of England</a> (1603–1625).<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-8\">[8]</a></p><p data-block-key=\"5ursv\">The first definite record of hot cross buns comes from a London street cry: \"Good Friday comes this month, the old woman runs. With one or two a penny hot cross buns\", which appeared in <a href=\"https://en.wikipedia.org/wiki/Poor_Robin\"><i>Poor Robin's Almanac</i></a> for 1733.<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-9\">[9]</a> The line \"One a penny, two a penny, hot cross-buns\" appears in the English nursery rhyme \"<a href=\"https://en.wikipedia.org/wiki/Hot_Cross_Buns_(song)\">Hot Cross Buns</a>\" published in the <a href=\"https://en.wikipedia.org/wiki/London_Chronicle\"><i>London Chronicle</i></a> for 2–4 June 1767.<a href=\"https://en.wikipedia.org/wiki/Hot_cross_bun#cite_note-10\">[10]</a> Food historian Ivan Day states, \"The buns were made in London during the 18th century. But when you start looking for records or recipes earlier than that, you hit nothing.\"</p>",
+          "id": "59d484e9-4be9-40bf-9a3c-f73e64b50940"
+        }
+      ],
+      "body": [
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"9npzb\">Cooking temperatures:</p>",
+          "id": "0040ce21-b4ad-4b7d-8a49-277303070c2c"
+        },
+        {
+          "type": "typed_table_block",
+          "value": {
+            "columns": [
+              {
+                "type": "text",
+                "heading": "Oven"
+              },
+              {
+                "type": "numeric",
+                "heading": "°F"
+              },
+              {
+                "type": "numeric",
+                "heading": "°C"
+              },
+              {
+                "type": "rich_text",
+                "heading": "Cooking time"
+              }
+            ],
+            "rows": [
+              {
+                "values": [
+                  "Gas Oven",
+                  350.0,
+                  180.0,
+                  "<p data-block-key=\"6s6n5\">14 minutes</p>"
+                ]
+              },
+              {
+                "values": [
+                  "Electric Oven",
+                  375.0,
+                  190.0,
+                  "<p data-block-key=\"6s6n5\">15 minutes</p>"
+                ]
+              },
+              {
+                "values": [
+                  "Fan Oven",
+                  325.0,
+                  170.0,
+                  "<p data-block-key=\"6s6n5\">13 minutes</p>"
+                ]
+              }
+            ],
+            "caption": ""
+          },
+          "id": "38280209-450a-4d84-b739-90c2cb19d39d"
+        },
+        {
+          "type": "table_block",
+          "value": {
+            "data": [
+              [
+                "Buns",
+                "Prep time",
+                "Cooking time",
+                "Instructions"
+              ],
+              [
+                "12",
+                "30min",
+                "1.5h",
+                "All quantities as-is"
+              ],
+              [
+                "18",
+                "40min",
+                "2h",
+                "1.5x all amounts"
+              ],
+              [
+                "24",
+                "45min",
+                "Depending on oven size",
+                "2x all amounts"
+              ]
+            ],
+            "cell": [],
+            "first_row_is_table_header": true,
+            "first_col_is_header": true,
+            "table_caption": "Expected yield",
+            "table_header_choice": "both"
+          },
+          "id": "2b9b59cb-4dd7-4ebf-ac66-1ed43471609b"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<h2 data-block-key=\"7o1fp\">Ingredients</h2><p data-block-key=\"7jh9i\">For the buns:</p>",
+          "id": "d82664ec-29e9-4095-8b53-cd5e6c262d45"
+        },
+        {
+          "type": "ingredients_list",
+          "value": [
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"softi\">1 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cup\">cup</a> (240 <a href=\"https://en.wikibooks.org/wiki/Cookbook:ML\">mL</a>) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Milk\">milk</a></p>",
+              "id": "21a44ce4-9aa6-459c-b654-d8d2217e8c8f"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">4 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Teaspoon\">teaspoons</a> (20 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Water\">water</a></p>",
+              "id": "b7ca75fa-9ff9-401b-bd4e-8ca814efc8d8"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">1 cake fresh <a href=\"https://en.wikibooks.org/wiki/Cookbook:Yeast\">yeast</a></p>",
+              "id": "8a984eeb-dc99-4f76-95e4-cc591566b73b"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">3 cups (720 mL) all-purpose <a href=\"https://en.wikibooks.org/wiki/Cookbook:Flour\">flour</a></p>",
+              "id": "0b473c73-d8bd-41ff-97d3-4766a2caf7e2"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">⅓ cup (80 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Sugar\">sugar</a></p>",
+              "id": "5e68346f-b9fe-485c-8a99-ed66084bd9d4"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">¼ teaspoon (1.25 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cinnamon\">cinnamon</a></p>",
+              "id": "7e7ceced-d961-4a73-957d-8f2d4cbbad7f"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">¼ teaspoon (1.25 mL) ground <a href=\"https://en.wikibooks.org/wiki/Cookbook:Nutmeg\">nutmeg</a></p>",
+              "id": "4a1bc81e-9158-42e2-adac-1944f52ea8fd"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">1 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Egg\">egg</a> <a href=\"https://en.wikibooks.org/wiki/Cookbook:Beat\">beaten</a></p>",
+              "id": "ee667182-4945-43f5-a647-9a2d087f18b0"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">¼ cup (60 mL) melted <a href=\"https://en.wikibooks.org/wiki/Cookbook:Butter\">butter</a></p>",
+              "id": "e9e70968-d2cf-43dc-948b-13f09f1af9fe"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">1 cup (240 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Currant\">currants</a></p>",
+              "id": "49b6cf74-c684-4783-b5fd-c929cc9dcb75"
+            }
+          ],
+          "id": "05dc41fe-bd09-4e88-9e52-5ed7ff8b9b96"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"7o1fp\">For the glazing:</p>",
+          "id": "8e5c0d92-6131-426c-891b-af2fe90b6136"
+        },
+        {
+          "type": "ingredients_list",
+          "value": [
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"softi\">2 tbsp <a href=\"https://en.wikibooks.org/wiki/Cookbook:All-purpose_flour\">plain flour</a></p>",
+              "id": "4ea44c12-9aa6-459c-b654-d8d2217e8c8f"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">vegetable oil</p>",
+              "id": "c398ff9c-6bde-4535-819d-7cefe75e16f0"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"a8o1o\">1 tbsp <a href=\"https://en.wikibooks.org/wiki/Cookbook:Golden_Syrup\">golden syrup</a></p>",
+              "id": "9b08d44e-ea54-4fd1-a7ee-5a258e892eff"
+            }
+          ],
+          "id": "b610441f-3482-4613-80cf-688b885ac199"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<h2 data-block-key=\"9npzb\">Procedure</h2><p data-block-key=\"2m305\">Make sure to set aside a space for the buns to rise before baking.</p>",
+          "id": "343c9b9a-d30f-45aa-b879-5bd3e5922565"
+        },
+        {
+          "type": "steps_list",
+          "value": [
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"urko7\">Heat milk and water to lukewarm.</p>",
+                "difficulty": "S"
+              },
+              "id": "725285ae-b823-404e-8439-f5ebe3b48b31"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"94uy8\">Crumble yeast. Mix with ½ cup (120 mL) flour. Stir in tepid milk/water and mix well.</p>",
+                "difficulty": "S"
+              },
+              "id": "8c6d544a-0f3f-4d74-bc25-af31d3430e5b"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"94uy8\">Cover and set aside in warm place until yeast is active and frothing, about 10-15 minutes.</p>",
+                "difficulty": "S"
+              },
+              "id": "0d9383dd-b2fd-451f-ae74-9848d00b4bd1"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"94uy8\">Mix remaining flour, sugar, salt, cinnamon and nutmeg.</p>",
+                "difficulty": "S"
+              },
+              "id": "1422a5d2-4ed6-4688-bc60-499222c5c4ae"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"94uy8\">Stir egg and butter into the yeast mix, add the flour mixture and fruit. Mix well.</p>",
+                "difficulty": "S"
+              },
+              "id": "a3cc7df9-761b-4bed-8df4-0595c57d508c"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"94uy8\">Put dough onto a floured surface and knead. Return to bowl, and let rise until double in bulk, about 1 hour.</p>",
+                "difficulty": "L"
+              },
+              "id": "664603c3-765a-444a-b88b-3189db4a7de4"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"94uy8\">Turn onto a floured surface and knead again.</p>",
+                "difficulty": "M"
+              },
+              "id": "e06bb786-75ae-4327-b9f4-9725f60e6ce0"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"94uy8\">Preheat oven.</p>",
+                "difficulty": "S"
+              },
+              "id": "e356ab29-b906-4c36-a61d-146eb030b633"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"94uy8\">Divide dough into twelve pieces and shape into buns. Mark a deep cross on the top of each bun.</p>",
+                "difficulty": "M"
+              },
+              "id": "8cc7055d-0125-4f3d-b8ed-9e8834d00605"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"94uy8\">Arrange on a baking tray, cover with tea towel, and let rise for 30 minutes. Cook in preheated oven for indicated time or until golden brown.</p>",
+                "difficulty": "S"
+              },
+              "id": "5c2a400d-8024-4865-b639-f83fa0947c72"
+            }
+          ],
+          "id": "df102372-cd23-463c-b594-29b224bd409e"
+        },
+        {
+          "type": "heading_block",
+          "value": {
+            "heading_text": "Results",
+            "size": "h2"
+          },
+          "id": "ffb28d90-c41e-4293-b191-8dca27c867c8"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"hfzys\">With enough luck, you'll end up with a stack of delicious hot cross buns. Bon appétit!</p>",
+          "id": "b75db5e0-7944-4e09-b59b-dce45b11dc12"
+        },
+        {
+          "type": "image_block",
+          "value": {
+            "image": "hot-cross-buns-stacked",
+            "alt_text": "A plate stacked with freshly baked hot cross buns, made according to the recipe",
+            "decorative": false
+          },
+          "id": "85000435-f6f0-4649-8b70-daa43c775031"
+        }
+      ],
+      "authors": [
+        "olivia-ava"
+      ]
+    },
+    {
+      "name": "Southern Cornbread",
+      "subtitle": "",
+      "introduction": "Southern Cornbread is a hearty, unsweetened variety of cornbread, widely served in the Southeastern United States. It is easy to make and is usually served as the bread portion of lunch or dinner (supper). It is not unusual for some people to occasionally have a simple, quick meal—even breakfast—by crumbling cornbread into a glass of buttermilk and eating it.",
+      "date_published": "2019-03-21",
+      "recipe_headline": "",
+      "backstory": [],
+      "body": [
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"gv7ea\">Ingredients:</p>",
+          "id": "432fbbf5-210d-422c-ad4c-4147a205a25a"
+        },
+        {
+          "type": "ingredients_list",
+          "value": [
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"k7zw7\">2 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cup\">cups</a> yellow or white self-rising <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cornmeal\">corn meal</a></p>",
+              "id": "af8a3379-357c-4133-9397-66df6ea6fe68"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"wiza7\">1 large <a href=\"https://en.wikibooks.org/wiki/Cookbook:Egg\">egg</a></p>",
+              "id": "cdb5339c-49e0-43dd-ba85-cbb35d17b4a6"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"wiza7\">1¼–1½ cups <a href=\"https://en.wikibooks.org/wiki/Cookbook:Buttermilk\">buttermilk</a> or whole <a href=\"https://en.wikibooks.org/wiki/Cookbook:Milk\">milk</a></p>",
+              "id": "b68d5f75-8478-4e34-8fea-4b27fad06e52"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"wiza7\">¼ cup <a href=\"https://en.wikibooks.org/wiki/Cookbook:Olive_Oil\">olive oil</a> or <a href=\"https://en.wikibooks.org/wiki/Cookbook:Vegetable_oil\">vegetable oil</a></p>",
+              "id": "73dcf889-97e7-4abc-b0c1-35e221747702"
+            }
+          ],
+          "id": "4effba56-74c6-45a4-b295-a752b3121c96"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"44fqg\">Equipment needed:</p><ul><li data-block-key=\"9h6ph\">well-seasoned 8-inch or 10-inch cast-iron <a href=\"https://en.wikibooks.org/wiki/Cookbook:Frying_Pan\">skillet</a> (alternately: an ovenproof skillet or an 8x8-inch baking pan)</li><li data-block-key=\"6lqtr\">assorted measuring cups</li><li data-block-key=\"bdset\">medium or large mixing bowl</li></ul><p data-block-key=\"fkooo\">Steps:</p>",
+          "id": "4544593d-1ab4-49a0-833f-143f0d5434fa"
+        },
+        {
+          "type": "steps_list",
+          "value": [
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"8x9mu\">Preheat the oven to 425°F (220ºC). If using cast-iron skillet, place it in the oven to heat. Do not preheat other types of skillets or baking pans.</p>",
+                "difficulty": "S"
+              },
+              "id": "8d758f80-4833-4aa0-befd-9a06f6c26575"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"yjnpj\">If using non-cast-iron skillet or baking pan, coat with a non-stick spray.</p>",
+                "difficulty": "S"
+              },
+              "id": "c8845f2f-f1ca-4291-a2f0-2680c47dfd5c"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"yjnpj\">Beat egg in the bowl. Stir in buttermilk and oil.</p>",
+                "difficulty": "M"
+              },
+              "id": "6cd3c540-a110-4c4c-a194-b9ab60058105"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"yjnpj\">Stir in the cornmeal and mix until just moistened. Batter will be somewhat lumpy. Take care not to overmix.</p>",
+                "difficulty": "S"
+              },
+              "id": "ae73e89f-9674-486e-8df5-5db6fc430eb4"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"yjnpj\">Pour the batter into the skillet and place in the oven.</p>",
+                "difficulty": "S"
+              },
+              "id": "e0b41ad1-cae5-482d-ae31-f13b35f17830"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"yjnpj\">Bake until crust is a light golden brown and a toothpick inserted into the center comes out clean. For an 8-inch skillet this can be 25–30 minutes; for a 10-inch skillet or an 8x8-inch baking pan about 20–25 minutes.</p>",
+                "difficulty": "S"
+              },
+              "id": "7c8a44b1-38af-4d34-ac7e-ea9db44ab090"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"yjnpj\">Allow to cool for 5 minutes in pan before serving.</p>",
+                "difficulty": "S"
+              },
+              "id": "e6a607b9-f8e8-465e-a44a-26fccf9caa37"
+            }
+          ],
+          "id": "65daf49f-e92b-4179-b3c3-82dd9309624f"
+        },
+        {
+          "type": "heading_block",
+          "value": {
+            "heading_text": "Notes, tips, and variations",
+            "size": "h2"
+          },
+          "id": "26e29d41-c99a-4fde-9423-4130089691ba"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"44fqg\">Any leftover cornbread can be wrapped in a damp towel (to keep it moist) and stored in the refrigerator for several days. It can be frozen in storage bags for several months, but will usually become more crumbly if stored this way.</p><p data-block-key=\"1pep8\">As an alternative, the <a id=\"2\" linktype=\"document\">Skillet Cornbread (PDF)</a> recipe is very similar.</p>",
+          "id": "910c5024-a47a-45b1-a3a3-8f8bb5a8fa70"
+        }
+      ],
+      "authors": [
+        "roberta-johnson"
+      ]
+    },
+    {
+      "name": "Mincemeat Tart",
+      "subtitle": "",
+      "introduction": "Mincemeat Tarts are large (8 inch (20cm) diameter or more) open pastry tarts, sometimes with a lattice pastry top, and occasionally also containing baked or stewed apple. The smaller pastry topped tarts traditionally served at Christmas are known as Mince Pies.",
+      "date_published": "2019-03-21",
+      "recipe_headline": "<p data-block-key=\"e4s41\">Traditional British Mince Pies recipe</p>",
+      "backstory": [
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"o28ya\"><b>Mincemeat</b> is a mixture of chopped <a href=\"https://en.wikipedia.org/wiki/Dried_fruit\">dried fruit</a>, <a href=\"https://en.wikipedia.org/wiki/Distilled_spirits\">distilled spirits</a> and <a href=\"https://en.wikipedia.org/wiki/Spices\">spices</a>, and often <a href=\"https://en.wikipedia.org/wiki/Beef_suet\">beef suet</a>, usually used as a <a href=\"https://en.wikipedia.org/wiki/Pie\">pie</a> or <a href=\"https://en.wikipedia.org/wiki/Pastry\">pastry</a> filling. Mincemeat formerly contained <a href=\"https://en.wikipedia.org/wiki/Meat\">meat</a>, notably <a href=\"https://en.wikipedia.org/wiki/Beef\">beef</a> or <a href=\"https://en.wikipedia.org/wiki/Venison\">venison</a>. Many modern recipes replace the suet with vegetable <a href=\"https://en.wikipedia.org/wiki/Shortening\">shortening</a>. Mincemeat is found in the <a href=\"https://en.wikipedia.org/wiki/Anglosphere\">Anglosphere</a>.</p><p data-block-key=\"bob35\">Mincemeat Tarts are large (8 inch (20cm) diameter or more) open pastry tarts, sometimes with a lattice pastry top, and occasionally also containing baked or stewed apple. The smaller pastry topped tarts traditionally served at Christmas are known as Mince Pies.</p><p data-block-key=\"966kf\">Traditional British Mince Pies are made using shortcrust pastry - have a look at our <a id=\"1\" linktype=\"document\">Mince Pie recipe (PDF)</a>.</p>",
+          "id": "d9f5f6c7-fd6d-4573-a1b8-40ae8209a27c"
+        },
+        {
+          "type": "heading_block",
+          "value": {
+            "heading_text": "Etymology",
+            "size": "h2"
+          },
+          "id": "79f97d63-dcaa-4d4d-b215-d9ea888c2e89"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"o28ya\">The &quot;mince&quot; in mincemeat comes from the <a href=\"https://en.wikipedia.org/wiki/Middle_English\">Middle English</a> <i>mincen,</i> and the <a href=\"https://en.wikipedia.org/wiki/Old_French\">Old French</a> <i>mincier</i> both traceable to the <a href=\"https://en.wikipedia.org/wiki/Vulgar_Latin\">Vulgar Latin</a> <i>minutiare</i>, meaning <i>chop finely</i>. The word mincemeat is an adaptation of an earlier term <i>minced meat,</i> meaning finely chopped meat. Meat was also a term for food in general, not only animal flesh.</p>",
+          "id": "85e2ad5a-3eaa-498a-8847-0b5927ca093b"
+        }
+      ],
+      "body": [
+        {
+          "type": "heading_block",
+          "value": {
+            "heading_text": "Mincemeat ingredients",
+            "size": "h2"
+          },
+          "id": "cade027c-468d-4a7f-9f83-bda3d44f97ea"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"c6htq\">For 4½ <a href=\"https://en.wikibooks.org/wiki/Cookbook:Pint\">pints</a> (2.25 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Liter\">liters</a>):</p>",
+          "id": "6bda536d-9ae8-4854-ad33-b1f0fd8c5858"
+        },
+        {
+          "type": "ingredients_list",
+          "value": [
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"7fbou\">1 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Pound\">lb</a> (500 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Gram\">g</a>) seeded <a href=\"https://en.wikibooks.org/wiki/Cookbook:Raisin\">raisins</a></p>",
+              "id": "9aae6b82-f49d-43dd-a824-f840443464b7"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"v5vmj\">1 lb (500 g) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Currant\">currants</a></p>",
+              "id": "0b8ec68c-84b5-4563-aad9-50e44b3605ad"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"v5vmj\">½ lb (250 g) finely ground beef <a href=\"https://en.wikibooks.org/wiki/Cookbook:Suet\">suet</a></p>",
+              "id": "b52f9380-81e9-4226-9d23-6e4d496d3742"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"v5vmj\">Rind of 2 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Lemon\">lemons</a></p>",
+              "id": "1b79e2de-929b-4eee-9623-5f277e5cb5be"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"v5vmj\">½ lb (250 g) candied <a href=\"https://en.wikibooks.org/wiki/Cookbook:Orange\">orange</a> peel</p>",
+              "id": "b0bf03ca-dab6-41f8-85e6-9c2c821e7584"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"v5vmj\">½ lb (250 g) candied <a href=\"https://en.wikibooks.org/w/index.php?title=Cookbook:Citron&amp;action=edit&amp;redlink=1\">citron</a></p>",
+              "id": "b72f7056-6421-48fa-8ba3-e650e1b27d0f"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"v5vmj\">12 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Ounce\">oz</a> (375 g) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Sugar\">sugar</a></p>",
+              "id": "66975025-2b77-41cb-9491-d1a5305551d4"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"v5vmj\">2 lbs (1 <a href=\"https://en.wikibooks.org/wiki/Cookbook:Kg\">kg</a>) green <a href=\"https://en.wikibooks.org/wiki/Cookbook:Apple\">apples</a>, peeled</p>",
+              "id": "502c8f7c-7a03-48b4-b2d2-8c1193b64c71"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"v5vmj\">½ <a href=\"https://en.wikibooks.org/wiki/Cookbook:Teaspoon\">tsp</a> (3 <a href=\"https://en.wikibooks.org/wiki/Cookbook:ML\">mL</a>) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Nutmeg\">nutmeg</a></p>",
+              "id": "a26e3eb0-4f35-4894-90dc-7e8760490b14"
+            },
+            {
+              "type": "item",
+              "value": "<p data-block-key=\"v5vmj\">½ tsp (3 mL) <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cinnamon\">cinnamon</a></p>",
+              "id": "bac79011-9015-479d-88b6-8d60631765f8"
+            }
+          ],
+          "id": "bb7bc568-0d2b-4c5b-bab1-daca2552b4c6"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"c6htq\">And a bit of brandy or rum if desired (recommended: ½ <a href=\"https://en.wikibooks.org/wiki/Cookbook:Cup\">cup</a>, 120 mL) , as well as 1tbsp of salt.</p>",
+          "id": "1561749c-8851-4224-a2a5-8f5aaec41ec0"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"c6htq\">Additional ingredients for assembly:</p><ul><li data-block-key=\"4usn\"><a href=\"https://en.wikibooks.org/wiki/Cookbook:Shortcrust_Pastry\">Shortcrust Pastry</a>, homemade or store-bought</li><li data-block-key=\"aqohn\"><a href=\"https://en.wikibooks.org/wiki/Cookbook:Milk\">Milk</a></li><li data-block-key=\"5bb53\"><a href=\"https://en.wikibooks.org/wiki/Cookbook:Egg\">Egg</a> (optional)</li></ul>",
+          "id": "62fbc143-8142-42a1-b784-73122c4d7bfe"
+        },
+        {
+          "type": "heading_block",
+          "value": {
+            "heading_text": "Procedure",
+            "size": "h2"
+          },
+          "id": "c28b482e-821c-49b2-afc5-79c36e3ba4b3"
+        },
+        {
+          "type": "table_block",
+          "value": {
+            "data": [
+              [
+                "Oven",
+                "°F",
+                "°C",
+                "Cooking time"
+              ],
+              [
+                "Gas",
+                "400",
+                "210",
+                "18 min"
+              ],
+              [
+                "Electric",
+                "425",
+                "220",
+                "20 min"
+              ],
+              [
+                "Fan",
+                "375",
+                "200",
+                "16 min"
+              ]
+            ],
+            "cell": [],
+            "first_row_is_table_header": true,
+            "first_col_is_header": true,
+            "table_caption": "Cooking times and temperatures:"
+          },
+          "id": "2e12c587-71c0-49ff-b54f-13fbd052d2f7"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<p data-block-key=\"yo0t8\">Expected yield:</p>",
+          "id": "f6ad5e48-660c-465c-b7d3-c5ce4703ebb8"
+        },
+        {
+          "type": "typed_table_block",
+          "value": {
+            "columns": [
+              {
+                "type": "text",
+                "heading": "Yield"
+              },
+              {
+                "type": "rich_text",
+                "heading": "Instructions"
+              }
+            ],
+            "rows": [
+              {
+                "values": [
+                  "1 large tart",
+                  "<p data-block-key=\"77zjq\">Use amounts as-is</p>"
+                ]
+              },
+              {
+                "values": [
+                  "2 small tarts",
+                  "<p data-block-key=\"77zjq\">Use amounts as-is</p>"
+                ]
+              },
+              {
+                "values": [
+                  "8 small mincemeat pies",
+                  "<p data-block-key=\"77zjq\">Use amounts as-is</p>"
+                ]
+              },
+              {
+                "values": [
+                  "16 small mincemeat pies",
+                  "<p data-block-key=\"77zjq\">1.5x all amounts</p>"
+                ]
+              }
+            ]
+          },
+          "id": "221a0da4-0b18-4345-8e4a-e4d5b25d13cc"
+        },
+        {
+          "type": "heading_block",
+          "value": {
+            "heading_text": "Mincemeat",
+            "size": "h3"
+          },
+          "id": "3bd6226c-ad10-45b8-a8b9-5b677fd37b1c"
+        },
+        {
+          "type": "steps_list",
+          "value": [
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"fhzzy\">Wash and dry currants. Set aside.</p>",
+                "difficulty": "S"
+              },
+              "id": "73b06709-b5c1-43be-9efd-d851b42df8bf"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"2v20x\">Put citron, orange peel, lemon rind, raisins, apples, and suet through a meat grinder using the course grinder blade.</p>",
+                "difficulty": "S"
+              },
+              "id": "90870435-7caf-4de9-a0d2-b635d52bd26c"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"2v20x\">Mix in the currants, brandy, and spices.</p>",
+                "difficulty": "S"
+              },
+              "id": "8fc0b1b9-48d4-4bbf-84f9-166dff03ef9e"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"2v20x\">Store in a tightly covered plastic container in the refrigerator (do not freeze) for up to one year.</p>",
+                "difficulty": "S"
+              },
+              "id": "827b830b-be21-4dcf-87c7-ecf999932de8"
+            }
+          ],
+          "id": "f806364f-f7fa-48c7-8526-5e0c24233dd2"
+        },
+        {
+          "type": "heading_block",
+          "value": {
+            "heading_text": "Assembly",
+            "size": "h3"
+          },
+          "id": "5b5644a1-d00c-4850-94c1-71eb7712cdb8"
+        },
+        {
+          "type": "steps_list",
+          "value": [
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"fhzzy\">Let the pastry warm slightly to almost room temperature. Place on a floured cutting board and roll it out as necessary.</p>",
+                "difficulty": "S"
+              },
+              "id": "90b06737-b5c1-43be-9efd-d851b42df8bf"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"2v20x\">Use a doughnut cutter with the center removed or a 2½ inch round cookie cutter to cut out tart shells. Gently press into 1½ inch (4 cm) tart pans.</p>",
+                "difficulty": "S"
+              },
+              "id": "782977f2-d230-4e26-8289-cd7013239830"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"2v20x\">Fill shells with mincemeat and top with a 1 inch (2.5 cm) round piece of pastry cut with the doughnut hole cutter. For added decoration, cut or press a design into the 1 inch pastry round before placing in the center of the filled tart.</p>",
+                "difficulty": "M"
+              },
+              "id": "d1984cd2-3c26-434f-824e-0608600b68c6"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"2v20x\">Lightly brush the pastry lids with milk, or a mixture of milk and beaten egg.</p>",
+                "difficulty": "S"
+              },
+              "id": "b182ca39-999c-49ae-be6f-c32bcd011444"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"2v20x\">Bake at the needed temperature for approximately 20 mins or until pastry is lightly browned at the edges.</p>",
+                "difficulty": "S"
+              },
+              "id": "48e2204c-27e5-45c7-aaab-fd7756869bfd"
+            },
+            {
+              "type": "item",
+              "value": {
+                "text": "<p data-block-key=\"2v20x\">Allow to cool on a wire rack, and dust with icing sugar.</p>",
+                "difficulty": "S"
+              },
+              "id": "edc4783d-fb06-4729-bab8-79ca11ce3560"
+            }
+          ],
+          "id": "e819061e-a09c-4dae-b648-62afb1833451"
+        },
+        {
+          "type": "heading_block",
+          "value": {
+            "heading_text": "Notes, tips, and variations",
+            "size": "h2"
+          },
+          "id": "17e9c069-9572-47e3-8df1-e6148413766a"
+        },
+        {
+          "type": "paragraph_block",
+          "value": "<ul><li data-block-key=\"c6htq\">If you don&#x27;t want to make your own pastry, store-bought pie crust will work well.</li><li data-block-key=\"e9ke5\">Candied orange peel and citron can be found in most markets around Thanksgiving.</li><li data-block-key=\"bb50n\">Suet is pure beef fat and can be obtained from a butcher (they will grind it on request.) Vegetarians can substitute a solid vegetable fat such as Pura Vegetable Suet.</li><li data-block-key=\"v5vi\">People wanting a more alcoholic kick to their Mince Pie may also want to inject them with a little extra Brandy.</li></ul>",
+          "id": "02d6d181-10f9-42c0-bdae-48dd59cddf7f"
+        }
+      ],
+      "authors": [
+        "muddy-waters"
+      ]
+    }
+  ],
+  "contact": {
+    "title": "Contact Us",
+    "body": [
+      {
+        "type": "paragraph_block",
+        "value": "<p>We'd love to hear from you! Drop us a line to let us know what you liked or didn't like about your recent store visit, or if you have comments or questions about this site. </p><p>This form is for demo purposes only - email goes nowhere. Developers:  Edit the \"To Address\" field in the Form object in the Wagtail admin, and see the Email notes in the project readme to make your instance send live email.</p>",
+        "id": "25a48aa0-7b9b-47a9-ac24-bce39baf0a6c"
+      }
+    ],
+    "thank_you_text": "<p>Thanks!</p><p>We've received your message and will get back to you shortly.</p>"
+  },
+  "gallery": {
+    "title": "Gallery",
+    "introduction": "Some of our best-baked images, from around the world.",
+    "collection": 2
+  },
+  "about": {
+    "title": "About",
+    "introduction": "Things to know about this demo site",
+    "body": [
+      {
+        "type": "paragraph_block",
+        "value": "<h2>Welcome to the Wagtail Demo Site!</h2><p>If you've gotten this far, congratulations - you're running an instance of a killer content management system written for and on top of Django, <i>the framework for perfectionists with deadlines.</i></p><p>What does Wagtail get you that Django alone does not? </p><p></p><ul><li>Focus on content creators/managers, rather than developers (but developer-friendly!)</li><li>\"Page-centric\" content modeling</li><li>Beautiful, modern, intuitive user interface optimized for content people</li><li>Super-powerful hierarchical content management (\"content trees\")</li><li>User- and group-based permissions system attached to content hierarchies</li><li>Flexible image resizing with a ton of image display helpers</li><li>Innovative \"<a href=\"https://torchbox.com/blog/rich-text-fields-and-faster-horses/\">StreamFields</a>\" as an alternative to traditional \"anything goes\" rich text fields</li><li>Intuitive choosers for embedded Pages, Images, Documents and other content</li><li>Native integration with ElasticSearch to help you build powerful search features</li><li>Template tags to help create image renditions, smart links, and to navigate content trees</li></ul><p>If you're new to Wagtail, there are two primary paths to learning:</p><p></p><ul><li>The source code that powers this demo site</li><li>The official <a href=\"https://docs.wagtail.org/en/stable/getting_started/index.html\">tutorial</a></li></ul><p></p><p></p>",
+        "id": "c6629b9b-3e70-4e30-a00c-b1ab878c8df9"
+      }
+    ]
+  }
 }

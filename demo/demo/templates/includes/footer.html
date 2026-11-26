@@ -1,5 +1,13 @@
-{% load wagtail_daisIE_tags navigation_tags %}
-
-{% get_footer_text %}
-
-{% daisyui_menu "Footer" %}
+{% load wagtailcore_tags wagtail_daisIE_tags navigation_tags %}
+{% wagtail_site as current_site %}
+<footer class="mx-auto w-full max-w-7xl px-10 py-10">
+    {% with settings.base.GenericSettings as social %}
+        <ul class="flex items-center gap-4">
+            {% if social.github_url %}<li><a href="{{ social.github_url }}" target="_blank" rel="noreferrer" aria-label="GitHub">{% daisyui_icon "mdi:github" %}</a></li>{% endif %}
+            {% if social.mastodon_url %}<li><a href="{{ social.mastodon_url }}" target="_blank" rel="noreferrer" aria-label="Mastodon">{% daisyui_icon "mdi:mastodon" %}</a></li>{% endif %}
+            {% if social.organisation_url %}<li><a href="{{ social.organisation_url }}" target="_blank" rel="noreferrer" aria-label="Wagtail">{% daisyui_icon "mdi:web" %}</a></li>{% endif %}
+        </ul>
+    {% endwith %}
+    <div class="mt-6">{% get_footer_text %}</div>
+    <p class="mt-2">Copyright <b>{{ current_site.site_name }}</b>, {% now "Y" %}. All rights reserved.</p>
+</footer>

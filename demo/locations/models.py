@@ -175,7 +175,6 @@ class LocationsIndexPage(DetailIndexPageMixin):
     A Page model that creates an index page (a listview)
     """
 
-    template = "locations/locations_index_page.html"
     introduction = models.TextField(help_text="Text to describe the page", blank=True)
     image = models.ForeignKey(
         "wagtailimages.Image",
@@ -186,7 +185,6 @@ class LocationsIndexPage(DetailIndexPageMixin):
         help_text="Landscape mode only; horizontal width between 1000px and 3000px.",
     )
 
-    template = "locations/locations_index_page.html"
     subpage_types = ["locations.LocationGeneratedPagesIndexPage"]
     parent_page_types = ["base.HomePage"]
     max_count = 1
@@ -212,6 +210,5 @@ class LocationDetailTemplate(ModelDetailTemplate):
 
 
 class LocationDetailPage(DetailPageMixin):
-    template = "locations/location_detail_page.html"
     parent_page_types = ["locations.LocationGeneratedPagesIndexPage"]
     subpage_types = []

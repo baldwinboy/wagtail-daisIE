@@ -169,7 +169,9 @@ def daisyui_menu(context, menu_name, css_class=""):
         "menu_css": css_class,
         "request": request,
         "daisyui_theme": context.get("daisyui_theme"),
-        "menu_theme": menu.get_theme(),
+        # The menu follows the active page/cookie theme; a stored menu theme is
+        # only a fallback for contexts without a themed page (e.g. previews).
+        "menu_theme": context.get("daisyui_theme") or menu.get_theme(),
         "menu_item_css": menu.get_item_css(),
         "menu_item_style": menu.get_item_style(),
         "menu_design_css": menu.get_menu_design_css(),

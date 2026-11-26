@@ -257,7 +257,22 @@ def _blocks_to_stream(
         if btype in ("paragraph_block", "rich_text"):
             out.append(("rich_text", {"text": RichText(value)}))
         elif btype == "heading_block":
-            out.append(("header", {"text": value.get("heading_text", "")}))
+            sizes = {"h2": "text-5xl", "h3": "text-4xl", "h4": "text-2xl"}
+            out.append(
+                (
+                    "header",
+                    {
+                        "text": value.get("heading_text", ""),
+                        "design": {
+                            "typography": {
+                                "font_size": sizes.get(value.get("size"), "text-4xl"),
+                                "font_weight": "font-normal",
+                            }
+                        },
+                        "audience": {},
+                    },
+                )
+            )
         elif btype == "image_block":
             out.append(
                 (
@@ -373,7 +388,7 @@ def _ensure_theme(
                 {
                     "type": "main",
                     "value": {
-                        "layout": "column",
+                        "layout": "",
                         "size": {
                             "width": {"width": "w-full", "max_width": "max-w-6xl"}
                         },
@@ -440,7 +455,6 @@ NAV_SECTIONS = [
     ("Gallery", "gallery"),
     ("Contact Us", "contact-us"),
     ("About", "about"),
-    ("Basket", "basket"),
 ]
 
 
@@ -463,10 +477,22 @@ def _nav_body(home):
         )
     body.append(
         {
+            "type": "link",
+            "value": {
+                "text": "",
+                "icon": "mdi:cart",
+                "label": "Basket",
+                "destination": [{"type": "link_page", "value": home.get_children().filter(slug="basket").first()}],
+                "open_in_new_tab": False,
+            },
+        }
+    )
+    body.append(
+        {
             "type": "search",
             "value": {
                 "search_url": "/search/",
-                "search_parameter": "query",
+                "search_parameter": "q",
                 "search_placeholder": "Search",
                 "method": "get",
                 "input_color": "",
@@ -585,18 +611,32 @@ def _ensure_section_pages(home, theme, data, load_image, *, force=False):
         (PeopleIndexPage, "People", "people"),
     ]
     for page_class, title, slug in specs:
-        _ensure_page(home, page_class, title, slug, [], theme=theme, force=force)
+        page = _ensure_page(home, page_class, title, slug, [], theme=theme, force=force)
+        if slug == "locations":
+            page.introduction = "You can find our fine bakeries in friendly cities all over the world."
+            page.save_revision().publish()
+        elif slug == "recipes":
+            page.introduction = "These recipes are sure to impress your friends and family."
+            page.save_revision().publish()
 
     about = data.get("about") or {}
-    about_body = _with_column(
-        [
-            {
-                "type": "rich_text",
-                "value": {"text": about.get("introduction", "")},
-            },
+    about_image = _safe_image(load_image, about.get("image")) or _safe_image(load_image, "misc-breads")
+    about_body = [
+        ("hero", {
+            "overlay": True, "full_width": True,
+            "content": [_home_heading(about.get("title", "About"), "text-6xl", md="text-8xl")],
+            "design": {"background": [{"type": "layer", "value": {
+                "layer_type": "image", "image": about_image,
+                "position": "center", "size": "cover"}}],
+                "size": {"height": {"min_height": "min-h-[40rem]"}}},
+            "alignment": {"content_align": "items-end", "content_justify": "justify-start"},
+            "audience": {},
+        }),
+        *_with_column([
+            {"type": "rich_text", "value": {"text": about.get("introduction", "")}},
             *_as_block_dicts(_fixture_blocks(about.get("body"), load_image)),
-        ]
-    )
+        ]),
+    ]
     _ensure_page(
         home,
         StandardPage,
@@ -610,28 +650,36 @@ def _ensure_section_pages(home, theme, data, load_image, *, force=False):
     gallery = data.get("gallery") or {}
     collection_index = gallery.get("collection", 2)
     collection_name = data.get("collections", {}).get(str(collection_index))
-    gallery_blocks = [
-        {"type": "rich_text", "value": {"text": gallery.get("introduction", "")}}
+    # Curate to the reference gallery's 11 distinct images (no -2/-3 dupes).
+    _REFERENCE_GALLERY_KEYS = [
+        "dark-rye-sourdough", "artisan-boule", "seeded-harvest-loaf",
+        "rustic-country-loaf", "golden-baguettes", "misc-breads",
+        "yeast", "bedouins", "landshvedebr-d", "soda-bread",
     ]
-    for image_key, image_spec in data.get("images", {}).items():
-        if str(image_spec.get("collection")) != str(collection_index):
+    gallery_items = []
+    for key in _REFERENCE_GALLERY_KEYS:
+        spec = data.get("images", {}).get(key)
+        if spec is None or str(spec.get("collection")) != str(collection_index):
             continue
-        image = _safe_image(load_image, image_key)
+        image = _safe_image(load_image, key)
         if image is None:
             continue
-        gallery_blocks.append(
-            {
-                "type": "image",
-                "value": {
-                    "image": image,
-                    "image_source": "static",
-                    "image_expression": "",
-                    "caption": image_spec.get("title", ""),
-                    "design": {},
-                    "audience": {},
-                },
-            }
-        )
+        gallery_items.append(("layout_item", {
+            "content": [("image", {
+                "image": image, "image_source": "static", "image_expression": "",
+                "rendition": "fill-300x200-c75",
+                "caption": spec.get("title", ""), "attribution": "",
+                "design": {}, "audience": {},
+            })],
+            "design": {}, "audience": {},
+        }))
+    gallery_blocks = [
+        {"type": "rich_text", "value": {"text": gallery.get("introduction", "")}},
+        {"type": "grid", "value": {
+            "num_columns": 3, "content": gallery_items,
+            "design": {}, "audience": {},
+        }},
+    ]
     gallery_page = _ensure_page(
         home,
         GalleryPage,
@@ -711,7 +759,11 @@ def _ensure_page(
     if theme is not None:
         page.page_theme = theme
     parent.add_child(instance=page)
-    page.body = _as_stream_data(body)
+    crumbs = [{"type": "breadcrumbs", "value": {
+        "items": [], "icon": None, "home_icon": None,
+        "design": {}, "audience": {},
+    }}]
+    page.body = _as_stream_data(crumbs + (body or []))
     if audience:
         page.audience = [{"type": "audience", "value": {"audience": audience}}]
     page.audience_denied = denied
@@ -1034,15 +1086,17 @@ def _breads_feed():
         "Breads feed",
         "bread",
         title="Breads",
-        order_by="name",
-        page_size=6,
+        order_by="-name",
+        page_size=12,
+        layout="grid",
+        layout_columns=2,
         empty_message="No breads yet.",
         item=[
             {
                 "type": "card",
                 "value": {
                     "content": [
-                        _dynamic_image("{{ bread.image }}"),
+                        _image("{{ bread.image }}", rendition="fill-180x180-c100"),
                         {
                             "type": "header",
                             "value": {
@@ -1054,7 +1108,7 @@ def _breads_feed():
                         {
                             "type": "text",
                             "value": {
-                                "text": "{{ bread.introduction }}",
+                                "text": "Origin: {{ bread.origin }} · Type: {{ bread.bread_type }}",
                                 "design": {},
                                 "audience": {},
                             },
@@ -1072,6 +1126,7 @@ def _breads_feed():
                                 confirm_color="alert-success",
                             ),
                         },
+                        _card_link("{{ bread.url }}", "View bread"),
                     ],
                     "design": {},
                     "alignment": {},
@@ -1104,9 +1159,20 @@ def _ensure_bread_index_page(home, theme, *, force=False):
     page = BreadsIndexPage(title="Breads", slug="breads")
     home.add_child(instance=page)
     page.page_theme = theme
+    page.introduction = "We feature outlandishly delicious breads sourced from every continent (except Antarctica)"
     bread_feed = _breads_feed()
     page.body = _as_stream_data(
         [
+            {
+                "type": "breadcrumbs",
+                "value": {
+                    "items": [],
+                    "icon": None,
+                    "home_icon": None,
+                    "design": {},
+                    "audience": {},
+                },
+            },
             {
                 "type": "button",
                 "value": {
@@ -1236,9 +1302,66 @@ def _ensure_detail_template(
             }
         ]
     )
+    page.body = _as_stream_data(_detail_body(key))
     page.save()
     page.save_revision().publish()
     return page
+
+
+def _detail_body(key):
+    headings = {
+        "bread": ("{{ bread.name }}", "{{ bread.introduction }}"),
+        "location": ("{{ location.name }}", "{{ location.introduction }}"),
+        "recipe": ("{{ recipe.name }}", "{{ recipe.introduction }}"),
+        "person": ("{{ person.name }}", "{{ person.introduction }}"),
+        "author": ("{{ author.first_name }} {{ author.last_name }}", ""),
+    }
+    title_expr, intro_expr = headings.get(key, ("", ""))
+    column_blocks = []
+    if key == "bread":
+        column_blocks = [
+            ("text", {"text": "Origin: {{ bread.origin }}", "design": {}, "audience": {}}),
+            ("text", {"text": "Type: {{ bread.bread_type }}", "design": {}, "audience": {}}),
+            ("text", {"text": "Ingredients: {{ bread.ingredients }}", "design": {}, "audience": {}}),
+        ]
+    elif key == "location":
+        column_blocks = [
+            ("text", {"text": "Address: {{ location.address }}", "design": {}, "audience": {}}),
+            ("text", {"text": "Location: {{ location.lat_long }}", "design": {}, "audience": {}}),
+        ]
+    elif key == "person":
+        column_blocks = [
+            ("text", {"text": "Job title: {{ person.job_title }}", "design": {}, "audience": {}}),
+        ]
+    elif key == "recipe":
+        column_blocks = [
+            ("text", {"text": "Published: {{ recipe.date_published }}", "design": {}, "audience": {}}),
+            ("text", {"text": "Authors: {{ recipe.authors }}", "design": {}, "audience": {}}),
+        ]
+    blocks = [
+        ("breadcrumbs", {"items": [], "icon": None, "home_icon": None, "design": {}, "audience": {}}),
+        ("hero", {
+            "overlay": True, "full_width": True,
+            "content": [
+                ("header", {"text": title_expr, "design": {
+                    "typography": {"font_family": "heading", "font_size": "text-6xl",
+                                   "font_weight": "font-normal", "line_height": "leading-tight",
+                                   "text_color": "text-primary-content"}},
+                    "audience": {}, "responsive": [{"breakpoint": "md", "value": "text-8xl"}]}),
+                ("text", {"text": intro_expr, "design": {
+                    "typography": {"text_color": "text-primary-content", "font_size": "text-xl"}},
+                    "audience": {}}),
+            ],
+            "design": {"background": [{"type": "layer", "value": {
+                "layer_type": "image", "image": None, "position": "center", "size": "cover"}}],
+                "size": {"height": {"min_height": "min-h-[32rem]"}}},
+            "alignment": {"content_align": "items-end", "content_justify": "justify-start"},
+            "audience": {},
+        }),
+    ]
+    if column_blocks:
+        blocks.append(("column", {"content": column_blocks, "design": {}, "audience": {}}))
+    return blocks
 
 
 def _sync_detail_pages(key, model):
@@ -1303,6 +1426,8 @@ def _ensure_breads(data, load_image, *, force=False):
             bread_type=bread_types.get(spec.get("bread_type")),
             added_on=date.fromisoformat(spec["added_on"]),
         )
+        bread.body = _as_stream_data(_fixture_blocks(spec.get("body"), load_image))
+        bread.save()
         bread.ingredients.set(
             [
                 ingredients[name]
@@ -1394,47 +1519,54 @@ def _ensure_people(data, load_image, *, force=False):
             person.social_links.create(platform=link["platform"], url=link["url"])
 
 
-def _ensure_section_feed(name, context_model, *, title, order_by, url_name):
+def _ensure_section_feed(name, context_model, *, title, order_by, url_name,
+                         page_size=12, layout="grid", layout_columns=3,
+                         item=None, filters=None):
     """A simple list feed: one linked card per record, keyed by context model."""
     key = context_model
     title_field = "first_name" if context_model == "author" else "name"
-    item = [
-        {
-            "type": "card",
-            "value": {
-                "content": [
-                    _dynamic_image(f"{{{{ {key}.image }}}}"),
-                    {
-                        "type": "header",
-                        "value": {
-                            "text": f"{{{{ {key}.{title_field} }}}}",
-                            "design": {},
-                            "audience": {},
+    if item is None:
+        item = [
+            {
+                "type": "card",
+                "value": {
+                    "content": [
+                        _dynamic_image(f"{{{{ {key}.image }}}}"),
+                        {
+                            "type": "header",
+                            "value": {
+                                "text": f"{{{{ {key}.{title_field} }}}}",
+                                "design": {},
+                                "audience": {},
+                            },
                         },
-                    },
-                    {
-                        "type": "text",
-                        "value": {
-                            "text": f"{{{{ {key}.introduction|default:'' }}}}",
-                            "design": {},
-                            "audience": {},
+                        {
+                            "type": "text",
+                            "value": {
+                                "text": f"{{{{ {key}.introduction|default:'' }}}}",
+                                "design": {},
+                                "audience": {},
+                            },
                         },
-                    },
-                ],
-                "design": {},
-                "alignment": {},
-                "audience": {},
-            },
-        }
-    ]
+                        _card_link(f"{{{{ {key}.url }}}}", f"View {title.lower()}"),
+                    ],
+                    "design": {},
+                    "alignment": {},
+                    "audience": {},
+                },
+            }
+        ]
     return _ensure_feed(
         name,
         context_model,
         title=title,
         order_by=order_by,
-        page_size=12,
+        page_size=page_size,
+        layout=layout,
+        layout_columns=layout_columns,
         empty_message=f"No {title.lower()} yet.",
         item=item,
+        filters=filters,
     )
 
 
@@ -1457,6 +1589,9 @@ def _ensure_feed(
     title=None,
     order_by="-pk",
     page_size=6,
+    layout="grid",
+    layout_columns=3,
+    layout_gap="gap-4",
     infinite=False,
     empty_message="Nothing to show yet.",
     item=None,
@@ -1470,13 +1605,16 @@ def _ensure_feed(
             "context_model": context_model,
             "order_by": order_by,
             "page_size": page_size,
+            "layout": layout,
+            "layout_columns": layout_columns,
+            "layout_gap": layout_gap,
             "infinite": infinite,
             "empty_message": empty_message,
         },
     )
-    feed.filters = [("filter", value) for value in (filters or [])]
-    feed.submit_appearance = submit_appearance or []
-    feed.item = item or []
+    feed.filters = _as_stream_data([("filter", value) for value in (filters or [])])
+    feed.submit_appearance = _as_stream_data(submit_appearance or [])
+    feed.item = _as_stream_data(item or [])
     feed.save()
     return feed
 
@@ -1513,6 +1651,24 @@ def _ensure_data_pages(theme, home, *, force=False):
         title="Locations",
         order_by="name",
         url_name="Location",
+        page_size=12,
+        layout="grid",
+        layout_columns=2,
+        item=[
+            {
+                "type": "card",
+                "value": {
+                    "content": [
+                        _image("{{ location.image }}", rendition="fill-300x200-c75"),
+                        {"type": "header", "value": {"text": "{{ location.name }}", "design": {}, "audience": {}}},
+                        _card_link("{{ location.url }}", "View location"),
+                    ],
+                    "design": {},
+                    "alignment": {},
+                    "audience": {},
+                },
+            }
+        ],
     )
     _ensure_section_feed(
         "Recipes feed",
@@ -1520,6 +1676,24 @@ def _ensure_data_pages(theme, home, *, force=False):
         title="Recipes",
         order_by="-date_published",
         url_name="Recipe",
+        page_size=12,
+        layout="list",
+        item=[
+            {
+                "type": "card",
+                "value": {
+                    "content": [
+                        {"type": "header", "value": {"text": "{{ recipe.name }}", "design": {}, "audience": {}}},
+                        {"type": "text", "value": {"text": "{{ recipe.introduction }}", "design": {}, "audience": {}}},
+                        {"type": "text", "value": {"text": "{{ recipe.date_published }} · {{ recipe.authors }}", "design": {}, "audience": {}}},
+                        _card_link("{{ recipe.url }}", "View recipe"),
+                    ],
+                    "design": {},
+                    "alignment": {},
+                    "audience": {},
+                },
+            }
+        ],
     )
     _ensure_section_feed(
         "People feed",
@@ -1664,6 +1838,39 @@ def _ensure_data_pages(theme, home, *, force=False):
     )
 
 
+def _card_link(expression, label):
+    return ("button", {
+        "text": "", "label": label, "icon": "", "icon_after": True,
+        "make_parent_clickable": True,
+        "destination": [("link_dynamic", expression)],
+        "open_in_new_tab": False, "design": {}, "audience": {},
+    })
+
+
+def _image(expression=None, *, image=None, rendition="fill-180x180-c100"):
+    return ("image", {
+        "image": image,
+        "image_source": "dynamic" if expression else "static",
+        "image_expression": expression or "",
+        "rendition": rendition,
+        "caption": "", "attribution": "",
+        "design": {}, "audience": {},
+    })
+
+
+def _home_heading(text, size, *, md=None, lg=None):
+    typography = {
+        "font_family": "heading",
+        "font_size": size,
+        "font_weight": "font-normal",
+        "line_height": "leading-tight",
+    }
+    responsive = [{"breakpoint": bp, "value": v}
+                  for bp, v in (("md", md), ("lg", lg)) if v]
+    return ("header", {"text": text, "design": {"typography": typography},
+                       "responsive": responsive, "audience": {}})
+
+
 def _home_body(data, home, blog_index, load_image):
     """Compose the home body: hero card, paragraph, then the blog feed."""
     spec = data["home"]
@@ -1766,47 +1973,91 @@ def _home_body(data, home, blog_index, load_image):
             )
         )
 
+    # Home-specific feeds
+    home_breads = _ensure_feed(
+        "Home breads feed", "bread", title="Breads", order_by="pk", page_size=3,
+        layout="grid", layout_columns=1, empty_message="No breads yet.",
+        item=[("card", {"content": [
+            _image("{{ bread.image }}", rendition="fill-180x180-c100"),
+            ("header", {"text": "{{ bread.name }}", "design": {}, "audience": {}}),
+            ("text", {"text": "Origin: {{ bread.origin }} · Type: {{ bread.bread_type }}",
+                      "design": {}, "audience": {}}),
+            _card_link("{{ bread.url }}", "View bread"),
+        ], "design": {}, "alignment": {}, "audience": {}})])
+
+    home_locations = _ensure_feed(
+        "Home locations feed", "location", title="Locations", order_by="pk", page_size=3,
+        layout="grid", layout_columns=1, empty_message="No locations yet.",
+        item=[("card", {"content": [
+            _image("{{ location.image }}", rendition="fill-300x200-c75"),
+            ("header", {"text": "{{ location.name }}", "design": {}, "audience": {}}),
+            _card_link("{{ location.url }}", "View location"),
+        ], "design": {}, "alignment": {}, "audience": {}})])
+
+    home_blog = _ensure_feed(
+        "Home blog feed", "blog_post", title="Blog", order_by="-date_published",
+        page_size=6, layout="grid", layout_columns=3, empty_message="No posts yet.",
+        item=[("card", {"content": [
+            _image("{{ blog_post.image }}", rendition="fill-250x320-c100"),
+            ("header", {"text": "{{ blog_post.title }}", "design": {}, "audience": {}}),
+            _card_link("{{ blog_post.url }}", "Read more"),
+        ], "design": {}, "alignment": {}, "audience": {}})])
+
+    lead = spec.get("lead") or {}
+    lead_image = load_image(lead["image"]) if lead.get("image") else None
+
+    promo = ("layout_item", {
+        "content": [("stack_inline", {"content": [
+            _home_heading(lead.get("title", ""), "text-4xl"),
+            ("text", {"text": lead.get("text", ""), "design": {}, "audience": {}}),
+            ("image", {"image": lead_image, "image_source": "static",
+                       "image_expression": "", "rendition": "fill-590x413-c100",
+                       "caption": "", "attribution": "",
+                       "design": {}, "audience": {}}),
+        ], "design": {"background": [{"type": "layer", "value": {
+            "layer_type": "color", "color": "bg-neutral"}}],
+                      "padding": {"all_padding": "p-10"}}, "audience": {}})],
+        "design": {"basis": "basis-1/2"},
+        "audience": {},
+    })
+
+    breads_item = ("layout_item", {
+        "content": [
+            _home_heading("Breads", "text-4xl", md="text-5xl"),
+            ("feed", {"feed": home_breads, "design": {}, "audience": {}}),
+            ("button", {"text": "View more of breads", "icon": "",
+                        "destination": [("link_page", home.get_children().get(slug="breads"))],
+                        "open_in_new_tab": False, "design": {}, "audience": {}}),
+        ],
+        "design": {"basis": "basis-1/2"},
+        "audience": {},
+    })
+
+    paragraph = _blocks_to_stream(spec["body"], load_image=load_image)
+
     body = [
-        (
-            "hero",
-            {
-                "overlay": True,
-                "full_width": True,
-                "content": content,
-                "design": {
-                    "background": background,
-                    "size": {"height": {"height": "h-96"}},
-                },
-                "alignment": {},
-                "audience": {},
-            },
-        )
+        ("hero", {
+            "overlay": True, "full_width": True,
+            "content": [("column_inline", {"content": content, "design": {}, "audience": {}})],
+            "design": {"background": background,
+                       "size": {"height": {"min_height": "min-h-screen"}}},
+            "alignment": {"content_align": "items-start",
+                          "content_justify": "justify-start"},
+            "audience": {},
+        }),
+        ("row", {"content": [breads_item, promo],
+                 "design": {}, "alignment": {}, "wrap": "flex-wrap", "audience": {}}),
+        _column(*paragraph),
+        ("column", {"content": [
+            _home_heading("Locations", "text-4xl", md="text-6xl"),
+            ("feed", {"feed": home_locations, "design": {}, "audience": {}}),
+        ], "design": {}, "audience": {}}),
+        ("column", {"content": [
+            _home_heading("Blog", "text-4xl", md="text-8xl", lg="text-9xl"),
+            ("feed", {"feed": home_blog, "design": {}, "audience": {}}),
+        ], "design": {"background": [{"type": "layer", "value": {
+            "layer_type": "color", "color": "bg-base-200"}}]}, "audience": {}}),
     ]
-    contained = list(_blocks_to_stream(spec["body"], load_image=load_image))
-
-    # Featured sections mirroring the bakery demo: breads, locations, blog.
-    for feed_name, heading in (
-        ("Breads feed", "Breads"),
-        ("Locations feed", "Locations"),
-        ("Blog feed", "Blog"),
-    ):
-        feed = Feed.objects.filter(name=feed_name).first()
-        if feed is None:
-            continue
-        contained.append(("header", {"text": heading, "design": {}, "audience": {}}))
-        contained.append(("feed", {"feed": feed, "design": {}, "audience": {}}))
-
-    if contained:
-        body.append(
-            (
-                "column",
-                {
-                    "content": [{"type": t, "value": v} for t, v in contained],
-                    "design": _COLUMN_DESIGN,
-                    "audience": {},
-                },
-            )
-        )
     return body
 
 
@@ -1832,7 +2083,7 @@ class Command(BaseCommand):
 
         # Themes first.
         light_theme = _ensure_theme("light", default=True, force=force)
-        _ensure_theme(
+        dark_theme = _ensure_theme(
             "dark",
             prefers_dark=True,
             colors=DARK_MODE_DEFAULT_COLORS,
@@ -1880,7 +2131,7 @@ class Command(BaseCommand):
                     placeholder.delete()
 
             home = HomePage(
-                title="Welcome to the Wagtail Bakery!",
+                title=data["home"].get("title", "Home"),
                 slug="home",
                 hero_text="Welcome to the bakery",
                 hero_cta="See our breads",
@@ -1987,16 +2238,6 @@ class Command(BaseCommand):
                     image=load_image(spec["image"]),
                     body=_as_stream_data(
                         [
-                            (
-                                "breadcrumbs",
-                                {
-                                    "items": [],
-                                    "icon": None,
-                                    "home_icon": None,
-                                    "design": {},
-                                    "audience": {},
-                                },
-                            ),
                             *_blocks_to_stream(spec["body"], load_image=load_image),
                         ]
                     ),
@@ -2016,6 +2257,7 @@ class Command(BaseCommand):
                 title="Blog",
                 order_by="-date_published",
                 page_size=6,
+                layout="list",
                 empty_message="No posts yet.",
                 filters=[
                     {
@@ -2046,7 +2288,7 @@ class Command(BaseCommand):
                         "type": "card",
                         "value": {
                             "content": [
-                                _dynamic_image("{{ blog_post.image }}"),
+                                _image("{{ blog_post.image }}", rendition="fill-322x247-c100"),
                                 {
                                     "type": "header",
                                     "value": {
@@ -2064,23 +2306,14 @@ class Command(BaseCommand):
                                     },
                                 },
                                 {
-                                    "type": "button",
+                                    "type": "text",
                                     "value": {
-                                        "text": "Read more",
-                                        "icon": "",
-                                        "icon_after": True,
-                                        "make_parent_clickable": True,
-                                        "destination": [
-                                            {
-                                                "type": "link_dynamic",
-                                                "value": "{{ blog_post.url }}",
-                                            }
-                                        ],
-                                        "open_in_new_tab": False,
+                                        "text": "{{ blog_post.date_published }} · {{ blog_post.authors }}",
                                         "design": {},
                                         "audience": {},
                                     },
                                 },
+                                _card_link("{{ blog_post.url }}", "Read more"),
                             ],
                             "design": {},
                             "alignment": {},
@@ -2119,54 +2352,11 @@ class Command(BaseCommand):
         _ensure_section_pages(home, bakery_theme, data, load_image, force=force)
 
         # Demo navigation + footer.
-        logo = load_image(data["home"]["image"])
-        newsletter_audience = _ensure_newsletter_audience()
+        _ensure_newsletter_audience()
 
-        _ensure_menu(
-            "Footer",
-            layout="footer",
-            force=force,
-            menu_theme=bakery_theme,
-            item_design=[("item", {"typography": {"text_color": "text-base-content"}})],
-            body=[
-                {
-                    "type": "link_list",
-                    "value": {
-                        "heading": {"text": "Explore"},
-                        "content": [
-                            {
-                                "text": "Home",
-                                "destination": [{"type": "link_page", "value": home}],
-                                "open_in_new_tab": False,
-                            },
-                            {
-                                "text": "Blog",
-                                "destination": [
-                                    {"type": "link_page", "value": blog_index}
-                                ],
-                                "open_in_new_tab": False,
-                            },
-                        ],
-                    },
-                },
-                {
-                    "type": "text",
-                    "value": {"text": "Wagtail demo site"},
-                },
-                {
-                    "type": "newsletter",
-                    "value": {
-                        "mode": "daisie",
-                        "target_audience": newsletter_audience,
-                        "method": "post",
-                        "email_field": "email",
-                        "placeholder": "Enter your email",
-                        "button_label": "Subscribe",
-                        "success_message": "Thanks! You are subscribed.",
-                    },
-                },
-            ],
-        )
+        # The footer is rendered by the footer template + FooterText snippet;
+        # remove any stale "Footer" menu from previous seeds.
+        DaisyUIMenu.objects.filter(name="Footer").delete()
 
         _ensure_showcase(light_theme, home, force=force)
 
@@ -2254,11 +2444,6 @@ class Command(BaseCommand):
                 (
                     "branding",
                     {
-                        "logo": {
-                            "image": logo,
-                            "alt": site.site_name,
-                            "design": {"size": {"height": {"height": "h-10"}}},
-                        },
                         "wordmark": {
                             "text": site.site_name,
                             "design": {
@@ -2276,6 +2461,7 @@ class Command(BaseCommand):
                     },
                 )
             ],
+            alt_menu_theme=dark_theme,
             show_theme_toggle=True,
             body=_nav_body(home),
         )

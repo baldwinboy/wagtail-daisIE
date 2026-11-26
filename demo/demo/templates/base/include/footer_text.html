@@ -1,1 +1,3 @@
-{% if footer_text %}{{ footer_text|safe }}{% endif %}
+{% load wagtailcore_tags %}
+
+{% if footer_text %}{{ footer_text|richtext }}{% endif %}

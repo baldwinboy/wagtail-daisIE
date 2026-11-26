@@ -92,7 +92,6 @@ class Person(index.Indexed, ClusterableModel):
 
 
 class PeopleIndexPage(DetailIndexPageMixin):
-    template = "people/people_index_page.html"
     parent_page_types = ["base.HomePage"]
     subpage_types = ["people.PersonGeneratedPagesIndexPage"]
     max_count = 1
@@ -110,6 +109,5 @@ class PersonDetailTemplate(ModelDetailTemplate):
 
 
 class PersonDetailPage(DetailPageMixin):
-    template = "people/person_detail_page.html"
     parent_page_types = ["people.PersonGeneratedPagesIndexPage"]
     subpage_types = []

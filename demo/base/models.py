@@ -166,6 +166,7 @@ class FooterText(
 
 
 class StandardPage(StyledPageMixin):
+    template = "styled_page.html"
     """A generic content page (used for About)."""
 
     introduction = models.TextField(help_text="Text to describe the page", blank=True)
@@ -187,6 +188,7 @@ class StandardPage(StyledPageMixin):
 
 
 class HomePage(StyledPageMixin):
+    template = "styled_page.html"
     """The site homepage: hero, promo and featured sections."""
 
     image = models.ForeignKey(
@@ -345,6 +347,7 @@ class HomePage(StyledPageMixin):
 
 
 class GalleryPage(StandardPage):
+    template = "styled_page.html"
     """Lists every image in a chosen collection."""
 
     collection = models.ForeignKey(
@@ -422,7 +425,6 @@ class SiteSettings(BaseSiteSetting):
 class AuthorsIndexPage(DetailIndexPageMixin):
     """Navigable authors listing; holds the authors Feed block."""
 
-    template = "base/authors_index_page.html"
     parent_page_types = ["base.HomePage"]
     subpage_types = ["base.AuthorGeneratedPagesIndexPage"]
 
@@ -439,6 +441,5 @@ class AuthorDetailTemplate(ModelDetailTemplate):
 
 
 class AuthorDetailPage(DetailPageMixin):
-    template = "base/author_detail_page.html"
     parent_page_types = ["base.AuthorGeneratedPagesIndexPage"]
     subpage_types = []

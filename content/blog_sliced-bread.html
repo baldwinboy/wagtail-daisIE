@@ -1,0 +1,376 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>
+            
+                
+                    The Greatest Thing Since Sliced Bread
+                
+            
+            
+                | The Wagtail Bakery
+            
+        </title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        
+            <link rel="canonical" href="http://127.0.0.1:8000/blog/sliced-bread/">
+            <meta property="og:type" content="website">
+            <meta property="og:url" content="http://127.0.0.1:8000/blog/sliced-bread/">
+            <meta property="og:title" content="The Greatest Thing Since Sliced Bread">
+            
+            <meta property="og:site_name" content="The Wagtail Bakery">
+            
+                
+                <meta property="og:image" content="/media/images/man_slicing_a_loaf_of_bread.2e16d0ba.fill-1200x630.png">
+            
+        
+
+        
+        
+
+        <script>
+            (() => {
+                let storedTheme = null;
+                try {
+                    storedTheme = localStorage.getItem("theme");
+                } catch (error) {
+                    storedTheme = null;
+                }
+                const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                document.documentElement.dataset.theme = storedTheme || (prefersDark ? "dark" : "light");
+            })();
+        </script>
+
+        <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+        <link rel="stylesheet" href="/static/css/font-marcellus.css">
+        <link rel="stylesheet" href="/static/css/main.css">
+    </head>
+
+    <body class="template-blog-page">
+        
+
+        
+            
+
+
+
+<header class="header clearfix">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div class="container">
+        <div class="navigation" data-navigation>
+            <a href="/" class="navigation__logo">The Wagtail Bakery</a>
+
+            <button
+                type="button"
+                class="navigation__mobile-toggle"
+                aria-label="Toggle mobile menu"
+                aria-expanded="false"
+                data-mobile-navigation-toggle
+            >
+                <span class="navigation__toggle-icon-bar"></span>
+                <span class="navigation__toggle-icon-bar"></span>
+                <span class="navigation__toggle-icon-bar"></span>
+            </button>
+
+            <nav class="navigation__mobile" data-mobile-navigation hidden>
+                <a href="/" class="navigation__logo">The Wagtail Bakery</a>
+                <ul class="navigation__items nav-pills">
+                    
+                    
+
+
+
+    <li class="presentation breads">
+        <a href="/breads/">Breads</a>
+    </li>
+
+    <li class="presentation locations">
+        <a href="/locations/">Locations</a>
+    </li>
+
+    <li class="presentation blog active">
+        <a href="/blog/">Blog</a>
+    </li>
+
+    <li class="presentation recipes">
+        <a href="/recipes/">Recipes</a>
+    </li>
+
+    <li class="presentation gallery">
+        <a href="/gallery/">Gallery</a>
+    </li>
+
+    <li class="presentation contactus">
+        <a href="/contact-us/">Contact Us</a>
+    </li>
+
+    <li class="presentation about">
+        <a href="/about/">About</a>
+    </li>
+
+
+                </ul>
+                <form action="/search" method="get" class="navigation__mobile-search" role="search">
+                    <label for="mobile-search-input" class="u-sr-only">Search the bakery</label>
+                    <input class="navigation__search-input" id="mobile-search-input" type="text" placeholder="Search" autocomplete="off" name="q">
+                    <div aria-hidden="true" class="navigation__search-icon">
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12.5 11H11.71L11.43 10.73C12.41 9.59 13 8.11 13 6.5C13 2.91 10.09 0 6.5 0C2.91 0 0 2.91 0 6.5C0 10.09 2.91 13 6.5 13C8.11 13 9.59 12.41 10.73 11.43L11 11.71V12.5L16 17.49L17.49 16L12.5 11ZM6.5 11C4.01 11 2 8.99 2 6.5C2 4.01 4.01 2 6.5 2C8.99 2 11 4.01 11 6.5C11 8.99 8.99 11 6.5 11Z" fill="currentColor" />
+                        </svg>
+                    </div>
+                </form>
+            </nav>
+
+            <nav class="navigation__desktop" aria-label="Main">
+                <ul class="navigation__items nav-pills">
+                    
+                    
+
+
+
+    <li class="presentation breads">
+        <a href="/breads/">Breads</a>
+    </li>
+
+    <li class="presentation locations">
+        <a href="/locations/">Locations</a>
+    </li>
+
+    <li class="presentation blog active">
+        <a href="/blog/">Blog</a>
+    </li>
+
+    <li class="presentation recipes">
+        <a href="/recipes/">Recipes</a>
+    </li>
+
+    <li class="presentation gallery">
+        <a href="/gallery/">Gallery</a>
+    </li>
+
+    <li class="presentation contactus">
+        <a href="/contact-us/">Contact Us</a>
+    </li>
+
+    <li class="presentation about">
+        <a href="/about/">About</a>
+    </li>
+
+
+                </ul>
+            </nav>
+
+            <button
+                type="button"
+                class="navigation__theme-toggle"
+                data-theme-toggle
+                aria-label="Toggle dark theme"
+                aria-pressed="false"
+            >
+                Theme
+            </button>
+
+            <form action="/search" method="get" class="navigation__search" role="search">
+                <label for="search-input" class="u-sr-only">Search the bakery</label>
+                <input class="navigation__search-input" id="search-input" type="text" placeholder="Search" autocomplete="off" name="q">
+                <div aria-hidden="true" class="navigation__search-icon">
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12.5 11H11.71L11.43 10.73C12.41 9.59 13 8.11 13 6.5C13 2.91 10.09 0 6.5 0C2.91 0 0 2.91 0 6.5C0 10.09 2.91 13 6.5 13C8.11 13 9.59 12.41 10.73 11.43L11 11.71V12.5L16 17.49L17.49 16L12.5 11ZM6.5 11C4.01 11 2 8.99 2 6.5C2 4.01 4.01 2 6.5 2C8.99 2 11 4.01 11 6.5C11 8.99 8.99 11 6.5 11Z" fill="currentColor" />
+                    </svg>
+                </div>
+            </form>
+        </div>
+    </div>
+</header>
+
+        
+
+        
+            
+            
+
+
+    <nav class="breadcrumb-container" aria-label="Breadcrumb">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <ol class="breadcrumb">
+                        
+                            
+                                <li><a href="/">Home</a>
+                                    <svg aria-hidden="true" class="breadcrumb__chevron-icon" viewBox="0 0 11 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2.41669 23.2091L7.76243 17L11 17L4.13954 25L0.302327 25C0.453036 24.9651 0.617043 24.8867 0.794348 24.7647C0.971652 24.6427 1.15339 24.4989 1.33956 24.3333C1.52573 24.1678 1.7119 23.9891 1.89807 23.7974C2.08424 23.5969 2.25711 23.4009 2.41669 23.2091Z" fill="currentColor"/>
+    <path d="M2.41669 10.7908L7.76243 17L11 17L4.13954 9L0.302327 9C0.453036 9.03486 0.617043 9.11329 0.794348 9.23529C0.971652 9.3573 1.15339 9.50109 1.33956 9.66667C1.52573 9.83224 1.7119 10.0109 1.89807 10.2026C2.08424 10.403 2.25711 10.5991 2.41669 10.7908Z" fill="currentColor"/>
+</svg>
+</li>
+                            
+                        
+                            
+                                <li><a href="/blog/">Blog</a>
+                                    <svg aria-hidden="true" class="breadcrumb__chevron-icon" viewBox="0 0 11 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M2.41669 23.2091L7.76243 17L11 17L4.13954 25L0.302327 25C0.453036 24.9651 0.617043 24.8867 0.794348 24.7647C0.971652 24.6427 1.15339 24.4989 1.33956 24.3333C1.52573 24.1678 1.7119 23.9891 1.89807 23.7974C2.08424 23.5969 2.25711 23.4009 2.41669 23.2091Z" fill="currentColor"/>
+    <path d="M2.41669 10.7908L7.76243 17L11 17L4.13954 9L0.302327 9C0.453036 9.03486 0.617043 9.11329 0.794348 9.23529C0.971652 9.3573 1.15339 9.50109 1.33956 9.66667C1.52573 9.83224 1.7119 10.0109 1.89807 10.2026C2.08424 10.403 2.25711 10.5991 2.41669 10.7908Z" fill="currentColor"/>
+</svg>
+</li>
+                            
+                        
+                            
+                                <li aria-current="page">The Greatest Thing Since Sliced Bread</li>
+                            
+                        
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+        
+
+
+        <main id="main-content">
+            
+                
+
+            
+
+            
+
+    
+
+
+    <div class="container-fluid hero hero--blog">
+        <picture><source sizes="100vw" srcset="/media/images/man_slicing_a_loaf_of.2e16d0ba.format-avif.fill-800x650.avif 800w, /media/images/man_slicing_a_loaf_o.2e16d0ba.format-avif.fill-1920x600.avif 1920w" type="image/avif"><source sizes="100vw" srcset="/media/images/man_slicing_a_loaf_of.2e16d0ba.format-webp.fill-800x650.webp 800w, /media/images/man_slicing_a_loaf_o.2e16d0ba.format-webp.fill-1920x600.webp 1920w" type="image/webp"><img alt="" class="hero-image" height="650" sizes="100vw" src="/media/images/man_slicing_a_loaf_of_.2e16d0ba.format-jpeg.fill-800x650.jpg" srcset="/media/images/man_slicing_a_loaf_of_.2e16d0ba.format-jpeg.fill-800x650.jpg 800w, /media/images/man_slicing_a_loaf_of.2e16d0ba.format-jpeg.fill-1920x600.jpg 1920w" width="800"></picture>
+    </div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-sm-12 col-md-9">
+            <h1 class="index-header__title index-header__title--blog">The Greatest Thing Since Sliced Bread</h1>
+            
+                <p>Innovation in the brick oven</p>
+            
+        </div>
+        <div class="col-sm-12 col-md-7">
+            
+                <p class="index-header__introduction index-header__introduction--blog">Sandwich bread (also referred to as sandwich loaf)  is bread that is prepared specifically to be used for the preparation of sandwiches.</p>
+            
+            
+                <div class="blog__published">
+                    Feb. 2, 2019
+                </div>
+            
+        </div>
+    </div>
+</div>
+
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="blog__meta">
+                    
+                        <div class="blog__avatars">
+                            
+                                <div class="blog__author"><picture><source srcset="/media/images/roberta_johnson.2e16d0ba.format-avif.fill-50x50-c100.avif" type="image/avif"><source srcset="/media/images/roberta_johnson.2e16d0ba.format-webp.fill-50x50-c100.webp" type="image/webp"><img alt="Roberta Johnson smiling with eyes closed near a plant with orange flowers" class="blog__avatar" height="50" src="/media/images/roberta_johnson.2e16d0ba.format-jpeg.fill-50x50-c100.jpg" width="50"></picture>
+                                    Roberta Johnson</div>
+                            
+                                <div class="blog__author"><picture><source srcset="/media/images/lightnin_hopkins.2e16d0ba.format-avif.fill-50x50-c100.avif" type="image/avif"><source srcset="/media/images/lightnin_hopkins.2e16d0ba.format-webp.fill-50x50-c100.webp" type="image/webp"><img alt="A black and white portrait of Lightnin&#x27; Hopkins" class="blog__avatar" height="50" src="/media/images/lightnin_hopkins.2e16d0ba.format-jpeg.fill-50x50-c100.jpg" width="50"></picture>
+                                    Lightnin&#x27; Hopkins</div>
+                            
+                        </div>
+                    
+                </div>
+
+                <div class="w-block-paragraph_block block-paragraph_block"><p>Sandwich breads are produced in many varieties, such as white, whole wheat, sourdough, rye, multigrain and others. Sandwich bread may be formulated to slice easily,[8] cleanly or uniformly, and may have a fine crumb (the soft, inner part of bread) and a light texture.[4] Sandwich bread may be designed to have a balanced proportion of crumb and crust, whereby the bread holds and supports fillings in place and reduces drips and messiness. <a href="https://en.wikipedia.org/wiki/Sandwich_bread">Some may be designed</a> to not become crumbly, hardened, dried or have too squishy a texture.</p>
+</div>
+<div class="w-block-block_quote block-block_quote">
+
+<blockquote class="blockquote blockquote--default blockquote--text-default"><p class="text">Vegetables are a must on a diet. I suggest carrot cake, zucchini bread, and pumpkin pie.</p>
+    <p class="attribute-name">Jim Davis</p>
+</blockquote>
+</div>
+<div class="w-block-image_block block-image_block">
+
+<figure>
+    <picture><source sizes="(max-width: 768px) 200px, 900px" srcset="/media/images/Belgische_waffeln.2e16d0ba.format-avif.fill-400x220.avif 400w, /media/images/Belgische_waffeln.2e16d0ba.format-avif.fill-600x338.avif 600w" type="image/avif"><source sizes="(max-width: 768px) 200px, 900px" srcset="/media/images/Belgische_waffeln.2e16d0ba.format-webp.fill-400x220.webp 400w, /media/images/Belgische_waffeln.2e16d0ba.format-webp.fill-600x338.webp 600w" type="image/webp"><img alt="A Belgian waffle topped with fresh fruit and whipped cream, elegantly presented on a black plate" height="220" loading="lazy" sizes="(max-width: 768px) 200px, 900px" src="/media/images/Belgische_waffeln.2e16d0ba.format-jpeg.fill-400x220.jpg" srcset="/media/images/Belgische_waffeln.2e16d0ba.format-jpeg.fill-400x220.jpg 400w, /media/images/Belgische_waffeln.2e16d0ba.format-jpeg.fill-600x338.jpg 600w" width="400"></picture>
+    <figcaption>Belgian Waffle - Creative Commons</figcaption>
+</figure>
+</div>
+<div class="w-block-paragraph_block block-paragraph_block"><p>Sandwich bread can refer to cross-sectionally square, sliced white and wheat bread, which has been described as "perfectly designed for holding square luncheon meat".[10] The bread used for preparing finger sandwiches is sometimes referred to as sandwich bread.[10] Pan de molde is a sandwich loaf.[11][12] Some sandwich breads are designed for use in the creation of specific types of sandwiches, such as the submarine sandwich.[13] For barbecuing, use of a high-quality white sandwich bread has been described as suitable for toasting over a fire.[14] Gluten-free sandwich bread may be prepared using gluten-free flour, teff flour.[15][16] and other ingredients.<br/></p><p>In the 1930s in the United States, the term sandwich loaf referred to sliced bread.[10] In contemporary times, U.S. consumers sometimes refer to white bread such as Wonder Bread as sandwich bread and sandwich loaf.[1] Wonder Bread produced and marketed a bread called Wonder Round sandwich bread, which was designed to be used with round-shaped cold cuts and other fillings such as eggs and hamburgers, but it was discontinued due to low consumer demand.[17] American sandwich breads have historically included some fat derived from the use of milk or oil to enrich the bread.</p>
+</div>
+
+                
+                    <p class="blog__tag-introduction">Find more blog posts with similar tags</p>
+                    <div class="blog-tags blog-tags--condensed">
+                        <span class="u-sr-only">Filter blog posts by tag</span>
+                        
+                            <a href="/blog/tags/sandwich/" class="blog-tags__pill">sandwich</a>
+                        
+                            <a href="/blog/tags/baking/" class="blog-tags__pill">baking</a>
+                        
+                    </div>
+                
+            </div>
+        </div>
+    </div>
+
+        </main>
+
+        <hr>
+
+        
+
+<footer class="container">
+    <div class="row">
+        <div class="col-sm-12">
+            
+                
+                    <ul class="list-inline">
+                        
+                            <li class="footer__icon">
+                                <a href="https://github.com/wagtail/wagtail" target="_blank" rel="noreferrer" aria-label="View Wagtail's source code on GitHub">
+                                    <svg aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 496 512"><!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
+                                </a>
+                            </li>
+                        
+                        
+                            <li class="footer__icon">
+                                <a href="https://fosstodon.org/@wagtail" target="_blank" rel="noreferrer" aria-label="Wagtail's official Mastodon account">
+                                    <svg aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 448 512"><!--!Font Awesome Free 6.6.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.--><path d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54a102.5 102.5 0 0 1 -.9-13.9c85.6 20.9 158.7 9.1 178.8 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6v-114.2c0-49.7-64-51.6-64 6.9v62.5h-46.3V197c0-58.5-64-56.6-64-6.9v114.2H90.2c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175z"/></svg>
+                                </a>
+                            </li>
+                        
+                        
+                            <li class="footer__icon">
+                                <a href="https://wagtail.org/" target="_blank" rel="noreferrer" aria-label="Wagtail's official website">
+                                    <svg aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 640 512"><!--! Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) Copyright 2023 Fonticons, Inc. --><path d="M579.8 267.7c56.5-56.5 56.5-148 0-204.5c-50-50-128.8-56.5-186.3-15.4l-1.6 1.1c-14.4 10.3-17.7 30.3-7.4 44.6s30.3 17.7 44.6 7.4l1.6-1.1c32.1-22.9 76-19.3 103.8 8.6c31.5 31.5 31.5 82.5 0 114L422.3 334.8c-31.5 31.5-82.5 31.5-114 0c-27.9-27.9-31.5-71.8-8.6-103.8l1.1-1.6c10.3-14.4 6.9-34.4-7.4-44.6s-34.4-6.9-44.6 7.4l-1.1 1.6C206.5 251.2 213 330 263 380c56.5 56.5 148 56.5 204.5 0L579.8 267.7zM60.2 244.3c-56.5 56.5-56.5 148 0 204.5c50 50 128.8 56.5 186.3 15.4l1.6-1.1c14.4-10.3 17.7-30.3 7.4-44.6s-30.3-17.7-44.6-7.4l-1.6 1.1c-32.1 22.9-76 19.3-103.8-8.6C74 372 74 321 105.5 289.5L217.7 177.2c31.5-31.5 82.5-31.5 114 0c27.9 27.9 31.5 71.8 8.6 103.9l-1.1 1.6c-10.3 14.4-6.9 34.4 7.4 44.6s34.4 6.9 44.6-7.4l1.1-1.6C433.5 260.8 427 182 377 132c-56.5-56.5-148-56.5-204.5 0L60.2 244.3z"/></svg>
+                                </a>
+                            </li>
+                        
+                    </ul>
+                
+            
+            
+
+
+<div class="copyright">
+    <p><i>"If you read a lot you're well read / If you eat a lot you're well bread."</i></p>
+    <p>Copyright <b>The Wagtail Bakery</b>, 2026. All rights reserved.</p>
+</div>
+
+        </div>
+    </div>
+</footer>
+
+
+        
+            <script type="module" src="/static/js/main.js"></script>
+        
+    </body>
+</html>

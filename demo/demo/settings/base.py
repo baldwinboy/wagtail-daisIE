@@ -106,6 +106,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "wagtail.contrib.settings.context_processors.settings",
                 "wagtail_daisIE.icons.context_processors.icon_assets",
                 "wagtail_daisIE.allauth_ui.context_processors.allauth_base",
                 "wagtail_daisIE.allauth_ui.context_processors.allauth_theme",

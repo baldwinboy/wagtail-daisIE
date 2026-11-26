@@ -88,16 +88,13 @@ class Recipe(ClusterableModel):
     def authors(self):
         return [
             n.person
-            for n in self.recipe_person_relationship.filter(
-                person__live=True
-            ).select_related("person")
+            for n in self.recipe_person_relationship.select_related("person")
         ]
 
 
 class RecipesIndexPage(DetailIndexPageMixin):
     introduction = models.TextField(help_text="Text to describe the page", blank=True)
 
-    template = "recipes/recipes_index_page.html"
     subpage_types = ["recipes.RecipeGeneratedPagesIndexPage"]
     parent_page_types = ["base.HomePage"]
     max_count = 1

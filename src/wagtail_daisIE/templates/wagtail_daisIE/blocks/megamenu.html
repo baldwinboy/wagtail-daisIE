@@ -36,6 +36,8 @@
           </ul>
         {% endwith %}
       </div>
+    {% elif item.block_type == "search" %}
+      {# rendered once in navbar-end #}
     {% elif item.block_type == "header" %}
       {% daisie_block_css item.value as header_css %}
       <span class="menu-title px-2 py-1 text-sm {{ header_css }}">{% daisie_markup item.value.text %}</span>
