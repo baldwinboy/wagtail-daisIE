@@ -115,6 +115,27 @@ class TestAutoSpacingCss:
         assert build_size_css({"scroll": "overflow-y-auto"}) == "overflow-y-auto"
 
 
+class TestMediaAspectCss:
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            ("video", "aspect-video"),
+            ("square", "aspect-square"),
+            ("auto", "aspect-auto"),
+            ("16:9", "aspect-[16/9]"),
+            ("aspect-video", "aspect-video"),
+        ],
+    )
+    def test_aspect_values_map_to_tailwind_classes(self, value, expected):
+        assert build_size_css({"aspect": value}) == expected
+
+    def test_invalid_aspect_is_ignored(self):
+        assert build_size_css({"aspect": "banana"}) == ""
+
+    def test_design_css_includes_media_aspect(self):
+        assert build_design_css({"size": {"aspect": "video"}}) == "aspect-video"
+
+
 class TestBlockSizeScroll:
     def test_only_block_size_blocks_expose_scroll(self):
         from wagtail_daisIE.base_blocks.size import (

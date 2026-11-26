@@ -298,7 +298,20 @@ def _blocks_to_stream(
             )
         elif btype == "embed_block":
             url = value if isinstance(value, str) else value.get("url", "")
-            out.append(("embed", {"url": url}))
+            out.append(
+                (
+                    "embed",
+                    {
+                        "url": url,
+                        "design": {
+                            "size": {
+                                "aspect": "video",
+                                "width": {"width": "w-full"},
+                            }
+                        },
+                    },
+                )
+            )
         elif btype == "ingredients_list":
             items = "".join(f"<li>{item}</li>" for item in value or [])
             out.append(("rich_text", {"text": RichText(f"<ul>{items}</ul>")}))

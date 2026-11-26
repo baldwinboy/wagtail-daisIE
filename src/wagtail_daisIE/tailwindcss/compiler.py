@@ -35,6 +35,7 @@ CSS_SOURCE_DIR = (
 #: Frontend CSS sources appended to every compiled stylesheet.
 CUSTOM_CSS_FILES = (
     "typography.css",
+    "embeds.css",
     "file-picker.css",
     "marquee.css",
     "menu.css",
