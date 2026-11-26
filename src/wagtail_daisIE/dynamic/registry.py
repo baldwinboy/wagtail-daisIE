@@ -176,14 +176,44 @@ class ContextModel:
             }.get(attribute, _("From the current request."))
         return _("Resolved automatically.")
 
+    def _known_field_names(self) -> set[str]:
+        model = self.model
+        if model is None:
+            return set()
+
+        names = {field.name for field in model._meta.fields}
+        if self.url_source or self.supports_url:
+            names.add("url")
+        return names
+
+    def _allowed_field_names(self) -> set[str] | None:
+        if not self.fields:
+            return None
+
+        known = self._known_field_names()
+        allowed = set(self.fields)
+
+        for name in sorted(allowed - known):
+            logger.warning(
+                "Context model %r fields allow-list names unknown field %r",
+                self.key,
+                name,
+            )
+
+        return allowed & known
+
     def field_docs(self, limit=None):
         model = self.model
         if model is None:
             return []
+
+        allowed = self._allowed_field_names()
         cached = self._field_docs_cache
         if cached is None:
             docs = []
             for model_field in model._meta.fields:
+                if allowed is not None and model_field.name not in allowed:
+                    continue
                 label = getattr(model_field, "verbose_name", None) or model_field.name
                 choices = []
                 if isinstance(getattr(model_field, "choices", None), (list, tuple)):
@@ -214,16 +244,23 @@ class ContextModel:
         """
         cached = self._help_fields_cache
         if cached is None:
+            allowed = set(self.fields) if self.fields else None
             fields = list(self.field_docs())
-            if self.url_source or self.supports_url:
+
+            if (
+                (self.url_source or self.supports_url)
+                and (allowed is None or "url" in allowed)
+                and not any(field["name"] == "url" for field in fields)
+            ):
                 fields.append(
                     {
                         "name": "url",
                         "label": str(_("URL derived from the generated detail page")),
                         "type": "url",
                         "choices": [],
-                    }
+                    },
                 )
+
             cached = tuple(fields)
             self._help_fields_cache = cached
         if limit:

@@ -304,6 +304,7 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
         "model": "recipes.Recipe",
         "source": "url",
         "lookup_field": "pk",
+        "url_source": "get_absolute_url",
     },
     "person": {
         "label": "Person",
@@ -323,6 +324,7 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
         "label": "Bread basket",
         "model": "breads.Bread",
         "source": "breads.actions.basket_items",
+         "queryset": "breads.actions.basket_items",
     },
     "basket_count": {
         "label": "Basket item count",

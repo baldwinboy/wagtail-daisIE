@@ -3,7 +3,7 @@
   <form
     method="post"
     action="{{ action_url }}"
-    class="inline-block{% if block_css %} {{ block_css }}{% endif %}"{% if block_style %} style="{{ block_style }}"{% endif %}
+    class="relative z-10 inline-block{% if block_css %} {{ block_css }}{% endif %}"
   >
     {% csrf_token %}
     {% if value.target_expression %}

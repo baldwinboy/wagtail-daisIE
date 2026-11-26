@@ -131,7 +131,6 @@ def build_field_layout_context(value):
     context = {
         "field_layout_css": build_field_layout_css(value),
         "field_layout_grid": layout_choice == "grid",
-        "field_options_css": build_field_group_css(value.get("options")),
     }
     for part in FIELD_PART_NAMES:
         part_context = build_field_part_context(
@@ -268,10 +267,6 @@ class FieldLayoutBlock(DaisieStructBlock):
     label = FieldPartLayoutBlock()
     help = FieldPartLayoutBlock()
     error = FieldPartLayoutBlock()
-    options = FieldGroupLayoutBlock(
-        required=False,
-        label=_("Choice options"),
-    )
 
     class Meta:
         icon = "sliders"
@@ -284,7 +279,6 @@ class FieldLayoutBlock(DaisieStructBlock):
                 "label",
                 "help",
                 "error",
-                collapsed_group(_("Choice options"), "options", icon="list-ul"),
             ],
             heading=_("Field layout"),
         )

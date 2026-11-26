@@ -1,3 +1,5 @@
+import json
+
 from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -109,9 +111,28 @@ class DaisyUIMenu(
         max_num=1,
         use_json_field=True,
         verbose_name=_("Menu design"),
+        help_text=_("Styling for the entire menu container."),
+    )
+    main_container_design = StreamField(
+        [("main_container", SpacedDesignBlock())],
+        blank=True,
+        max_num=1,
+        use_json_field=True,
+        verbose_name=_("Main container design"),
         help_text=_(
-            "Styling for the menu container itself (background, padding, border, "
-            "size). Kept separate from the menu item defaults below."
+            "Styling for the container wrapping "
+            "menu items (links, buttons, accordions, etc.)"
+        ),
+    )
+    end_container_design = StreamField(
+        [("end_container", SpacedDesignBlock())],
+        blank=True,
+        max_num=1,
+        use_json_field=True,
+        verbose_name=_("End container design"),
+        help_text=_(
+            "Styling for the container wrapping items "
+            "at the end of the menu (search, theme toggle)"
         ),
     )
     item_design = StreamField(
@@ -179,6 +200,22 @@ class DaisyUIMenu(
         FieldPanel("menu_design"),
         FieldPanel("item_design"),
         FieldPanel("sticky"),
+        MultiFieldPanel(
+            [
+                FieldPanel("main_container_design"),
+                FieldPanel("end_container_design"),
+            ],
+            heading=_("Container designs"),
+            classname="collapsed",
+            attrs={
+                "data-w-rules-target": "show enable",
+                "data-w-rules": json.dumps(
+                    {
+                        "layout": ["navbar"],
+                    },
+                ),
+            },
+        ),
     ]
 
     class Meta:
@@ -210,6 +247,42 @@ class DaisyUIMenu(
         from ..base_blocks.css import build_background_style
 
         first = self.menu_design[0].value if self.menu_design else None
+        return build_background_style(first)
+
+    def get_main_container_design_css(self):
+        """Return the container CSS classes contributed by ``main_container_design``."""
+        from ..base_blocks.css import build_design_css
+
+        first = (
+            self.main_container_design[0].value if self.main_container_design else None
+        )
+        return build_design_css(first)
+
+    def get_main_container_design_style(self):
+        """Return the literal ``background`` style from ``main_container_design``."""
+        from ..base_blocks.css import build_background_style
+
+        first = (
+            self.main_container_design[0].value if self.main_container_design else None
+        )
+        return build_background_style(first)
+
+    def get_end_container_design_css(self):
+        """Return the container CSS classes contributed by ``end_container_design``."""
+        from ..base_blocks.css import build_design_css
+
+        first = (
+            self.end_container_design[0].value if self.end_container_design else None
+        )
+        return build_design_css(first)
+
+    def get_end_container_design_style(self):
+        """Return the literal ``background`` style from ``end_container_design``."""
+        from ..base_blocks.css import build_background_style
+
+        first = (
+            self.end_container_design[0].value if self.end_container_design else None
+        )
         return build_background_style(first)
 
     def get_item_css(self):
@@ -245,6 +318,10 @@ class DaisyUIMenu(
         context["menu_item_style"] = self.get_item_style()
         context["menu_design_css"] = self.get_menu_design_css()
         context["menu_design_style"] = self.get_menu_design_style()
+        context["main_container_design_css"] = self.get_main_container_design_css()
+        context["main_container_design_style"] = self.get_main_container_design_style()
+        context["end_container_design_css"] = self.get_end_container_design_css()
+        context["end_container_design_style"] = self.get_end_container_design_style()
         context.update(build_context(request=request))
         context.update(
             # A preview has no served page, so there is no slug to look up.

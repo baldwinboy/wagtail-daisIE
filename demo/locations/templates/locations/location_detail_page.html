@@ -1,1 +1,47 @@
 {% extends "wagtail_daisIE/pages/detail_page.html" %}
+{% load wagtailcore_tags wagtailimages_tags location_tags i18n %}
+
+{% block detail_extra %}
+  {% with location=page.source %}
+    {% location_reverse_geocode location.lat location.long as reverse_name %}
+    <article class="prose mx-auto max-w-3xl">
+      {% if location.image %}
+        {% image location.image width-1200 as location_image %}
+        <img src="{{ location_image.url }}" alt="{{ location.name }}">
+      {% endif %}
+
+      <h2>{{ location.name }}</h2>
+      <p>{{ location.introduction }}</p>
+      <p>{{ location.address|linebreaksbr }}</p>
+
+      {% if reverse_name %}
+        <p>{% trans "Near" %}: {{ reverse_name }}</p>
+      {% endif %}
+      <p>{% trans "Coordinates" %}: {{ location.lat_long }}</p>
+
+      <h3>{% trans "Opening hours" %}</h3>
+      <table class="table">
+        <tbody>
+          {% for day in location.operating_days.all %}
+            <tr>
+              <th scope="row">{{ day.get_day_display }}</th>
+              <td>
+                {% if day.closed %}
+                  {% trans "Closed" %}
+                {% else %}
+                  {% for slot in day.time_slots.all %}
+                    {{ slot }}{% if not forloop.last %}, {% endif %}
+                  {% endfor %}
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% for block in location.body %}
+        {% include_block block %}
+      {% endfor %}
+    </article>
+  {% endwith %}
+{% endblock %}

@@ -210,5 +210,6 @@ class LocationDetailTemplate(ModelDetailTemplate):
 
 
 class LocationDetailPage(DetailPageMixin):
+    template = "locations/location_detail_page.html"
     parent_page_types = ["locations.LocationGeneratedPagesIndexPage"]
     subpage_types = []

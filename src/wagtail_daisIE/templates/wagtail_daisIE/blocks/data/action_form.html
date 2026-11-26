@@ -4,7 +4,7 @@
     method="post"
     action="{{ action_url }}"
     {% if form_enctype %}enctype="{{ form_enctype }}" hx-encoding="{{ form_enctype }}"{% endif %}
-    class="{{ form_css }}"
+    class="relative z-10 {{ form_css }}"
     {% if form_style %}style="{{ form_style }}"{% endif %}
     hx-post="{{ action_url }}"
     hx-target="find .daisie-action-form-status"

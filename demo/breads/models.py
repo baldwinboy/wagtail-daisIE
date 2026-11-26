@@ -181,6 +181,7 @@ class BreadDetailTemplate(ModelDetailTemplate):
 
 
 class BreadDetailPage(DetailPageMixin):
+    template = "breads/bread_detail_page.html"
     parent_page_types = ["breads.BreadGeneratedPagesIndexPage"]
     subpage_types = []
 
@@ -231,7 +232,7 @@ class BreadSuggestionFormPage(DaisieFormPage):
     attributes.
     """
 
-    parent_page_types = ["base.HomePage"]
+    parent_page_types = ["breads.SuggestBreadPage"]
     subpage_types = []
 
 

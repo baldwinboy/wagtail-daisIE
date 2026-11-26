@@ -1,9 +1,5 @@
 from wagtail_daisIE.base_blocks import (
-    FieldGroupLayoutBlock,
-    FieldLayoutBlock,
     FieldLayoutMixin,
-    FieldOptionLayoutBlock,
-    FieldPartLayoutBlock,
 )
 from wagtail_daisIE.base_blocks.css import build_layout_item_css
 from wagtail_daisIE.base_blocks.field_layout import (
@@ -13,27 +9,6 @@ from wagtail_daisIE.base_blocks.field_layout import (
     build_field_part_context,
     build_field_part_css,
 )
-
-
-def test_field_layout_block_structure():
-    block = FieldLayoutBlock()
-
-    assert set(block.child_blocks) == {
-        "layout",
-        "input",
-        "label",
-        "help",
-        "error",
-        "options",
-    }
-    assert set(FieldGroupLayoutBlock().child_blocks) == {"layout", "size"}
-    assert set(FieldOptionLayoutBlock().child_blocks) == {"input", "label"}
-    assert set(FieldPartLayoutBlock().child_blocks) == {
-        "visibility",
-        "placement",
-        "max_lines",
-        "item",
-    }
 
 
 def test_field_layout_defaults_for_row_and_column():

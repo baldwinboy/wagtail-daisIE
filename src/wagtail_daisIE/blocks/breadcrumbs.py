@@ -85,13 +85,17 @@ class BreadcrumbsBlock(ThemedTypographyBlock):
     def _auto_crumbs(self, value, parent_context, context):
         from wagtail.models import Page
 
+        from ..detail_pages.models import GeneratedPagesIndexPage
+
         default_icon = value.get("icon")
         home_icon = value.get("home_icon") or default_icon
 
         page = parent_context.get("page") or parent_context.get("self")
         if page is not None and getattr(page, "depth", 0) > 2:
             ancestors = list(
-                Page.objects.ancestor_of(page, inclusive=True).filter(depth__gt=1)
+                Page.objects.ancestor_of(page, inclusive=True)
+                .filter(depth__gt=1)
+                .not_type(GeneratedPagesIndexPage)
             )
             last = len(ancestors) - 1
             return [

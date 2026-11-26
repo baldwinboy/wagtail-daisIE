@@ -20,6 +20,8 @@ Provided by the required `wagtail_daisIE.menus` app.
 | `item_design` | One-item stream of `MenuItemDesignBlock`: defaults for every top-level **item**. |
 | `sticky` | Sticky navbar. |
 | `body` | `MenuItemStreamBlock` — the menu items. |
+| `main_container_design` | Styling for the container wrapping main menu items when `layout` is `navbar`. |
+| `end_container_design` | Styling for the container wrapping items at the end of the menu when `layout` is `navbar`. |
 
 `get_theme()` returns `menu_theme` or the default theme. `get_menu_design_css()`/
 `get_menu_design_style()` describe the container; `get_item_css()`/

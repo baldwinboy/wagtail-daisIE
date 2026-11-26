@@ -24,10 +24,12 @@ class ResponsiveOverrideBlock(DaisieStructBlock):
     breakpoint = blocks.ChoiceBlock(
         choices=RESPONSIVE_BREAKPOINTS,
         default="md",
+        required=False,
         label=_("Breakpoint"),
     )
     value = blocks.ChoiceBlock(
         choices=RESPONSIVE_VALUE_CHOICES,
+        required=False,
         label=_("Utility"),
         widget=DaisyUIResponsiveUtilityWidget(),
     )
@@ -35,6 +37,12 @@ class ResponsiveOverrideBlock(DaisieStructBlock):
     class Meta:
         icon = "sliders"
         label = _("Design")
+
+    def clean(self, value):
+        value = super().clean(value)
+        if not value.get("value"):
+            return {}
+        return value
 
 
 def responsive_overrides():

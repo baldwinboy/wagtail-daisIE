@@ -26,8 +26,11 @@
         </ul>
       </details>
     </div>
-    <div class="navbar-center hidden lg:flex">{% include "wagtail_daisIE/blocks/megamenu.html" with megamenu_extra="flex items-center gap-6" %}</div>
-    <div class="navbar-end gap-2">
+    <div class="navbar-center hidden lg:flex">
+      {% include "wagtail_daisIE/blocks/megamenu.html" with megamenu_extra=main_container_design_css menu_design_style=main_container_design_style is_nested=True %}
+    </div>
+    <div class="navbar-end {{ end_container_design_css }}"
+         {% if end_container_design_style %} style="{{ end_container_design_style }}"{% endif %}>
       {% for item in menu_items %}
         {% if item.block_type == "search" %}
           {% include_block item %}

@@ -8,7 +8,8 @@ Each story records:
 - **Acceptance criteria** — testable conditions for “done”.
 - **Expected file changes** — likely files; add/remove as implementation proves necessary.
 - **Blocking stories** — must complete first.
-- **Current status** — `Ready`, `Blocked`, or `Not started`.
+- **Current status** — `Ready`, `Blocked`, `Not started`, `In progress`,
+  `In review` or `Done`.
 
 Status legend:
 
@@ -27,6 +28,27 @@ Status legend:
 - [ ] Relevant help guide and repository docs updated.
 - [ ] No debug code, dead code, `print`, or commented-out blocks.
 - [ ] Claims about behaviour are evidenced by tests or handover output.
+
+## Completed prerequisite epics
+
+These epics are complete and are no longer expanded below. Their full story
+definitions remain available in git history. Later stories may still name them
+as prerequisites; a completed prerequisite does not block new work.
+
+| ID range | Epic | Status |
+|---|---|---|
+| DI-1..DI-7 | Design inheritance and menu isolation | Done |
+| AB-1..AB-4 | Action button behaviour | Done |
+| AF-1..AF-5 | Action form behaviour and presets | Done |
+| FL-1..FL-6 | Form field layout management | Done |
+| TS-1..TS-2 | Toggles and switches | Done |
+| TAB-1..TAB-2 | Tab-safe layout capability | Done |
+| FT-1 | Feed display titles | Done |
+| AR-1..AR-2 | Link-destination audience redirects | Done |
+| UI-1..UI-5 | Context model admin performance | Done |
+| FD-1..FD-4 | Feed rendering and filtering performance | Done |
+| CH-1..CH-6 | Correctness hardening | Done |
+| CR-1..CR-2 | Campaign recipients and unsubscribe context | Done |
 
 ---
 
@@ -57,9 +79,9 @@ including dialogs, alerts and clickable cards.
 - `src/wagtail_daisIE/templates/wagtail_daisIE/help/pages/action-buttons.html`
 - `tests/core/test_help.py`
 
-**Blocking stories:** DI-5, AB-1, AB-2, AB-3, AB-4.
+**Blocking stories:** none. DI-5 and AB-1..AB-4 are complete.
 
-**Current status:** Not started — **Blocked by DI-5, AB-1, AB-2, AB-3, AB-4**.
+**Current status:** **Ready**.
 
 ---
 
@@ -86,9 +108,9 @@ fields, overrides and submission behaviours.
 - `src/wagtail_daisIE/templates/wagtail_daisIE/help/pages/action-forms.html`
 - `tests/core/test_help.py`
 
-**Blocking stories:** DI-6, AB-1, AB-3, AF-1, AF-2, AF-3, AF-4, AF-5, FL-6.
+**Blocking stories:** none. DI-6, AB, AF and FL prerequisites are complete.
 
-**Current status:** Not started — **Blocked by the action-form and field-layout implementation stories**.
+**Current status:** **Ready**.
 
 ---
 
@@ -115,9 +137,9 @@ field and when to use it as a visibility controller.
 - `src/wagtail_daisIE/templates/wagtail_daisIE/help/pages/toggles.html`
 - `tests/core/test_help.py`
 
-**Blocking stories:** AF-4, FL-2, TS-1, TS-2.
+**Blocking stories:** none. AF-4, FL-2 and TS prerequisites are complete.
 
-**Current status:** Not started — **Blocked by AF-4, FL-2, TS-1, TS-2**.
+**Current status:** **Ready**.
 
 ---
 
@@ -143,9 +165,9 @@ visibility-switch system.
 - `src/wagtail_daisIE/templates/wagtail_daisIE/help/pages/switches.html`
 - `tests/core/test_help.py`
 
-**Blocking stories:** TS-1, TS-2.
+**Blocking stories:** none. TS-1 and TS-2 are complete.
 
-**Current status:** Not started — **Blocked by TS-1, TS-2**.
+**Current status:** **Ready**.
 
 ---
 
@@ -251,9 +273,10 @@ single checkbox, a group of checkboxes, radio options and any other field.
 - `src/wagtail_daisIE/templates/wagtail_daisIE/help/pages/form-field-layout.html`
 - `tests/core/test_help.py`
 
-**Blocking stories:** FL-2, FL-3, FL-4, FL-5, FL-6.
+**Blocking stories:** AG-3, AG-5. The FL prerequisites are complete, but the
+layout guide must not document the inert choice-options control.
 
-**Current status:** Not started — **Blocked by FL-2..FL-6**.
+**Current status:** Not started — **Blocked by AG-3 and AG-5**.
 
 ---
 
@@ -281,15 +304,15 @@ component behaviour and guide pages.
 **Expected file changes:**
 - The documentation files listed above.
 
-**Blocking stories:** all implementation stories that change behaviour.
+**Blocking stories:** HG-1..HG-7, AG-5..AG-7, RF-2..RF-8, DC-1, DC-2, DC-4,
+DC-5.
 
-**Current status:** Not started — **Blocked by implementation**.
+**Current status:** Not started — **Blocked by the guide and implementation
+cleanup stories above**.
 
 ---
 
-# Epic 2 — Verification
-
-# Epic 3 — Bakery demo content parity
+# Epic 2 — Bakery demo content parity
 
 **Outcome:** the demo seed mirrors the real `~/bakerydemo` page tree and content
 using only existing `wagtail-daisIE` components, applies the agreed page-body
@@ -324,18 +347,18 @@ user-controlled theme.
 
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
-| DP-1 | Expand bakery fixture and media | Ready | — |
-| DP-2 | Add standard Contact form and bread metadata | Ready | — |
-| DP-3 | Refactor loader to native blocks and idempotent upserts | Blocked | DP-1, DP-2 |
-| DP-4 | Seed Home, navigation, footer and site identity | Blocked | DP-3 |
-| DP-5 | Seed Breads index and detail pages | Blocked | DP-3 |
-| DP-6 | Seed Blog index and posts with full content | Blocked | DP-3 |
-| DP-7 | Seed Locations index and detail pages | Blocked | DP-3 |
-| DP-8 | Seed Recipes index and detail pages | Blocked | DP-3 |
-| DP-9 | Seed Gallery, About and Contact Us | Blocked | DP-3 |
-| DP-10 | Apply body column layout and body-driven templates | Blocked | DP-4..DP-9 |
-| DP-11 | Unify user-controlled theme across Wagtail and allauth | Blocked | DP-3 |
-| DP-12 | Add demo parity tests and documentation | Blocked | DP-10, DP-11 |
+| DP-1 | Expand bakery fixture and media | In review | — |
+| DP-2 | Add standard Contact form and bread metadata | In review | — |
+| DP-3 | Refactor loader to native blocks and idempotent upserts | In review | DP-1, DP-2 |
+| DP-4 | Seed Home, navigation, footer and site identity | In review | DP-3 |
+| DP-5 | Seed Breads index and detail pages | In review | DP-3 |
+| DP-6 | Seed Blog index and posts with full content | In review | DP-3 |
+| DP-7 | Seed Locations index and detail pages | In review | DP-3 |
+| DP-8 | Seed Recipes index and detail pages | In review | DP-3 |
+| DP-9 | Seed Gallery, About and Contact Us | In review | DP-3 |
+| DP-10 | Apply body column layout and body-driven templates | In review | DP-4..DP-9 |
+| DP-11 | Unify user-controlled theme across Wagtail and allauth | Done | DP-3 |
+| DP-12 | Add demo parity tests and documentation | Ready | DP-10 verification |
 | DP-13 | Verify and hand over demo parity | Blocked | DP-12 |
 
 ---
@@ -381,7 +404,8 @@ without depending on `~/bakerydemo` at runtime.
 
 **Blocking stories:** none.
 
-**Current status:** Ready.
+**Current status:** **In review** — implementation is present in the demo
+fixture/loader; verification lands in DP-12/DP-13.
 
 ---
 
@@ -422,7 +446,8 @@ introduction or image fields.
 
 **Blocking stories:** none.
 
-**Current status:** Ready.
+**Current status:** **In review** — implementation is present; verification
+lands in DP-12/DP-13.
 
 ---
 
@@ -468,7 +493,8 @@ loads without a destructive reset.
 
 **Blocking stories:** DP-1, DP-2.
 
-**Current status:** Blocked by DP-1 and DP-2.
+**Current status:** **In review** — the loader refactor is present; verification
+lands in DP-12/DP-13.
 
 ---
 
@@ -506,7 +532,8 @@ match the bakery reference, so that the site reads as the same demo.
 
 **Blocking stories:** DP-3.
 
-**Current status:** Blocked by DP-3.
+**Current status:** **In review** — implementation is present; verification
+lands in DP-12/DP-13.
 
 ---
 
@@ -543,7 +570,8 @@ the bakery reference, including list metadata and detail metadata.
 
 **Blocking stories:** DP-3.
 
-**Current status:** Blocked by DP-3.
+**Current status:** **In review** — implementation is present; verification
+lands in DP-12/DP-13.
 
 ---
 
@@ -580,7 +608,8 @@ reference, including full post bodies, authors and tags.
 
 **Blocking stories:** DP-3.
 
-**Current status:** Blocked by DP-3.
+**Current status:** **In review** — implementation is present; verification
+lands in DP-12/DP-13.
 
 ---
 
@@ -615,7 +644,8 @@ match the bakery reference, including address and opening hours.
 
 **Blocking stories:** DP-3.
 
-**Current status:** Blocked by DP-3.
+**Current status:** **In review** — implementation is present; verification
+lands in DP-12/DP-13.
 
 ---
 
@@ -652,7 +682,8 @@ the bakery reference, including converted recipe content.
 
 **Blocking stories:** DP-3.
 
-**Current status:** Blocked by DP-3.
+**Current status:** **In review** — implementation is present; verification
+lands in DP-12/DP-13.
 
 ---
 
@@ -696,7 +727,8 @@ match the bakery reference using daisIE components and a standard form page.
 
 **Blocking stories:** DP-3.
 
-**Current status:** Blocked by DP-3.
+**Current status:** **In review** — implementation is present; verification
+lands in DP-12/DP-13.
 
 ---
 
@@ -744,7 +776,8 @@ contract.
 
 **Blocking stories:** DP-4, DP-5, DP-6, DP-7, DP-8, DP-9.
 
-**Current status:** Blocked by DP-4..DP-9.
+**Current status:** **In review** — implementation is present; verification
+lands in DP-12/DP-13.
 
 ---
 
@@ -831,9 +864,10 @@ reference site.
 - `demo/fixtures/README.md`
 - `docs/` only where behaviour documentation changes
 
-**Blocking stories:** DP-10, DP-11.
+**Blocking stories:** DP-10 verification. DP-11 is complete.
 
-**Current status:** Blocked by DP-10 and DP-11.
+**Current status:** **Ready** — implementation is present; add parity tests and
+docs, then record evidence.
 
 ---
 
@@ -865,11 +899,11 @@ through the repository handover path.
 
 **Blocking stories:** DP-12.
 
-**Current status:** Blocked by DP-12.
+**Current status:** **Blocked by DP-12**.
 
 ---
 
-# Epic 4 — Close acceptance gaps in completed stories
+# Epic 3 — Close acceptance gaps in completed stories
 
 **Outcome:** UI-3, UI-4, UI-5, FL-1, FL-3, FL-4, TS-2 and the UI-1/FD-4
 evidence match their roadmap acceptance criteria exactly.
@@ -1113,7 +1147,7 @@ restrict the help panel as promised.
 
 ---
 
-# Epic 5 — Refactor for DRY, SOLID and KISS
+# Epic 4 — Refactor for DRY, SOLID and KISS
 
 **Outcome:** feed rendering, filter selection, field layout and action helpers
 each have one implementation, without changing observable behaviour.
@@ -1122,14 +1156,14 @@ each have one implementation, without changing observable behaviour.
 
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
-| RF-1 | Decompose `render_feed` into pagination, filter, order and render stages | Blocked | CH-1 |
+| RF-1 | Decompose `render_feed` into pagination, filter, order and render stages | Ready | — |
 | RF-2 | Centralise filter-selection iteration and choice normalisation | Ready | — |
 | RF-3 | Centralise button-appearance and stream-value helpers | Ready | — |
 | RF-4 | Collapse field-layout mixins and repeated declarations | Blocked | AG-5 |
-| RF-5 | Deduplicate action button/form helpers and naming | Blocked | CH-2 |
+| RF-5 | Deduplicate action button/form helpers and naming | Ready | — |
 | RF-6 | Deduplicate item rendering and form field accessors | Ready | — |
 | RF-7 | Stabilise PaletteStreamBlock child resolution | Ready | — |
-| RF-8 | Remove duck-typing, private reach-throughs and `clean()` side effects | Blocked | CH-5 |
+| RF-8 | Remove duck-typing, private reach-throughs and `clean()` side effects | Ready | — |
 
 ---
 
@@ -1159,9 +1193,9 @@ readable and testable in isolation.
 - `src/wagtail_daisIE/dynamic/feeds.py`
 - `tests/feeds/test_data_components.py`
 
-**Blocking stories:** CH-1.
+**Blocking stories:** none. CH-1 is complete.
 
-**Current status:** **Blocked by CH-1**.
+**Current status:** **Ready**.
 
 ---
 
@@ -1296,9 +1330,9 @@ one confirmation, URL and appearance implementation.
 - `src/wagtail_daisIE/blocks/link.py`
 - `tests/dynamic/test_action_blocks.py`
 
-**Blocking stories:** CH-2.
+**Blocking stories:** none. CH-2 is complete.
 
-**Current status:** **Blocked by CH-2**.
+**Current status:** **Ready**.
 
 ---
 
@@ -1391,13 +1425,13 @@ explicit.
 - `tests/feeds/test_data_components.py`
 - `tests/dynamic/test_action_blocks.py`
 
-**Blocking stories:** CH-5.
+**Blocking stories:** none. CH-5 is complete.
 
-**Current status:** **Blocked by CH-5**.
+**Current status:** **Ready**.
 
 ---
 
-# Epic 6 — Remove dead and unreachable code
+# Epic 5 — Remove dead and unreachable code
 
 **Outcome:** no maintained symbol, setting or template is unreachable, and no
 documented helper lacks a consumer or documentation.
@@ -1598,7 +1632,7 @@ documented and tested, or removed.
 
 ---
 
-# Epic 7 — Test suite hygiene
+# Epic 6 — Test suite hygiene
 
 **Outcome:** the suite keeps only tests that guard package-maintained
 complexity, shares fixtures, and produces trustworthy signals.
@@ -1611,7 +1645,7 @@ complexity, shares fixtures, and produces trustworthy signals.
 | TH-2 | Remove low-value upstream and absence guards | Ready | — |
 | TH-3 | Consolidate shared fixtures and helpers | Ready | — |
 | TH-4 | Speed up demo loader tests | Ready | — |
-| TH-5 | Cover untested complex branches | Blocked | CH-1, CH-6, AG-1 |
+| TH-5 | Cover untested complex branches | Blocked | AG-1 |
 
 ---
 
@@ -1772,13 +1806,13 @@ tested.
 - `tests/feeds/test_data_components.py`
 - `tests/dynamic/test_dynamic_context_models.py`
 
-**Blocking stories:** CH-1, CH-6, AG-1.
+**Blocking stories:** AG-1. CH-1 and CH-6 are complete.
 
-**Current status:** **Blocked by CH-1, CH-6 and AG-1**.
+**Current status:** **Blocked by AG-1**.
 
 ---
 
-# Epic 8 — Roadmap and documentation reconciliation
+# Epic 7 — Roadmap and documentation reconciliation
 
 **Outcome:** the roadmap and docs describe exactly what exists, and generated
 assets are committed deliberately.
@@ -1787,7 +1821,7 @@ assets are committed deliberately.
 
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
-| RM-1 | Reconcile roadmap statuses, checkboxes and acceptance wording | Blocked | Epics 15–19 |
+| RM-1 | Reconcile roadmap statuses, checkboxes and acceptance wording | In review | — |
 | RM-2 | Reconcile docs with implemented behaviour | Blocked | AG-5, AG-6, AG-7, DC-2, DC-4, DC-5 |
 | RM-3 | Keep the generated base stylesheet in sync | Ready | — |
 
@@ -1799,28 +1833,32 @@ assets are committed deliberately.
 glance.
 
 **Required task:**
-- Check the acceptance boxes for FT-1, AR-1 (or mark superseded), UI-1…UI-5 and
-  FD-1…FD-4.
+- Keep the completed prerequisite summary accurate; do not restore full
+  definitions for completed epics unless a behaviour must be re-opened.
 - Update FL-1 to reflect the removed `options` control.
 - Update UI-4 to the implemented search limit.
 - Update TS-2 to reflect the surfaced `logic_label`.
-- Add the new epics to `V-1`’s blocking list and acceptance criteria.
+- Add every active epic and release-readiness story to `V-1` and `REL-1`.
 - Check the shared definition-of-done items actually satisfied.
-- Record the new stories’ evidence as they complete.
+- Record each story’s evidence as it completes.
+- Remove stale references to epics that no longer exist.
 
 **Acceptance criteria:**
 - [ ] No Done story has unchecked acceptance without an explicit superseded
       note.
 - [ ] Acceptance wording matches code.
-- [ ] `V-1` lists every new story and covers the new behaviours.
+- [ ] `V-1` and `REL-1` list every active story and cover the new behaviours.
 - [ ] The definition-of-done checklist reflects real verification.
+- [ ] No blocking reference points at an undefined story or epic.
 
 **Expected file changes:**
 - `ROADMAP.md`
 
-**Blocking stories:** all stories in Epics 15–19.
+**Blocking stories:** none. This reconciliation is completed alongside the
+active epics.
 
-**Current status:** **Blocked by Epics 15–19**.
+**Current status:** **In review** — structural cleanup is in this pass;
+per-story evidence is updated as stories close.
 
 ---
 
@@ -1893,17 +1931,242 @@ intentional, not an accidental working-tree change.
 
 ---
 
-## Dependency order for the new epics
+# Epic 8 — Release readiness and downstream contracts
 
-1. **CH-1…CH-6** first: they fix behaviour before refactoring.
-2. **RF-2** and **RF-3** can run in parallel with CH work; **RF-1** follows CH-1.
-3. **RF-4** follows **AG-5**; **RF-5** follows **CH-2**; **RF-8** follows **CH-5**.
-4. **DC-1**, **DC-2**, **DC-4** are independent; **DC-3** follows **RF-2**;
-   **DC-5** last among cleanup.
-5. **AG-1…AG-7** can run alongside Epics 15 and 17; **AG-3** follows **AG-5**.
-6. **TH-1…TH-4** are independent; **TH-5** follows **CH-1**, **CH-6**, **AG-1**.
-7. **RM-1** and **RM-2** last; **RM-3** any time.
-8. **V-1** remains last and must list all new stories.
+**Outcome:** the JIT/feed/campaign work is released against a documented public
+contract, and downstream consumers are not forced to use an absolute checkout or
+an undocumented internal API.
+
+## Status overview
+
+| ID | Story | Status | Blocked by |
+|---|---|---|---|
+| JIT-1 | Publish a stable server-side JIT compilation API | Ready | — |
+| JIT-2 | Define the JIT cache and single-flight contract | Blocked | JIT-1 |
+| FM-1 | Fail form submissions when instance creation/update fails | Ready | — |
+| NOTIF-1 | Document or implement explicit campaign recipient selection | Ready | — |
+| AUD-1 | Define conditional audience-denial policy | Ready | — |
+| REL-1 | Cut the release consumed by `neuromancers_network` | Blocked | V-1 |
+
+---
+
+## JIT-1 — Publish a stable server-side JIT compilation API
+
+**User story:** As a downstream maintainer, I want a documented server-side
+HTML-to-CSS entry point so I can freeze self-contained pages without importing
+internal helpers.
+
+**Required task:**
+- Expose one public helper such as
+  `compile_css_for_html(html, *, theme=None) -> str`, or document the supported
+  composition of `extract_class_names()`, `build_input_stylesheet()` and
+  `compile_input_stylesheet()`.
+- Include theme variables in the returned CSS.
+- Enforce the configured timeout and maximum CSS size.
+- Never return partial CSS on failure.
+- Document browser JIT vs server-side snapshot compilation.
+- Add tests for HTML input, theme inclusion, size/timeout failures and stable
+  output.
+
+**Acceptance criteria:**
+- [ ] A downstream project can compile a complete HTML document without importing
+      private symbols.
+- [ ] The API is covered by tests and docs.
+- [ ] Failure modes are explicit and do not return partial CSS.
+- [ ] `neuromancers_network` BOOT-3 can be implemented as a thin adapter.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/tailwindcss/__init__.py`
+- `src/wagtail_daisIE/tailwindcss/compiler.py`
+- `tests/core/test_tailwind_compiler.py`
+- `docs/assets.md`
+- `README.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## JIT-2 — Define the JIT cache and single-flight contract
+
+**User story:** As a downstream maintainer, I want to know whether the package or
+the project owns duplicate-compile prevention.
+
+**Required task:**
+- Decide whether upstream owns a single-flight cache wrapper around
+  `compile_input_stylesheet()`.
+- If upstream owns it, expose a cache-or-compile entry point with a documented
+  cache key.
+- If projects own it, document the supported pattern and required cache key
+  inputs, including theme and renderer version.
+- Add tests for cache hit, miss and concurrent compile behaviour.
+
+**Acceptance criteria:**
+- [ ] The cache/single-flight ownership boundary is documented.
+- [ ] `neuromancers_network` OPT-5 can be implemented without a second
+      undocumented caching layer.
+- [ ] A concurrent compile cannot silently spawn unbounded work.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/tailwindcss/artifacts.py`
+- `src/wagtail_daisIE/tailwindcss/orchestration.py`
+- `tests/core/test_tailwind_artifacts.py`
+- `docs/assets.md`
+
+**Blocking stories:** JIT-1.
+
+**Current status:** **Blocked by JIT-1**.
+
+---
+
+## FM-1 — Fail form submissions when instance creation/update fails
+
+**User story:** As a form owner, I want instance creation failures to re-render
+with an error rather than showing a false success page.
+
+**Required task:**
+- In `DaisieFormPage.create_instance_from_submission()` and
+  `update_instance_from_submission()`, stop catching broad exceptions and
+  returning `None`.
+- Raise `FormSubmissionError` or a field/non-field validation error so
+  `process_form_submission()` rolls back the `FormSubmission`.
+- Narrow the `_model_field()` and approval-field exception handling.
+- Add create and edit failure regression tests.
+
+**Acceptance criteria:**
+- [ ] A failed instance save does not leave a successful `FormSubmission`.
+- [ ] The user sees a form error, not a success page.
+- [ ] Unexpected programming errors are not swallowed.
+- [ ] Create and edit paths are covered by tests.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/forms/models.py`
+- `tests/forms/test_form_pages.py`
+- `docs/forms.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## NOTIF-1 — Document or implement explicit campaign recipient selection
+
+**User story:** As a downstream maintainer, I want to know how to target one
+user, several users, one or many audiences, and all users.
+
+**Required task:**
+- Document whether one user / many users / all users must be modelled as manual
+  or rule audiences.
+- If that is not sufficient, add explicit recipient selection to
+  `EmailCampaign`.
+- Keep delivery idempotent and logged.
+- Update the unsubscribe-context docs for each recipient shape.
+
+**Acceptance criteria:**
+- [ ] The intended representation for one user, many users and all users is
+      documented.
+- [ ] `neuromancers_network` EMAIL-1 does not depend on an undocumented
+      workaround.
+- [ ] Tests cover each recipient mode.
+- [ ] The project dependency reference to `NR-1` is replaced by the completed
+      `CR-1`/`CR-2` stories.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/notifications/models.py`
+- `src/wagtail_daisIE/notifications/campaigns.py`
+- `tests/notifications/test_notification_campaigns.py`
+- `docs/notifications.md`
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## AUD-1 — Define conditional audience-denial policy
+
+**User story:** As a downstream maintainer, I want one supported way to send
+anonymous users to login and signed-in denied users to a dashboard.
+
+**Required task:**
+- Document the supported project-level mixin/override for conditional denial.
+- Or add an upstream hook that receives the request and page and returns the
+  denial response.
+- Cover anonymous, authenticated non-peer and approved-peer cases.
+- Keep the existing single-destination field working.
+
+**Acceptance criteria:**
+- [ ] The supported pattern is documented with a working example.
+- [ ] `neuromancers_network` PEER-8 does not need to invent an undocumented
+      override.
+- [ ] Existing audience-denied tests remain valid.
+- [ ] Redirect/403/404 policies still behave correctly.
+
+**Expected file changes:**
+- `src/wagtail_daisIE/base_blocks/audience.py`
+- `docs/visibility.md`
+- `tests/core/test_page_audience.py` if behaviour changes
+
+**Blocking stories:** none.
+
+**Current status:** **Ready**.
+
+---
+
+## REL-1 — Cut the release consumed by `neuromancers_network`
+
+**User story:** As a downstream maintainer, I want a tagged release so I can
+remove the absolute local checkout and Docker workaround.
+
+**Required task:**
+- Merge the current JIT/feed/campaign/demo-parity branch.
+- Run the full verification handover.
+- Update `CHANGELOG.md`, package version and release notes through the
+  release-please flow.
+- Tag and publish the release.
+- Record the exact version and required consumer migration notes.
+
+**Acceptance criteria:**
+- [ ] `just lint`, `just test` and demo migration checks pass.
+- [ ] The release contains JIT, `Feed.title`, `django-filter`, campaign
+      multi-audience/unsubscribe support and the bakery parity changes.
+- [ ] The release notes call out breaking changes and required consumer updates.
+- [ ] `neuromancers_network` can pin the release instead of a local path.
+- [ ] The packaged version is greater than `3.7.2`.
+
+**Expected file changes:**
+- `CHANGELOG.md`
+- `pyproject.toml`
+- release tag
+- release notes
+
+**Blocking stories:** V-1.
+
+**Current status:** **Blocked by V-1**.
+
+---
+
+## Dependency order for the active epics
+
+1. Completed prerequisite epics are done; do not re-open them without a
+   regression.
+2. **AG-5** first among the acceptance gaps; **AG-3** and **RF-4** follow it.
+3. **AG-1**, **AG-2**, **AG-4**, **AG-6** and **AG-7** can run in parallel.
+4. **RF-1**, **RF-2**, **RF-3**, **RF-5**, **RF-6**, **RF-7** and **RF-8** can
+   run once their named prerequisites are complete; **RF-2** before **DC-3**.
+5. **DC-1**, **DC-2**, **DC-4** are independent; **DC-5** last among cleanup.
+6. **TH-1…TH-4** are independent; **TH-5** follows **AG-1**.
+7. **DP-12** follows the implementation review of DP-1..DP-10; **DP-13**
+   follows DP-12.
+8. **JIT-1**, **FM-1**, **NOTIF-1** and **AUD-1** can run alongside the
+   acceptance/refactor work; **JIT-2** follows **JIT-1**.
+9. **HG-1..HG-7** follow the behaviour they document; **HG-8** follows the
+   guide and implementation cleanup.
+10. **RM-1** is an ongoing reconciliation; **RM-2** follows AG/DC/HG; **RM-3**
+    can run at any time.
+11. **V-1** is the full verification gate; **REL-1** follows V-1.
 
 ## V-1 — Full verification and handover
 
@@ -1947,43 +2210,41 @@ safe.
 - [ ] Tautological and duplicate tests are removed.
 - [ ] FL-1, FL-3, FL-4, TS-2, UI-1, UI-3, UI-4, UI-5 and FD-4 acceptance is
       fully checked.
+- [ ] The server-side JIT compile API and cache/single-flight contract are
+      documented and tested.
+- [ ] Form instance creation/update failures cannot produce a success page or an
+      orphaned `FormSubmission`.
+- [ ] Campaign recipient modes and conditional audience denial are documented
+      with tests or a supported consumer contract.
 - [ ] Roadmap and docs match implemented behaviour.
 - [ ] The committed base stylesheet matches the build output.
 
 **Expected file changes:** none (verification only), unless fixes are required.
 
-**Blocking stories:** DI-1..DI-7, AB-1..AB-4, AF-1..AF-5, FL-1..FL-6,
-TS-1..TS-2, HG-1..HG-8, TAB-1, TAB-2, FT-1, AR-1, AR-2,
-UI-1..UI-5, FD-1..FD-4, CH-1..CH-6, AG-1..AG-7, RF-1..RF-8,
-DC-1..DC-5, TH-1..TH-5, RM-1..RM-3.
+**Blocking stories:** HG-1..HG-8, DP-12, DP-13, AG-1..AG-7,
+RF-1..RF-8, DC-1..DC-5, TH-1..TH-5, JIT-1, JIT-2, FM-1, NOTIF-1,
+AUD-1, RM-2, RM-3.
 
-**Current status:** Not started — **Blocked by all stories**.
+**Current status:** Not started — **Blocked by the active stories above;
+completed prerequisite epics are not blockers**.
 
 ---
 
 ## Summary dependency order
 
-1. **DI-1** is the foundation for all inheritance and field-layout stories.
-2. **AF-1 / AB-1 / FL-1** can start in parallel with DI-1.
-3. **DI-2..DI-7** proceed once DI-1 is done.
-4. **AB-2..AB-4** and **AF-2..AF-5** proceed after their bases.
-5. **FL-2** follows FL-1 and AF-4; **FL-3** follows FL-2; **FL-4** follows FL-1;
-   **FL-5** follows FL-1/FL-3/FL-4; **FL-6** follows AF-2/FL-2/FL-3.
-6. **TS-1/TS-2** proceed after DI-1 and AF-4.
-7. **HG-1..HG-4** are written only after the corresponding behaviour is final.
-8. **HG-7** (field layout guide) follows FL-2..FL-6; **HG-5/HG-6** follow the
-   guide pages; **HG-8** follows implementation.
-9. **TAB-1**, **FT-1** and **AR-1** can start in parallel with the existing ready stories.
-10. **TAB-2** follows **TAB-1**.
-11. **AR-2** follows **AR-1** and the migration-exception approval.
-12. **UI-1** is the shared query/search foundation; **UI-2** follows UI-1.
-13. **UI-3** follows UI-1/UI-2; **UI-4** follows UI-1/UI-3;
-    **UI-5** follows UI-2.
-14. **FD-1** follows UI-1; **FD-2** follows FD-1; **FD-3** follows UI-1/FD-2;
-    **FD-4** follows FD-1/FD-3.
-15. **Epics 15–20** (correctness, acceptance gaps, refactors, dead code, test
-    hygiene and reconciliation) run after the existing implementation epics;
-    see their dependency order at the end of the roadmap.
-16. **V-1** last.
+1. **Completed prerequisite epics** are done and do not block new work.
+2. **AG-5** first; **AG-3** and **RF-4** follow it.
+3. **AG-1**, **AG-2**, **AG-4**, **AG-6**, **AG-7** and **RF-1..RF-8** can run
+   in parallel except where a named blocker remains.
+4. **DC-1**, **DC-2**, **DC-4** are independent; **DC-3** follows **RF-2**;
+   **DC-5** follows the other cleanup work.
+5. **TH-1..TH-4** are independent; **TH-5** follows **AG-1**.
+6. **DP-12** follows the DP-1..DP-10 review; **DP-13** follows **DP-12**.
+7. **JIT-1**, **FM-1**, **NOTIF-1** and **AUD-1** can run in parallel;
+   **JIT-2** follows **JIT-1**.
+8. **HG-1..HG-4** follow their completed prerequisites; **HG-5/HG-6** follow
+   **HG-1..HG-4/HG-7**; **HG-8** follows the guide and cleanup work.
+9. **RM-1** is ongoing; **RM-2** follows AG/DC/HG; **RM-3** can run any time.
+10. **V-1** is last; **REL-1** follows V-1.
 
 ---

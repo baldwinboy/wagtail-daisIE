@@ -91,6 +91,12 @@ class Recipe(ClusterableModel):
             for n in self.recipe_person_relationship.select_related("person")
         ]
 
+    def get_absolute_url(self):
+        page = self.detail_pages.filter(live=True).first()
+        if page is not None:
+            return page.get_url()
+        return f"/recipes/#recipe-{self.pk}"
+
 
 class RecipesIndexPage(DetailIndexPageMixin):
     introduction = models.TextField(help_text="Text to describe the page", blank=True)

@@ -60,7 +60,10 @@ Each entry supports:
 | `select_related` / `prefetch_related` | Eager loading for url-sourced lookups. |
 | `queryset` | Optional dotted callable (or callable) `(request, page) -> QuerySet` used by data blocks to scope/filter rows (e.g. live posts for the blog feed). |
 | `filters` | Optional typed filters for feeds (choice — optionally `multi`/`autocomplete` — boolean, date, date range, number range, search, sort; plus a `query` callable for custom lookups) — see [data-components.md](data-components.md#filtering). |
-| `fields` | Optional allow-list used by the help panel. |
+| `fields` | Optional allow-list for `field_docs()` and `help_fields()`. Use `"url"` to keep the synthetic URL expression for URL-sourced models. Unknown field names are logged and ignored. |
+
+An empty `fields` list keeps the current full-field behaviour. A non-empty list
+restricts both the model-field documentation and the help-panel field list.
 
 The configured values are resolved at render time and injected into the page
 context. Blocks render with their own context, so `wagtail_daisIE` copies the

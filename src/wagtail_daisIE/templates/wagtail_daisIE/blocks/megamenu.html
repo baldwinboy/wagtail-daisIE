@@ -36,7 +36,7 @@
           </ul>
         {% endwith %}
       </div>
-    {% elif item.block_type == "search" %}
+    {% elif item.block_type == "search" and is_nested %}
       {# rendered once in navbar-end #}
     {% elif item.block_type == "header" %}
       {% daisie_block_css item.value as header_css %}

@@ -65,10 +65,9 @@ DaisyUI defaults.
 
 Each field also has a **Container design** for the wrapper around the label,
 input, help text and errors, and upload fields have a separate **Upload design**
-(tray and item styling, item rendering and empty fallback). Choice fields
-(checkboxes and radio buttons) have **Choice options**: layout, wrap, grid
-columns, overflow scrolling, size and box styling around the option list. Choice
-options also expose an **Option layout** for each option's input and label.
+(tray and item styling, item rendering and empty fallback). The **Field layout** panel only arranges the input, label, help and error parts. For action forms and input blocks,
+use the Fieldset group layout or Radio group/option layout instead. For standard
+form-page fields, use the field's own Choice options section.
 
 The **Model field** selector renders only the active model's editable fields.
 Changing **Model to create** updates the options with JavaScript; without

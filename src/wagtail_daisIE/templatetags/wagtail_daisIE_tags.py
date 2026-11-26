@@ -154,6 +154,10 @@ def daisyui_menu(context, menu_name, css_class=""):
             "menu_item_style": "",
             "menu_design_css": "",
             "menu_design_style": "",
+            "main_container_design_css": "",
+            "main_container_design_style": "",
+            "end_container_design_css": "",
+            "end_container_design_style": "",
             **values,
         }
 
@@ -176,6 +180,10 @@ def daisyui_menu(context, menu_name, css_class=""):
         "menu_item_style": menu.get_item_style(),
         "menu_design_css": menu.get_menu_design_css(),
         "menu_design_style": menu.get_menu_design_style(),
+        "main_container_design_css": menu.get_main_container_design_css(),
+        "main_container_design_style": menu.get_main_container_design_style(),
+        "end_container_design_css": menu.get_end_container_design_css(),
+        "end_container_design_style": menu.get_end_container_design_style(),
         **values,
         "daisie_visibility_scope": "menu",
     }
