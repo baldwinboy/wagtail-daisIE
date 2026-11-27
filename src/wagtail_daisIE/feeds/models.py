@@ -13,7 +13,7 @@ from wagtail.fields import StreamField
 
 from ..base_blocks import ButtonAppearanceBlock, DesignBlock, LayoutBlock
 from ..base_blocks.compact import DaisieStructBlock
-from ..base_blocks.css import build_design_css
+from ..base_blocks.css import build_button_appearance_css
 from ..base_blocks.design import TypographyDesignBlock
 from ..choicelist import ChoiceList
 from ..dynamic.feeds import (
@@ -24,6 +24,7 @@ from ..dynamic.feeds import (
 )
 from ..dynamic.panels import FeedContextModelHelpPanel
 from ..dynamic.registry import get_context_model_choices, get_filter_choices
+from ..dynamic.values import stream_value
 from ..icons.blocks import IconChooserBlock
 from .blocks_data import ITEM_BLOCKS
 
@@ -398,5 +399,5 @@ class Feed(ClusterableModel):
         validate_visibility_stream(self.item, _("Feed item design"))
 
     def get_submit_css(self):
-        value = self.submit_appearance[0].value if self.submit_appearance else None
-        return build_design_css({"button_appearance": value}) or "btn"
+        value = stream_value(self.submit_appearance)
+        return build_button_appearance_css(value)

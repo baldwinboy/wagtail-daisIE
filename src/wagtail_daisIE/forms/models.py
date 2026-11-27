@@ -16,11 +16,16 @@ from wagtail.contrib.forms.panels import FormSubmissionsPanel
 from wagtail.fields import StreamField
 
 from ..base_blocks.button import ButtonAppearanceBlock
-from ..base_blocks.css import build_background_style, build_design_css
+from ..base_blocks.css import (
+    build_background_style,
+    build_button_appearance_css,
+    build_design_css,
+)
 from ..base_blocks.design import MainDesignBlock
 from ..blocks.content import ContentBlock
 from ..context import reset_current_form_context, set_current_form_context
 from ..dynamic.registry import get_context_model, get_context_model_choices
+from ..dynamic.values import stream_value
 from ..pages import StyledPageMixin
 from .blocks import FormContentBlock, duplicate_field_names, placed_field_names
 from .builder import DaisyUIFormBuilder
@@ -191,15 +196,15 @@ class DaisieFormPage(StyledPageMixin, AbstractForm):
         return "wagtail_daisIE/forms/form_page_landing.html"
 
     def get_submit_css(self):
-        value = self.submit_appearance[0].value if self.submit_appearance else None
-        return build_design_css({"button_appearance": value}) or "btn"
+        value = stream_value(self.submit_appearance)
+        return build_button_appearance_css(value)
 
     def get_form_css(self) -> str:
-        value = self.form_design[0].value if self.form_design else None
+        value = stream_value(self.form_design)
         return build_design_css(value)
 
     def get_form_style(self) -> str:
-        value = self.form_design[0].value if self.form_design else None
+        value = stream_value(self.form_design)
         return build_background_style(value)
 
     def get_placed_field_names(self):

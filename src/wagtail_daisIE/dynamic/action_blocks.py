@@ -35,6 +35,7 @@ from ..base_blocks import (
 from ..base_blocks.compact import DaisieStreamBlock, DaisieStructBlock
 from ..base_blocks.css import (
     build_background_style,
+    build_button_appearance_css,
     build_design_css,
     build_layout_item_css,
 )
@@ -58,6 +59,7 @@ from .actions import (
     get_action_choices,
     get_action_fields,
 )
+from .values import stream_value
 
 
 logger = logging.getLogger(__name__)
@@ -107,20 +109,6 @@ _CONFIRMATION_VALUE_KEYS = (
 )
 
 
-_BUTTON_STATE_KEYS = ("color", "style", "size", "behavior", "modifier")
-
-
-def _appearance_css(value, fallback):
-    """Return button appearance classes, or ``fallback`` when unconfigured."""
-    if not value:
-        return fallback
-    for state in ("normal", "hover", "active"):
-        state_value = value.get(state) or {}
-        if any(state_value.get(key) for key in _BUTTON_STATE_KEYS):
-            return build_design_css({"button_appearance": value}) or fallback
-    return fallback
-
-
 def _preset_field_value(spec):
     """Convert an action config field spec into an input block value."""
     field_type = spec.get("type")
@@ -166,20 +154,6 @@ def _apply_field_contract(spec, field_value, fields_block):
         field_value["required"] = bool(spec["required"])
 
 
-def _normalise_confirm_block(value):
-    """Map legacy ``title``/``text`` keys onto the header/body blocks."""
-    if not isinstance(value, dict):
-        return value
-    value = dict(value)
-    title = value.pop("title", None)
-    text = value.pop("text", None)
-    if title is not None and "header" not in value:
-        value["header"] = {"text": title}
-    if text is not None and "body" not in value:
-        value["body"] = {"text": text}
-    return value
-
-
 def _has_meaningful_value(value: object) -> bool:
     """Return whether any confirmation field (at any depth) is configured."""
     if isinstance(value, dict):
@@ -193,36 +167,8 @@ def _has_meaningful_value(value: object) -> bool:
 
 def _has_confirmation_value(value: object) -> bool:
     """Return whether a stream/dict confirmation carries any content."""
-    item = _first_stream_item(value)
+    item = stream_value(value)
     return isinstance(item, dict) and _has_meaningful_value(item)
-
-
-def _legacy_stream_value(value):
-    """Turn a non-empty legacy confirmation struct/dict into a stream list.
-
-    Old StructBlock values serialise empty confirmation fields as a mapping of
-    empty strings. Treat those as no confirmation so upgrades do not resurrect
-    the empty dialog/alert this change removes.
-    """
-    if isinstance(value, dict):
-        if _has_meaningful_value(value):
-            return [{"type": "item", "value": value}]
-        return []
-    return value
-
-
-def _first_stream_item(value):
-    """Return the first item value from a stream, dict, or ``None``."""
-    if not value:
-        return None
-    if isinstance(value, dict):
-        return value
-    try:
-        first = value[0]
-    except (IndexError, KeyError, TypeError):
-        return None
-    first = getattr(first, "value", first)
-    return first if hasattr(first, "get") else None
 
 
 class ActionConfirmationBlock(DaisieStructBlock):
@@ -277,14 +223,6 @@ class ActionConfirmationStreamBlock(DaisieStreamBlock):
         label = _("Confirmation alert")
         max_num = 1
 
-    def to_python(self, value):
-        return super().to_python(_legacy_stream_value(value))
-
-    def bulk_to_python(self, values):
-        return super().bulk_to_python(
-            [_legacy_stream_value(value) or [] for value in values]
-        )
-
 
 class ActionConfirmBlock(DaisieStructBlock):
     """A pre-submit confirmation dialog for destructive actions."""
@@ -313,14 +251,6 @@ class ActionConfirmBlock(DaisieStructBlock):
         label=_("Cancel button"),
     )
 
-    def to_python(self, value):
-        return super().to_python(_normalise_confirm_block(value) or {})
-
-    def bulk_to_python(self, values):
-        return super().bulk_to_python(
-            [_normalise_confirm_block(value) or {} for value in values]
-        )
-
     class Meta:
         icon = "warning"
         label = _("Confirmation dialog")
@@ -346,14 +276,6 @@ class ActionConfirmStreamBlock(DaisieStreamBlock):
         label = _("Confirmation dialog")
         max_num = 1
 
-    def to_python(self, value):
-        return super().to_python(_legacy_stream_value(value))
-
-    def bulk_to_python(self, values):
-        return super().bulk_to_python(
-            [_legacy_stream_value(value) or [] for value in values]
-        )
-
 
 class ActionButtonBlock(ButtonBlock):
     """A normal button, restricted to the fields an action needs.
@@ -373,16 +295,17 @@ class ActionButtonBlock(ButtonBlock):
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
-        confirm_value = _first_stream_item((value or {}).get("confirm")) or {}
+        confirm_stream = (value or {}).get("confirm")
+        confirm_value = stream_value(confirm_stream) or {}
         panel_design = confirm_value.get("panel_design")
         context["confirm"] = confirm_value
-        context["has_confirm"] = _has_confirmation_value(confirm_value)
+        context["has_confirmation"] = _has_confirmation_value(confirm_stream)
         context["confirm_panel_css"] = build_design_css(panel_design)
         context["confirm_panel_style"] = build_background_style(panel_design)
-        context["confirm_button_css"] = _appearance_css(
+        context["confirm_button_css"] = build_button_appearance_css(
             confirm_value.get("confirm_appearance"), "btn btn-error"
         )
-        context["cancel_button_css"] = _appearance_css(
+        context["cancel_button_css"] = build_button_appearance_css(
             confirm_value.get("cancel_appearance"), "btn"
         )
         return context
@@ -526,9 +449,45 @@ class ActionFormBlock(VisibilityMixin, DaisieStructBlock):
             ],
         )
 
+    def _normalise_field_values(self, value):
+        """Apply configured names/required values; validation lives in clean().
+
+        Sparse struct values can omit a child key entirely (for example
+        ``required`` on a select). Wagtail's ``StructBlock.clean`` indexes
+        ``value.items()`` against ``child_blocks``, so every declared name is
+        restored here before validation.
+        """
+        configured = {}
+        for spec in get_action_fields(value.get("action", "")):
+            if not isinstance(spec, dict):
+                continue
+            name = str(spec.get("name") or "").strip()
+            if name:
+                configured[name] = spec
+        fields_block = self.child_blocks["fields"]
+        for field in value.get("fields") or []:
+            field_value = getattr(field, "value", field)
+            name = _field_name(field)
+            if name in configured:
+                _apply_field_contract(configured[name], field_value, fields_block)
+            elif name:
+                field_value["name"] = name
+            # Restore keys omitted by sparse storage so clean() can index them.
+            child = fields_block.child_blocks.get(_field_type(field))
+            if child is not None:
+                for child_name in child.child_blocks:
+                    field_value.setdefault(child_name, "")
+
+    def to_python(self, value):
+        value = super().to_python(value)
+        self._normalise_field_values(value)
+        return value
+
+    def bulk_to_python(self, values):
+        return [self.to_python(value) for value in values]
+
     def clean(self, value):
         value = super().clean(value)
-        fields_block = self.child_blocks["fields"]
         specs = get_action_fields(value.get("action", ""))
 
         configured = {}
@@ -542,7 +501,6 @@ class ActionFormBlock(VisibilityMixin, DaisieStructBlock):
         errors = {}
         seen = set()
         for index, field in enumerate(value.get("fields") or []):
-            field_value = getattr(field, "value", field)
             name = _field_name(field)
             field_type = _field_type(field)
             messages = []
@@ -577,11 +535,6 @@ class ActionFormBlock(VisibilityMixin, DaisieStructBlock):
                             "actual": field_type,
                         }
                     )
-                elif spec is not None:
-                    _apply_field_contract(spec, field_value, fields_block)
-                else:
-                    field_value["name"] = name
-
             if messages:
                 errors[index] = ValidationError(messages)
 
@@ -724,7 +677,8 @@ class ActionFormBlock(VisibilityMixin, DaisieStructBlock):
 
 def _confirmation_context(confirmation):
     """Message text/tags/level shared by the action block forms."""
-    confirmation = _first_stream_item(confirmation) or {}
+    confirmation_stream = confirmation
+    confirmation = stream_value(confirmation) or {}
     tags = [
         str(token)
         for token in (
@@ -735,7 +689,7 @@ def _confirmation_context(confirmation):
         if token
     ]
     return {
-        "has_confirmation": _has_confirmation_value(confirmation),
+        "has_confirmation": _has_confirmation_value(confirmation_stream),
         "message_text": str(confirmation.get("text") or ""),
         "message_icon": str(confirmation.get("icon") or ""),
         "message_tags": " ".join(tags),

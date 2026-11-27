@@ -12,8 +12,13 @@ import re
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from django.apps import apps
 from wagtail.fields import StreamField
+
+
+pytestmark = pytest.mark.django_db
 
 
 def _stream_fields():
@@ -132,3 +137,38 @@ def test_block_check_is_memoised_per_instance():
     assert max(expanded.values()) == 1
     # The cache never outlives the walk, so stale ``id()`` reuse is impossible.
     assert compact._CHECK_CACHE.get() is None
+
+
+def _palette_subclasses(cls):
+    for sub in cls.__subclasses__():
+        yield sub
+        yield from _palette_subclasses(sub)
+
+
+def test_every_palette_resolves_children_and_deconstructs_compactly():
+    from wagtail_daisIE.blocks.stream import PaletteStreamBlock
+
+    checked = 0
+    for cls in _palette_subclasses(PaletteStreamBlock):
+        if cls.palette == "":
+            continue
+        block = cls()
+        assert block.child_blocks, cls
+        assert block.deconstruct()[0] == "wagtail_daisIE.blockref.RegisteredBlock"
+        checked += 1
+    assert checked
+
+
+def test_empty_palette_raises():
+    from django.core.exceptions import ImproperlyConfigured
+
+    from wagtail_daisIE.blocks.stream import PaletteStreamBlock
+
+    class _EmptyPaletteStreamBlock(PaletteStreamBlock):
+        palette = ""
+
+        class Meta:
+            abstract = False
+
+    with pytest.raises(ImproperlyConfigured):
+        _ = _EmptyPaletteStreamBlock().child_blocks

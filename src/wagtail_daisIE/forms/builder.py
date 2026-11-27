@@ -13,6 +13,7 @@ from wagtail.contrib.forms.forms import FormBuilder
 
 from ..context import get_current_form_context
 from ..dynamic.querysets import call_with_request_page
+from ..dynamic.values import normalize_options
 from .fields import DaisieFileField, MultipleFileInput
 from .registry import DISPLAY_ATTACHMENTS, DISPLAY_IMAGE, get_form_field_type
 from .widgets_choice import DaisieCheckboxSelectMultiple, DaisieRadioSelect
@@ -21,16 +22,7 @@ from .widgets_file import AttachmentsFileInput, ImageFileInput
 
 def _normalise_choices(raw):
     """Return ``[(value, label)]`` from strings, pairs or ``{value,label}``."""
-    choices = []
-    for item in raw or []:
-        if isinstance(item, dict):
-            value = item.get("value")
-            choices.append((value, item.get("label", value)))
-        elif isinstance(item, (list, tuple)) and len(item) == 2:
-            choices.append((item[0], item[1]))
-        else:
-            choices.append((item, item))
-    return choices
+    return [(option["value"], option["label"]) for option in normalize_options(raw)]
 
 
 def _resolve_choices(spec, field):

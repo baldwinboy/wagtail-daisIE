@@ -50,7 +50,7 @@ def _bound_model_fields(feed):
     Each entry carries ``active`` so the saved model's block renders visible and
     ``w-rules`` reveals another when the admin changes **context model**.
     """
-    active_key = getattr(feed, "context_model", "") or ""
+    active_key = feed.context_model or ""
     models = []
     for key, config in get_context_models().items():
         active = key == active_key

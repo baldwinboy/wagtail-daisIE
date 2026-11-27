@@ -1,3 +1,5 @@
+import pytest
+
 from wagtail_daisIE.base_blocks import (
     FieldLayoutBlock,
     FieldLayoutMixin,
@@ -10,6 +12,10 @@ from wagtail_daisIE.base_blocks.field_layout import (
     build_field_part_context,
     build_field_part_css,
 )
+
+
+# Input blocks build field widgets, which touch the theme tables.
+pytestmark = pytest.mark.django_db
 
 
 def test_field_layout_defaults_for_row_and_column():
@@ -50,11 +56,11 @@ def test_field_part_explicit_placement_and_visibility():
     )
 
     assert context["field_input_css"] == "sr-only order-last"
-    assert context["field_input_sr_only"] is True
     assert context["field_label_css"] == "hidden order-first"
     assert context["field_label_hidden"] is True
     assert context["field_help_css"] == "order-none line-clamp-2"
-    assert context["field_help_sr_only"] is False
+    assert "field_help_sr_only" not in context
+    assert "field_input_sr_only" not in context
 
 
 def test_field_part_max_lines_is_only_applied_to_text_parts():
@@ -155,7 +161,7 @@ def test_field_option_layout_context():
     )
 
     assert context["option_input_css"] == "sr-only order-last"
-    assert context["option_input_sr_only"] is True
+    assert "option_input_sr_only" not in context
     assert context["option_label_css"] == "order-first"
     assert context["option_label_hidden"] is False
 
@@ -221,3 +227,66 @@ def test_field_group_layout_normalises_legacy_flat_value():
     context = build_field_group_context(value)
     assert "flex flex-row grow" in context["field_group_css"]
     assert "gap-4" in context["field_group_css"]
+
+
+INPUT_BLOCK_CLASSES = [
+    "InputBlock",
+    "TextareaBlock",
+    "SelectBlock",
+    "CheckboxBlock",
+    "ToggleBlock",
+    "RangeBlock",
+    "RatingBlock",
+    "FileInputBlock",
+    "AutocompleteSelectMultipleBlock",
+]
+
+
+def test_layout_fields_come_from_the_mixin():
+    """Every input block gets its layout field without declaring it."""
+    from wagtail_daisIE.blocks import inputs
+
+    for name in INPUT_BLOCK_CLASSES:
+        block = getattr(inputs, name)()
+        assert "field_layout" in block.child_blocks, name
+
+    radio = inputs.RadioBlock()
+    assert {"group_layout", "option_layout"} <= set(radio.child_blocks)
+    assert "group_layout" in inputs.FieldsetBlock().child_blocks
+
+
+def test_layout_blocks_are_not_shared_between_classes():
+    from wagtail_daisIE.blocks import inputs
+
+    first = inputs.InputBlock().child_blocks["field_layout"]
+    second = inputs.TextareaBlock().child_blocks["field_layout"]
+    assert first is not second
+
+
+def test_helper_fields_come_from_the_mixin():
+    from wagtail_daisIE.blocks.inputs import CheckboxBlock, ToggleBlock
+
+    for block_class in (CheckboxBlock, ToggleBlock):
+        children = set(block_class().child_blocks)
+        assert {"helper_text", "helper_position", "helper_design"} <= children
+
+
+def test_layout_form_group_is_shared():
+    from wagtail import blocks
+
+    from wagtail_daisIE.base_blocks.field_layout import layout_form_group
+
+    group = layout_form_group()
+    assert isinstance(group, blocks.BlockGroup)
+    assert group.children == ["field_layout"]
+    assert layout_form_group("option_layout", "Choice layout").children == [
+        "option_layout"
+    ]
+
+
+def test_sr_only_context_keys_are_gone():
+    context = build_field_layout_context(
+        {"layout": {"layout": "row"}, "input": {"visibility": "sr-only"}}
+    )
+    assert context["field_input_css"] == "sr-only order-first"
+    assert not any(key.endswith("_sr_only") for key in context)

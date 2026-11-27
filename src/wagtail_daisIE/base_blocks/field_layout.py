@@ -113,12 +113,15 @@ def build_field_part_css(value, *, layout="", part=""):
 
 
 def build_field_part_context(value, *, layout="", part=""):
-    """CSS and visibility flags for one field part."""
+    """CSS and visibility flags for one field part.
+
+    ``sr-only`` is a CSS class (see :func:`build_field_part_css`), so no
+    separate context flag is needed.
+    """
     visibility = str((value or {}).get("visibility") or "")
     return {
         "css": build_field_part_css(value, layout=layout, part=part),
         "hidden": visibility == "hidden",
-        "sr_only": visibility == "sr-only",
     }
 
 
@@ -138,13 +141,10 @@ def build_field_layout_context(value):
         )
         context[f"field_{part}_css"] = part_context["css"]
         context[f"field_{part}_hidden"] = part_context["hidden"]
-        context[f"field_{part}_sr_only"] = part_context["sr_only"]
     context["field_layout_configured"] = bool(
         context["field_layout_css"]
         or any(
-            context[f"field_{part}_css"]
-            or context[f"field_{part}_hidden"]
-            or context[f"field_{part}_sr_only"]
+            context[f"field_{part}_css"] or context[f"field_{part}_hidden"]
             for part in FIELD_PART_NAMES
         )
     )
@@ -161,12 +161,9 @@ def build_field_option_context(value, *, layout=""):
         )
         context[f"option_{part}_css"] = part_context["css"]
         context[f"option_{part}_hidden"] = part_context["hidden"]
-        context[f"option_{part}_sr_only"] = part_context["sr_only"]
     context["option_layout_configured"] = bool(
         any(
-            context[f"option_{part}_css"]
-            or context[f"option_{part}_hidden"]
-            or context[f"option_{part}_sr_only"]
+            context[f"option_{part}_css"] or context[f"option_{part}_hidden"]
             for part in ("input", "label")
         )
     )
@@ -285,25 +282,50 @@ class FieldLayoutBlock(DaisieStructBlock):
 
 
 class FieldLayoutMixin:
-    """Expose field-part layout context for a block's ``field_layout`` value."""
+    """Expose field, group or option layout context from one declaration.
 
-    field_layout_key = "field_layout"
+    ``layout_field_key`` names the block field, ``layout_context_builder``
+    builds the flat template context, and ``injected_blocks`` declares the
+    field so input blocks do not repeat it. ``CompactBlockMetaclass`` injects
+    the declared blocks before Wagtail collects child blocks.
+    """
+
+    layout_field_key = "field_layout"
+    layout_context_builder = staticmethod(build_field_layout_context)
+    injected_blocks = (
+        (
+            "field_layout",
+            FieldLayoutBlock,
+            {"required": False, "label": _("Field layout")},
+        ),
+    )
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
-        layout_value = (value or {}).get(self.field_layout_key) or {}
-        context.update(build_field_layout_context(layout_value))
+        layout_value = (value or {}).get(self.layout_field_key) or {}
+        context.update(self.layout_context_builder(layout_value))
         return context
 
 
 class FieldGroupLayoutMixin:
-    """Expose group layout context for a block's ``group_layout`` value."""
+    """Expose group layout context for a block's ``group_layout`` value.
 
-    field_group_layout_key = "group_layout"
+    Composed alongside :class:`FieldOptionLayoutMixin` by choice blocks, so
+    each mixin contributes its own context instead of one key winning.
+    """
+
+    layout_group_field_key = "group_layout"
+    injected_blocks = (
+        (
+            "group_layout",
+            FieldGroupLayoutBlock,
+            {"required": False, "label": _("Choice layout")},
+        ),
+    )
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
-        layout_value = (value or {}).get(self.field_group_layout_key) or {}
+        layout_value = (value or {}).get(self.layout_group_field_key) or {}
         context.update(build_field_group_context(layout_value))
         return context
 
@@ -311,10 +333,26 @@ class FieldGroupLayoutMixin:
 class FieldOptionLayoutMixin:
     """Expose option layout context for a block's ``option_layout`` value."""
 
-    field_option_layout_key = "option_layout"
+    layout_option_field_key = "option_layout"
+    injected_blocks = (
+        (
+            "option_layout",
+            FieldOptionLayoutBlock,
+            {"required": False, "label": _("Choice layout")},
+        ),
+    )
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
-        layout_value = (value or {}).get(self.field_option_layout_key) or {}
+        layout_value = (value or {}).get(self.layout_option_field_key) or {}
         context.update(build_field_option_context(layout_value))
         return context
+
+
+def layout_form_group(field_key="field_layout", heading=None):
+    """Return the shared editor group for a layout field."""
+    return collapsed_group(
+        heading or _("Field layout"),
+        field_key,
+        icon="sliders",
+    )

@@ -233,14 +233,8 @@ def resolve_dynamic_url(expression, context):
 # --- Context binding parsing / resolution ----------------------------------
 
 
-def _mapping_value(value):
-    if hasattr(value, "value"):
-        value = value.value
-    return value if isinstance(value, dict) else {}
-
-
 def _binding_from_value(value):
-    raw = _mapping_value(value)
+    raw = value if isinstance(value, dict) else {}
     object_id = raw.get("object_id")
     try:
         object_id = int(object_id) if object_id not in (None, "") else None
@@ -307,7 +301,7 @@ def parse_bindings(page):
     except TypeError:
         return bindings
     for child in children:
-        raw = _mapping_value(child)
+        raw = getattr(child, "value", None)
         binding = _binding_from_value(raw)
         if binding.key:
             bindings[binding.key] = binding

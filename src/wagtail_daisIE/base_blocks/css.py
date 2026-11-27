@@ -264,6 +264,24 @@ def build_button_css(value):
     )
 
 
+_BUTTON_STATE_KEYS = ("color", "style", "size", "behavior", "modifier")
+
+
+def build_button_appearance_css(value, fallback="btn"):
+    """Return button appearance classes, or ``fallback`` when unconfigured.
+
+    An appearance whose states carry no utility contributes nothing, so the
+    caller's fallback (for example ``"btn btn-sm"``) is preserved.
+    """
+    if not value:
+        return fallback
+    for state in ("normal", "hover", "active"):
+        state_value = value.get(state) or {}
+        if any(state_value.get(key) for key in _BUTTON_STATE_KEYS):
+            return build_button_css(value) or fallback
+    return fallback
+
+
 def build_table_border_spacing_css(value):
     """CSS classes for the nested table border spacing block.
 

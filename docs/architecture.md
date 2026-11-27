@@ -218,7 +218,9 @@ set `make_parent_clickable` to turn the whole card into its click target.
 `palettes.py` names the child-block sets containers accept (`inline`,
 `inline_layout`, `layout`, `dropdown`, `marquee`). `stream.py` provides
 `PaletteStreamBlock`, which resolves its children from that registry on first
-access and serialises as a stable `RegisteredBlock`. The palettes are finite:
+access, caches them for that block instance, and serialises as a stable
+`RegisteredBlock`. Resolution stays lazy because derived palettes import block
+modules that construct other palette streams. The palettes are finite:
 full layouts contain inline counterparts only, and inline counterparts contain
 inline elements. See [block-palettes.md](block-palettes.md) for the exact
 palette of each container and for the restricted blocks.

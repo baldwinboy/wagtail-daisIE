@@ -20,11 +20,8 @@ from ..base_blocks import (
     RENDER_CHOICES,
     UPLOAD_DISPLAY_CHOICES,
     ColorChoiceBlock,
-    FieldGroupLayoutBlock,
     FieldGroupLayoutMixin,
-    FieldLayoutBlock,
     FieldLayoutMixin,
-    FieldOptionLayoutBlock,
     FieldOptionLayoutMixin,
     InlineMarkupBlock,
     ItemDesignBlock,
@@ -35,7 +32,7 @@ from ..base_blocks import (
 )
 from ..base_blocks.compact import DaisieStreamBlock
 from ..base_blocks.css import build_background_style, build_class, build_design_css
-from ..base_blocks.form_layout import collapsed_group
+from ..base_blocks.field_layout import layout_form_group
 from ..choicelist import ChoiceList
 from ..choices import (
     AUTOCOMPLETE_ARRANGEMENT_CHOICES,
@@ -167,6 +164,29 @@ HELPER_POSITION_CHOICES = ChoiceList(
 class HelperTextMixin:
     """Resolve helper placement and design for a checkbox-like field."""
 
+    injected_blocks = (
+        (
+            "helper_text",
+            InlineMarkupBlock,
+            {"max_length": 255, "required": False, "blank": True},
+        ),
+        (
+            "helper_position",
+            blocks.ChoiceBlock,
+            {
+                "choices": HELPER_POSITION_CHOICES,
+                "default": "below",
+                "required": False,
+                "label": _("Helper position"),
+            },
+        ),
+        (
+            "helper_design",
+            TypographyDesignBlock,
+            {"required": False, "label": _("Helper design")},
+        ),
+    )
+
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
         value = value or {}
@@ -204,10 +224,6 @@ class InputBlock(FieldLayoutMixin, ThemedBlock):
         label=_("Error message"),
         help_text=_("Shows the error state."),
     )
-    field_layout = FieldLayoutBlock(
-        required=False,
-        label=_("Field layout"),
-    )
 
     class Meta:
         icon = "edit"
@@ -238,7 +254,7 @@ class InputBlock(FieldLayoutMixin, ThemedBlock):
                     ],
                     classname="collapsed",
                 ),
-                collapsed_group(_("Field layout"), "field_layout", icon="sliders"),
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
@@ -260,10 +276,6 @@ class TextareaBlock(FieldLayoutMixin, ThemedBlock):
     error_text = InlineMarkupBlock(
         max_length=255, required=False, blank=True, label=_("Error message")
     )
-    field_layout = FieldLayoutBlock(
-        required=False,
-        label=_("Field layout"),
-    )
 
     class Meta:
         icon = "edit"
@@ -281,7 +293,7 @@ class TextareaBlock(FieldLayoutMixin, ThemedBlock):
                 "error_text",
                 "color",
                 "size",
-                collapsed_group(_("Field layout"), "field_layout", icon="sliders"),
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
@@ -299,14 +311,11 @@ class SelectBlock(FieldLayoutMixin, ThemedBlock):
     color = blocks.ChoiceBlock(
         choices=SELECT_COLOR_CHOICES, required=False, label=_("Colour")
     )
+    required = blocks.BooleanBlock(default=False, required=False)
     size = blocks.ChoiceBlock(choices=SELECT_SIZE_CHOICES, required=False)
     helper_text = InlineMarkupBlock(max_length=255, required=False, blank=True)
     error_text = InlineMarkupBlock(
         max_length=255, required=False, blank=True, label=_("Error message")
-    )
-    field_layout = FieldLayoutBlock(
-        required=False,
-        label=_("Field layout"),
     )
 
     def get_context(self, value, parent_context=None):
@@ -329,7 +338,7 @@ class SelectBlock(FieldLayoutMixin, ThemedBlock):
                 "error_text",
                 "color",
                 "size",
-                collapsed_group(_("Field layout"), "field_layout", icon="sliders"),
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
@@ -347,21 +356,6 @@ class CheckboxBlock(FieldLayoutMixin, HelperTextMixin, ThemedBlock):
         choices=CHOICE_COLOR_CHOICES, required=False, label=_("Colour")
     )
     size = blocks.ChoiceBlock(choices=CHOICE_SIZE_CHOICES, required=False)
-    helper_text = InlineMarkupBlock(max_length=255, required=False, blank=True)
-    helper_position = blocks.ChoiceBlock(
-        choices=HELPER_POSITION_CHOICES,
-        default="below",
-        required=False,
-        label=_("Helper position"),
-    )
-    helper_design = TypographyDesignBlock(
-        required=False,
-        label=_("Helper design"),
-    )
-    field_layout = FieldLayoutBlock(
-        required=False,
-        label=_("Field layout"),
-    )
 
     class Meta:
         icon = "tick-inverse"
@@ -377,7 +371,7 @@ class CheckboxBlock(FieldLayoutMixin, HelperTextMixin, ThemedBlock):
                 "helper_position",
                 "color",
                 "size",
-                collapsed_group(_("Field layout"), "field_layout", icon="sliders"),
+                layout_form_group(),
             ],
             settings=["helper_design", "design", "audience"],
         )
@@ -422,21 +416,6 @@ class ToggleBlock(FieldLayoutMixin, HelperTextMixin, ThemedBlock):
         choices=TOGGLE_COLOR_CHOICES, required=False, label=_("Colour")
     )
     size = blocks.ChoiceBlock(choices=TOGGLE_SIZE_CHOICES, required=False)
-    helper_text = InlineMarkupBlock(max_length=255, required=False, blank=True)
-    helper_position = blocks.ChoiceBlock(
-        choices=HELPER_POSITION_CHOICES,
-        default="below",
-        required=False,
-        label=_("Helper position"),
-    )
-    helper_design = TypographyDesignBlock(
-        required=False,
-        label=_("Helper design"),
-    )
-    field_layout = FieldLayoutBlock(
-        required=False,
-        label=_("Field layout"),
-    )
 
     class Meta:
         icon = "cog"
@@ -451,7 +430,7 @@ class ToggleBlock(FieldLayoutMixin, HelperTextMixin, ThemedBlock):
                 "helper_position",
                 "color",
                 "size",
-                collapsed_group(_("Field layout"), "field_layout", icon="sliders"),
+                layout_form_group(),
             ],
             settings=[
                 "logic_label",
@@ -476,14 +455,6 @@ class RadioBlock(FieldGroupLayoutMixin, FieldOptionLayoutMixin, ThemedBlock):
         choices=RADIO_COLOR_CHOICES, required=False, label=_("Colour")
     )
     size = blocks.ChoiceBlock(choices=RADIO_SIZE_CHOICES, required=False)
-    group_layout = FieldGroupLayoutBlock(
-        required=False,
-        label=_("Choice layout"),
-    )
-    option_layout = FieldOptionLayoutBlock(
-        required=False,
-        label=_("Option layout"),
-    )
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
@@ -502,9 +473,8 @@ class RadioBlock(FieldGroupLayoutMixin, FieldOptionLayoutMixin, ThemedBlock):
                 "options",
                 "color",
                 "size",
-                collapsed_group(
-                    _("Choice layout"), "group_layout", "option_layout", icon="sliders"
-                ),
+                layout_form_group("group_layout", _("Choice layout")),
+                layout_form_group("option_layout", _("Choice layout")),
             ],
             settings=["design", "audience"],
         )
@@ -523,10 +493,6 @@ class RangeBlock(FieldLayoutMixin, ThemedBlock):
         choices=RANGE_COLOR_CHOICES, required=False, label=_("Colour")
     )
     size = blocks.ChoiceBlock(choices=RANGE_SIZE_CHOICES, required=False)
-    field_layout = FieldLayoutBlock(
-        required=False,
-        label=_("Field layout"),
-    )
 
     class Meta:
         icon = "minus"
@@ -543,7 +509,7 @@ class RangeBlock(FieldLayoutMixin, ThemedBlock):
                 "value",
                 "color",
                 "size",
-                collapsed_group(_("Field layout"), "field_layout", icon="sliders"),
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
@@ -572,10 +538,6 @@ class RatingBlock(FieldLayoutMixin, ThemedBlock):
         choices=DAISYUI_BG_COLOR_CHOICES,
         required=False,
         widget=DaisyUISwatchWidget(prefix="bg"),
-    )
-    field_layout = FieldLayoutBlock(
-        required=False,
-        label=_("Field layout"),
     )
     star_colors = blocks.ListBlock(
         ColorChoiceBlock(
@@ -626,7 +588,7 @@ class RatingBlock(FieldLayoutMixin, ThemedBlock):
                 "shape",
                 "color",
                 "star_colors",
-                collapsed_group(_("Field layout"), "field_layout", icon="sliders"),
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
@@ -671,10 +633,6 @@ class FileInputBlock(FieldLayoutMixin, ThemedBlock):
     helper_text = InlineMarkupBlock(max_length=255, required=False, blank=True)
     tray_design = TrayDesignBlock()
     item_design = ItemDesignBlock()
-    field_layout = FieldLayoutBlock(
-        required=False,
-        label=_("Field layout"),
-    )
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
@@ -707,7 +665,7 @@ class FileInputBlock(FieldLayoutMixin, ThemedBlock):
                 "helper_text",
                 "color",
                 "size",
-                collapsed_group(_("Field layout"), "field_layout", icon="sliders"),
+                layout_form_group(),
             ],
             settings=["design", "tray_design", "item_design", "audience"],
         )
@@ -776,10 +734,6 @@ class AutocompleteSelectMultipleBlock(FieldLayoutMixin, ThemedBlock):
     layout_design = LayoutBlock()
     tray_design = TrayDesignBlock()
     item_design = ItemDesignBlock()
-    field_layout = FieldLayoutBlock(
-        required=False,
-        label=_("Field layout"),
-    )
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
@@ -844,7 +798,7 @@ class AutocompleteSelectMultipleBlock(FieldLayoutMixin, ThemedBlock):
                 "error_text",
                 "arrangement",
                 "options_position",
-                collapsed_group(_("Field layout"), "field_layout", icon="sliders"),
+                layout_form_group(),
             ],
             settings=[
                 "design",
@@ -881,10 +835,6 @@ class FieldsetBlock(FieldGroupLayoutMixin, ThemedBlock):
     content = DaisieStreamBlock(
         [*FIELD_BLOCKS, *AUTOCOMPLETE_BLOCKS], label=_("Fields")
     )
-    group_layout = FieldGroupLayoutBlock(
-        required=False,
-        label=_("Choice layout"),
-    )
 
     class Meta:
         icon = "folder-open-inverse"
@@ -896,7 +846,7 @@ class FieldsetBlock(FieldGroupLayoutMixin, ThemedBlock):
                 "legend",
                 "description",
                 "content",
-                collapsed_group(_("Choice layout"), "group_layout", icon="bars"),
+                layout_form_group("group_layout", _("Choice layout")),
             ],
             settings=["design", "audience"],
         )

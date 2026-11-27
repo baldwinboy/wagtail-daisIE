@@ -19,8 +19,22 @@ from ..base_blocks.compact import DaisieStreamBlock
 from .palettes import get_palette
 
 
+#: Set while a palette stream builds its palette. A palette derived from another
+#: (for example ``inline_card`` from ``inline``) imports block modules that
+#: construct other palette streams; those nested blocks receive an empty child
+#: set and pick their palette up when the backend is built.
+_palette_build_depth = 0
+
+
 class PaletteStreamBlock(DaisieStreamBlock):
-    """A stream whose children are resolved from :mod:`blocks.palettes`."""
+    """A stream whose children are resolved from :mod:`blocks.palettes`.
+
+    Children resolve lazily, on first access. Palettes are built on demand and
+    some derived palettes (``inline_card`` from ``inline``) import block modules
+    that construct other palette streams, so resolving inside ``__init__`` would
+    recurse into partially initialised modules. ``deconstruct()`` keeps
+    migrations compact.
+    """
 
     palette: str = ""
 
@@ -31,13 +45,13 @@ class PaletteStreamBlock(DaisieStreamBlock):
                 "`Meta` on a subclass instead of passing constructor arguments."
             )
         super().__init__(local_blocks=None)
-        # BaseStreamBlock.__init__ assigns an empty child_blocks dict through
-        # the property setter; clear it so the first access resolves the palette.
-        self.__dict__.pop("_resolved_child_blocks", None)
+        # BaseStreamBlock.__init__ assigns its empty base copy; drop it so the
+        # palette is resolved on first access instead of here.
+        self.__dict__.pop("_resolved_children", None)
 
     @property
     def child_blocks(self) -> dict[str, blocks.Block]:
-        children = self.__dict__.get("_resolved_child_blocks")
+        children = self.__dict__.get("_resolved_children")
         if children is None:
             if not self.palette:
                 raise ImproperlyConfigured(
@@ -47,13 +61,16 @@ class PaletteStreamBlock(DaisieStreamBlock):
             for name, block in get_palette(self.palette):
                 block.set_name(name)
                 children[name] = block
-            self.__dict__["_resolved_child_blocks"] = children
+            if not children:
+                raise ImproperlyConfigured(
+                    f"Palette {self.palette!r} resolved no child blocks."
+                )
+            self.__dict__["_resolved_children"] = children
         return children
 
     @child_blocks.setter
     def child_blocks(self, value) -> None:
-        # BaseStreamBlock.__init__ writes its (empty) base_blocks copy here.
-        self.__dict__["_resolved_child_blocks"] = value or None
+        self.__dict__["_resolved_children"] = value or None
 
     def deconstruct(self):
         """Serialise as a stable reference, without touching the palette."""

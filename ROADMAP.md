@@ -1176,14 +1176,14 @@ each have one implementation, without changing observable behaviour.
 
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
-| RF-1 | Decompose `render_feed` into pagination, filter, order and render stages | Ready | — |
-| RF-2 | Centralise filter-selection iteration and choice normalisation | Ready | — |
-| RF-3 | Centralise button-appearance and stream-value helpers | Ready | — |
-| RF-4 | Collapse field-layout mixins and repeated declarations | Ready | — |
-| RF-5 | Deduplicate action button/form helpers and naming | Ready | — |
-| RF-6 | Deduplicate item rendering and form field accessors | Ready | — |
-| RF-7 | Stabilise PaletteStreamBlock child resolution | Ready | — |
-| RF-8 | Remove duck-typing, private reach-throughs and `clean()` side effects | Ready | — |
+| RF-1 | Decompose `render_feed` into pagination, filter, order and render stages | Done | — |
+| RF-2 | Centralise filter-selection iteration and choice normalisation | Done | — |
+| RF-3 | Centralise button-appearance and stream-value helpers | Done | — |
+| RF-4 | Collapse field-layout mixins and repeated declarations | Done | — |
+| RF-5 | Deduplicate action button/form helpers and naming | Done | — |
+| RF-6 | Deduplicate item rendering and form field accessors | Done | — |
+| RF-7 | Stabilise PaletteStreamBlock child resolution | Done | — |
+| RF-8 | Remove duck-typing, private reach-throughs and `clean()` side effects | Done | — |
 
 ---
 
@@ -1201,13 +1201,13 @@ readable and testable in isolation.
 - Add tests for each extracted stage and a golden test for rendered feed context.
 
 **Acceptance criteria:**
-- [ ] `render_feed` is orchestration only and no longer parses pagination
+- [x] `render_feed` is orchestration only and no longer parses pagination
       inline.
-- [ ] `build_filters`/`resolve_order` take a resolved state object, not repeated
+- [x] `build_filters`/`resolve_order` take a resolved state object, not repeated
       optional parameters.
-- [ ] Existing feed tests pass unchanged.
-- [ ] Query counts and HTML output are unchanged.
-- [ ] New unit tests cover each stage.
+- [x] Existing feed tests pass unchanged.
+- [x] Query counts and HTML output are unchanged.
+- [x] New unit tests cover each stage.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/feeds.py`
@@ -1215,7 +1215,7 @@ readable and testable in isolation.
 
 **Blocking stories:** none. CH-1 is complete.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `FeedRenderState` and `PaginationState`; `_pagination_state`, `_order_queryset`, `build_filters(state)`, `resolve_order(state)`. Evidence: feed query counts identical to the pre-change baseline (9 feeds, warmed measurement), public HTML diff empty across nine pages.
 
 ---
 
@@ -1233,10 +1233,10 @@ selected and what is their spec?”.
 - Remove the now-unused compatibility paths.
 
 **Acceptance criteria:**
-- [ ] The filter-selection loop exists once.
-- [ ] One option normaliser serves forms, feeds and input blocks.
-- [ ] Behaviour is unchanged for existing tests.
-- [ ] No duplicate type-splitting or `model:key` parsing remains.
+- [x] The filter-selection loop exists once.
+- [x] One option normaliser serves forms, feeds and input blocks.
+- [x] Behaviour is unchanged for existing tests.
+- [x] No duplicate type-splitting or `model:key` parsing remains.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/feeds.py`
@@ -1247,7 +1247,7 @@ selected and what is their spec?”.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `iter_selected_filters()` is the one filter loop; `normalize_options()` backs feeds, forms and input blocks through thin adapters that preserve each side's value types. Evidence: filter URLs and rendered HTML unchanged.
 
 ---
 
@@ -1266,10 +1266,10 @@ logic to have one source of truth.
 - Add unit tests for the new helpers.
 
 **Acceptance criteria:**
-- [ ] One button-appearance helper is used everywhere.
-- [ ] One stream-unwrapping helper is used everywhere.
-- [ ] Existing appearance tests pass unchanged.
-- [ ] No private duplicate remains.
+- [x] One button-appearance helper is used everywhere.
+- [x] One stream-unwrapping helper is used everywhere.
+- [x] Existing appearance tests pass unchanged.
+- [x] No private duplicate remains.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/base_blocks/css.py`
@@ -1281,7 +1281,7 @@ logic to have one source of truth.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `build_button_appearance_css()` and `stream_value()` in `base_blocks/css.py` and `dynamic/values.py`; `_appearance_css`, `_first_stream_item`, `_first_stream_value` and `_mapping_value` deleted. Tests: `tests/blocks/test_blocks.py`.
 
 ---
 
@@ -1302,12 +1302,12 @@ inherited by every input block.
   template reads them; keep the classes and `*_layout_configured`.
 
 **Acceptance criteria:**
-- [ ] One mixin implements field, group and option layout context.
-- [ ] Each input block declares the layout field through the mixin, not by
+- [x] One mixin implements field, group and option layout context.
+- [x] Each input block declares the layout field through the mixin, not by
       copy-paste.
-- [ ] The editor “Field layout” group is added by one helper.
-- [ ] No unused `sr_only` context keys remain.
-- [ ] Rendering and form-layout tests pass unchanged.
+- [x] The editor “Field layout” group is added by one helper.
+- [x] No unused `sr_only` context keys remain.
+- [x] Rendering and form-layout tests pass unchanged.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/base_blocks/field_layout.py`
@@ -1317,7 +1317,7 @@ inherited by every input block.
 
 **Blocking stories:** AG-5.
 
-**Current status:** **Blocked by AG-5**.
+**Current status:** **Done** — `CompactBlockMetaclass` injects `injected_blocks` before Wagtail collects children; one `FieldLayoutMixin` family, `layout_form_group()`, helper fields on `HelperTextMixin`, `sr_only` context keys removed. Evidence: introspection shows `field_layout` on every input block, `group_layout`/`option_layout` on radio, `group_layout` on fieldset; `makemigrations --check` clean.
 
 ---
 
@@ -1339,11 +1339,11 @@ one confirmation, URL and appearance implementation.
   fields.
 
 **Acceptance criteria:**
-- [ ] One legacy confirmation adapter exists.
-- [ ] One action-URL helper exists.
-- [ ] One confirmation-presence name is used.
-- [ ] Action button fields are tested and stay in sync with the button base.
-- [ ] Existing action tests pass.
+- [x] One legacy confirmation adapter exists.
+- [x] One action-URL helper exists.
+- [x] One confirmation-presence name is used.
+- [x] Action button fields are tested and stay in sync with the button base.
+- [x] Existing action tests pass.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/action_blocks.py`
@@ -1352,7 +1352,7 @@ one confirmation, URL and appearance implementation.
 
 **Blocking stories:** none. CH-2 is complete.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — one `_action_url()`, one `has_confirmation` context name, `button_content_children()` shared with `ButtonBlock`; the legacy confirmation adapter was deleted rather than shared, and its five tests with it. Evidence: action field set equals the button set minus destination fields plus `confirm`.
 
 ---
 
@@ -1369,10 +1369,10 @@ stream fields to share rendering/access helpers.
 - Add tests for feed items and calendar events after the extraction.
 
 **Acceptance criteria:**
-- [ ] Feed and calendar item rendering share one implementation.
-- [ ] Form field stream accessors use one helper.
-- [ ] Output HTML is unchanged.
-- [ ] Existing feed/calendar/form tests pass.
+- [x] Feed and calendar item rendering share one implementation.
+- [x] Form field stream accessors use one helper.
+- [x] Output HTML is unchanged.
+- [x] Existing feed/calendar/form tests pass.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/feeds.py`
@@ -1383,7 +1383,7 @@ stream fields to share rendering/access helpers.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `render_items()` serves both `render_feed` and `CalendarBlock`; form and feed model accessors use `stream_value()`. Evidence: feed and calendar HTML unchanged in the parity diff.
 
 ---
 
@@ -1400,10 +1400,10 @@ Wagtail’s private initialisation order.
   deconstructs to `RegisteredBlock`.
 
 **Acceptance criteria:**
-- [ ] No `self.__dict__` access is needed for palette resolution.
-- [ ] Migrations still serialise as `wagtail_daisIE.blockref.RegisteredBlock`.
-- [ ] Tab palette and compact-block tests pass.
-- [ ] A future Wagtail child-block assignment cannot silently break palettes.
+- [x] No `self.__dict__` access is needed for palette resolution.
+- [x] Migrations still serialise as `wagtail_daisIE.blockref.RegisteredBlock`.
+- [x] Tab palette and compact-block tests pass.
+- [x] A future Wagtail child-block assignment cannot silently break palettes.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/blocks/stream.py`
@@ -1412,7 +1412,7 @@ Wagtail’s private initialisation order.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — resolution no longer patches Wagtail's initialisation: the property owns a single named cache, the setter only writes it, and an empty palette raises `ImproperlyConfigured`. Palettes stay lazy because derived palettes import block modules that construct other palette streams; resolving in `__init__` re-enters a partially initialised module. Documented in `docs/block-palettes.md` and `docs/architecture.md`. Tests: every palette resolves children and deconstructs compactly.
 
 ---
 
@@ -1433,11 +1433,11 @@ explicit.
 - Add tests for mis-wired feed objects, form normalisation and validation.
 
 **Acceptance criteria:**
-- [ ] A mis-wired feed fails loudly instead of rendering with silent defaults.
-- [ ] No private model-meta reach-through remains.
-- [ ] `render_stream` accepts only documented shapes.
-- [ ] `clean()` performs no mutation beyond returning validated value.
-- [ ] Tests cover the contracts.
+- [x] A mis-wired feed fails loudly instead of rendering with silent defaults.
+- [x] No private model-meta reach-through remains.
+- [x] `render_stream` accepts only documented shapes.
+- [x] `clean()` performs no mutation beyond returning validated value.
+- [x] Tests cover the contracts.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/feeds.py`
@@ -1447,7 +1447,7 @@ explicit.
 
 **Blocking stories:** none. CH-5 is complete.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — direct `Feed` attributes, `feed.item.stream_block`, `render_stream()` accepts only bound stream values, and `ActionFormBlock` normalises in `to_python` while `clean()` only validates. Tests: `TestRenderStreamContract`, `test_miswired_feed_fails_loudly`, `test_clean_does_not_mutate_field_values`.
 
 ---
 

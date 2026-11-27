@@ -46,6 +46,17 @@ class CompactBlockMetaclass(DeclarativeSubBlocksMetaclass):
     """Register every concrete block under a path-independent key."""
 
     def __new__(mcs, name, bases, attrs):
+        # Mixins can declare child blocks (for example the shared field-layout
+        # field). Wagtail's metaclass only collects what is in ``attrs``, so the
+        # declarations are injected before class creation.
+        injected = {}
+        for base in bases:
+            for key, block_class, kwargs in base.__dict__.get("injected_blocks", ()):
+                injected.setdefault(key, (block_class, kwargs))
+        for key, (block_class, kwargs) in injected.items():
+            if key not in attrs:
+                attrs[key] = block_class(**kwargs)
+
         cls = super().__new__(mcs, name, bases, attrs)
         # The compact bases themselves are not serialisable blocks. ``Meta`` has
         # already been popped and rebuilt as ``_meta_class`` by now.

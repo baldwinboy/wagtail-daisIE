@@ -14,7 +14,7 @@ from ..base_blocks import (
 )
 from ..base_blocks.audience import AudienceBlock, evaluate_audience
 from ..base_blocks.compact import DaisieStructBlock
-from ..base_blocks.css import build_design_css
+from ..base_blocks.css import build_button_appearance_css, build_design_css
 from ..base_blocks.link import LinkDestinationBlock, link_url
 from ..choicelist import ChoiceList
 from ..choices import (
@@ -405,8 +405,8 @@ class FabBlock(ThemedBlock):
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
         value = value or {}
-        context["fab_trigger_css"] = build_design_css(
-            {"button_appearance": value.get("trigger_appearance")}
+        context["fab_trigger_css"] = build_button_appearance_css(
+            value.get("trigger_appearance")
         )
         context["items"] = [
             {

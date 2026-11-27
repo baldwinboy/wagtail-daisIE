@@ -77,25 +77,28 @@ class TestCalendarBlock:
         now = timezone.now()
         USER_MODEL.objects.create(username="ada", date_joined=now)
         USER_MODEL.objects.create(username="bob", date_joined=now + timedelta(days=1))
-        context = CalendarBlock().get_context(
-            {
-                "context_model": "user",
-                "date_field": "date_joined",
-                "event": [
-                    {
-                        "type": "header",
-                        "value": {
-                            "text": "{{ user.username }}",
-                            "design": {},
-                            "audience": {},
-                        },
-                    }
-                ],
-                "limit": 50,
-                "empty_message": "",
-                "design": {},
-                "audience": {},
-            }
+        block = CalendarBlock()
+        context = block.get_context(
+            block.to_python(
+                {
+                    "context_model": "user",
+                    "date_field": "date_joined",
+                    "event": [
+                        {
+                            "type": "header",
+                            "value": {
+                                "text": "{{ user.username }}",
+                                "design": {},
+                                "audience": {},
+                            },
+                        }
+                    ],
+                    "limit": 50,
+                    "empty_message": "",
+                    "design": {},
+                    "audience": {},
+                }
+            )
         )
         assert [day["iso"] for day in context["days"]] == [
             now.date().isoformat(),
@@ -764,6 +767,42 @@ class TestFeedTitle:
         assert "title" in FeedViewSet.list_display
         assert "name" in FeedViewSet.list_display
         assert FeedViewSet.search_fields == ["title", "name"]
+
+
+class TestRenderStreamContract:
+    @staticmethod
+    def _bound(block_type, value):
+        child = Feed._meta.get_field("item").stream_block.child_blocks[block_type]
+
+        class Bound:
+            def __init__(self, block, value):
+                self.block = block
+                self.value = value
+
+        return Bound(child, value)
+
+    def test_renders_bound_blocks(self):
+        from wagtail_daisIE.dynamic.feeds import render_stream
+
+        html = render_stream(
+            [self._bound("header", {"text": "Hello", "design": {}, "audience": {}})],
+            {},
+        )
+        assert "Hello" in html
+
+    def test_rejects_raw_dicts(self):
+        from wagtail_daisIE.dynamic.feeds import render_stream
+
+        with pytest.raises(TypeError):
+            render_stream([{"type": "header", "value": {}}], {})
+
+    def test_miswired_feed_fails_loudly(self):
+        from wagtail_daisIE.dynamic.feeds import render_feed
+
+        with pytest.raises(AttributeError):
+            render_feed(
+                SimpleNamespace(context_model="user"), RequestFactory().get("/")
+            )
 
 
 class TestCountlessPagination:

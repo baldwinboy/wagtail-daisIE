@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import logging
 
+from dataclasses import dataclass, field, replace
+
 from django.conf import settings
 from django.core import signing
 from django.core.exceptions import FieldDoesNotExist, FieldError
@@ -22,13 +24,16 @@ from django.core.paginator import (
 from django.http import QueryDict
 from django.middleware.csrf import get_token
 from django.urls import NoReverseMatch, reverse
+from django.utils.html import format_html
 from django.utils.module_loading import import_string
+from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
 from ..choices.utils import ChoiceList
 from .context import context_model_keys
 from .querysets import base_queryset, call_with_request_page
 from .registry import get_context_model
+from .values import normalize_options, stream_value
 
 
 logger = logging.getLogger(__name__)
@@ -252,25 +257,24 @@ def base_context(parent_context):
     return base
 
 
-def render_stream(stream, ctx, stream_block=None, scope=None):
-    """Render each child block of ``stream`` with the item context ``ctx``."""
-    parts = []
+def render_stream(stream, ctx, scope=None):
+    """Render each bound child block of ``stream`` with the item context.
+
+    Only a StreamValue of bound blocks is accepted; a raw dict or
+    ``(type, value)`` pair is a programming error, not a supported shape.
+    """
     if not stream:
         return ""
     if scope:
         ctx = {**ctx, "daisie_visibility_scope": scope}
+    parts = []
     for child in stream:
-        if hasattr(child, "block"):
-            parts.append(str(child.block.render(child.value, ctx)))
-        elif stream_block is not None and isinstance(child, dict) and "type" in child:
-            block = stream_block.child_blocks.get(child["type"])
-            if block is not None:
-                parts.append(str(block.render(child.get("value"), ctx)))
-        elif stream_block is not None and isinstance(child, (tuple, list)):
-            if len(child) == 2:
-                block = stream_block.child_blocks.get(child[0])
-                if block is not None:
-                    parts.append(str(block.render(child[1], ctx)))
+        if not hasattr(child, "block"):
+            raise TypeError(
+                "render_stream expects a StreamValue of bound blocks; "
+                f"got {type(child).__name__}."
+            )
+        parts.append(str(child.block.render(child.value, ctx)))
     return "".join(parts)
 
 
@@ -296,7 +300,7 @@ def _raw_choices(spec, request, page):
                 logger.warning("Filter choices source %r is not callable.", source)
                 return []
             raw = call_with_request_page(target, request, page)
-        return _normalize_choices(raw)
+        return _feed_options(raw)
     except (TypeError, ValueError, ImportError) as exc:
         logger.warning("Failed to resolve filter choices %r: %s", source, exc)
         return []
@@ -378,19 +382,12 @@ def resolve_choices(spec, request, page, *, selected=(), query="", limit=None):
     return options
 
 
-def _normalize_choices(raw):
-    options = []
-    for item in raw or []:
-        if isinstance(item, dict):
-            value = item.get("value")
-            options.append(
-                {"value": str(value), "label": str(item.get("label", value))}
-            )
-        elif isinstance(item, (tuple, list)) and len(item) == 2:
-            options.append({"value": str(item[0]), "label": str(item[1])})
-        else:
-            options.append({"value": str(item), "label": str(item)})
-    return options
+def _feed_options(raw):
+    """Return feed filter options with stringified values and labels."""
+    return [
+        {"value": str(option["value"]), "label": str(option["label"])}
+        for option in normalize_options(raw)
+    ]
 
 
 def bind_filters(queryset, config, params, request=None):
@@ -463,19 +460,39 @@ def _selected_filters(feed):
     return items
 
 
-def _first_stream_value(stream_field):
-    if not stream_field:
-        return {}
-    child = stream_field[0]
-    value = child.value if hasattr(child, "value") else child
-    return value if isinstance(value, dict) else {}
+class SelectedFilter(tuple):
+    """Yield helper: ``(spec, filter_key, filter_value)``."""
+
+    __slots__ = ()
+
+    def __new__(cls, spec, filter_key, value):
+        return super().__new__(cls, (spec, filter_key, value))
+
+    spec = property(lambda self: self[0])
+    filter_key = property(lambda self: self[1])
+    value = property(lambda self: self[2])
+
+
+def iter_selected_filters(feed, config, selected_filters):
+    """Yield ``SelectedFilter`` for each configured, applicable filter."""
+    for value in selected_filters:
+        composite = (value.get("key") or "").strip()
+        if not composite:
+            continue
+        model_key, _, filter_key = composite.partition(":")
+        if model_key and model_key != feed.context_model:
+            continue
+        spec = config.get_filters().get(filter_key)
+        if not spec:
+            continue
+        yield SelectedFilter(spec, filter_key, value)
 
 
 def build_filter_menu(feed):
     """Return the optional feed filter-menu configuration."""
-    from ..base_blocks.css import build_design_css
+    from ..base_blocks.css import build_button_appearance_css, build_design_css
 
-    value = _first_stream_value(feed.filter_menu)
+    value = stream_value(feed.filter_menu, {})
     if not value or not value.get("enabled"):
         return {"enabled": False}
     return {
@@ -485,10 +502,7 @@ def build_filter_menu(feed):
         "style": value.get("style") or "dropdown",
         "default_open": bool(value.get("default_open")),
         "include_layout_toggle": bool(value.get("include_layout_toggle")),
-        "trigger_css": build_design_css(
-            {"button_appearance": value.get("trigger_appearance")}
-        )
-        or "btn",
+        "trigger_css": build_button_appearance_css(value.get("trigger_appearance")),
         "panel_css": build_design_css(value.get("panel_design")),
         "container_css": build_design_css(value.get("container_design")),
     }
@@ -561,37 +575,27 @@ def _bound_filter_range(filterset, name, params, suffix):
     return params.get(f"{name}{suffix}", "")
 
 
-def build_filters(
-    feed,
-    config,
-    params,
-    request=None,
-    page=None,
-    selected_filters=None,
-    resolved_choices=None,
-    filter_menu=None,
-    filterset=None,
-):
+def build_filters(state):
     """Return the UI definitions for the feed's selected filters."""
-    from ..base_blocks.css import build_button_state_css, build_design_css
+    from ..base_blocks.css import (
+        build_button_appearance_css,
+        build_button_state_css,
+        build_design_css,
+    )
     from ..base_blocks.utils import build_class
 
-    if filter_menu is None:
-        filter_menu = build_filter_menu(feed)
-    menu_enabled = filter_menu.get("enabled")
-    if selected_filters is None:
-        selected_filters = _selected_filters(feed)
+    feed = state.feed
+    config = state.config
+    params = state.params
+    request = state.request
+    page = state.page
+    resolved_choices = state.resolved_choices
+    filterset = state.filterset
+    menu_enabled = state.filter_menu.get("enabled")
     filters = []
-    for value in selected_filters:
-        composite = (value.get("key") or "").strip()
-        if not composite:
-            continue
-        model_key, _, filter_key = composite.partition(":")
-        if model_key and model_key != feed.context_model:
-            continue
-        spec = config.get_filters().get(filter_key)
-        if not spec:
-            continue
+    for spec, filter_key, value in iter_selected_filters(
+        feed, config, state.selected_filters
+    ):
         filter_type = spec.get("type", "choice")
         appearance = value.get("button_appearance") or {}
         active_state = appearance.get("active") if hasattr(appearance, "get") else None
@@ -610,10 +614,7 @@ def build_filters(
                 menu_item_css if menu_enabled else "",
             ),
             "menu_item_css": menu_item_css,
-            "button_css": build_design_css(
-                {"button_appearance": value.get("button_appearance")}
-            )
-            or "btn",
+            "button_css": build_button_appearance_css(value.get("button_appearance")),
             "selected_css": build_button_state_css(active_state),
             "input_css": build_design_css(value.get("input_design")),
             "label_css": build_design_css(value.get("label_design")),
@@ -657,23 +658,22 @@ def build_filters(
     return filters
 
 
-def resolve_order(
-    feed,
-    config,
-    params,
-    request=None,
-    page=None,
-    selected_filters=None,
-    resolved_choices=None,
-):
+def resolve_order(state):
     """Return the order_by for a feed, honouring a visitor ``sort`` filter."""
+    feed = state.feed
+    config = state.config
+    params = state.params
+    resolved_choices = state.resolved_choices
+    request = state.request
+    page = state.page
     order_by = (feed.order_by or "").strip()
     if params is None:
         return order_by
-    if selected_filters is None:
-        selected_filters = _selected_filters(feed)
     selected = {
-        (value.get("key") or "").partition(":")[2] for value in selected_filters
+        filter_key
+        for _spec, filter_key, _value in iter_selected_filters(
+            feed, config, state.selected_filters
+        )
     }
     for key, spec in config.get_filters().items():
         if spec.get("type") != "sort" or key not in selected:
@@ -711,21 +711,17 @@ def _filter_choices_url(feed, filter_key, page):
     return url
 
 
-def _resolve_filter_choices(feed, config, params, request, page, selected_filters=None):
+def _resolve_filter_choices(state):
     """Resolve each selected filter's choices once per request."""
-    if selected_filters is None:
-        selected_filters = _selected_filters(feed)
+    feed = state.feed
+    config = state.config
+    params = state.params
+    request = state.request
+    page = state.page
     resolved = {}
-    for value in selected_filters:
-        composite = (value.get("key") or "").strip()
-        if not composite:
-            continue
-        model_key, _, filter_key = composite.partition(":")
-        if model_key and model_key != feed.context_model:
-            continue
-        spec = config.get_filters().get(filter_key)
-        if not spec:
-            continue
+    for spec, filter_key, _value in iter_selected_filters(
+        feed, config, state.selected_filters
+    ):
         filter_type = spec.get("type", "choice")
         if filter_type not in ("choice", "sort", "autocomplete"):
             continue
@@ -823,11 +819,11 @@ def toggle_choices():
 def layout_class_map(feed, override=None):
     """Return ``{layout: container_css}`` for a feed (and block override)."""
     override = override or {}
-    columns = override.get("columns") or getattr(feed, "layout_columns", 3) or 3
+    columns = override.get("columns") or feed.layout_columns or 3
     if columns not in GRID_COLUMNS:
         columns = 3
-    gap = override.get("gap") or getattr(feed, "layout_gap", "gap-4") or "gap-4"
-    row_mode = override.get("row_mode") or getattr(feed, "row_mode", "wrap") or "wrap"
+    gap = override.get("gap") or feed.layout_gap or "gap-4"
+    row_mode = override.get("row_mode") or feed.row_mode or "wrap"
     if row_mode == "scroll":
         row = (
             f"flex flex-row flex-nowrap {gap} overflow-x-auto snap-x "
@@ -847,7 +843,7 @@ def resolve_layout(feed, override=None, request=None):
     override = override or {}
     classes = layout_class_map(feed, override)
 
-    layout = override.get("layout") or getattr(feed, "layout", "grid") or "grid"
+    layout = override.get("layout") or feed.layout or "grid"
     if layout not in classes:
         layout = "grid"
 
@@ -857,12 +853,10 @@ def resolve_layout(feed, override=None, request=None):
     elif show == "no":
         allow_toggle = False
     else:
-        allow_toggle = bool(getattr(feed, "allow_layout_toggle", False))
+        allow_toggle = bool(feed.allow_layout_toggle)
 
     toggle_layouts = (
-        override.get("toggle_layouts")
-        or getattr(feed, "toggle_layouts", "grid_list")
-        or "grid_list"
+        override.get("toggle_layouts") or feed.toggle_layouts or "grid_list"
     )
     option_keys = (
         TOGGLE_PAIRS.get(toggle_layouts, ("grid", "list")) if allow_toggle else []
@@ -886,6 +880,104 @@ def resolve_layout(feed, override=None, request=None):
 # --- Rendering --------------------------------------------------------------
 
 
+@dataclass
+class FeedRenderState:
+    """Everything the filter stages need for one render."""
+
+    feed: object
+    config: object
+    request: object | None
+    page: object | None
+    params: object | None
+    selected_filters: list
+    filter_menu: dict
+    resolved_choices: dict = field(default_factory=dict)
+    filterset: object | None = None
+
+
+@dataclass(frozen=True)
+class PaginationState:
+    """Resolved page/limit/offset values for one render."""
+
+    page_size: int
+    per_page: int
+    page_number: int
+    requested_limit: int | None
+    max_pages: int
+
+
+def _pagination_state(feed, request, page_number=None):
+    """Resolve page size, per-page limit and the requested page number."""
+    params = getattr(request, "GET", None)
+    max_limit = feed_max_limit()
+    try:
+        page_size = int(feed.page_size or 9)
+    except (TypeError, ValueError):
+        page_size = 9
+    page_size = min(max(1, page_size), max_limit)
+
+    max_offset = feed_max_offset()
+    max_pages = max(1, max_offset // page_size + 1)
+
+    requested_limit = None
+    raw_limit = params.get("limit") if params is not None else None
+    if raw_limit not in (None, ""):
+        try:
+            parsed_limit = int(raw_limit)
+        except (TypeError, ValueError):
+            parsed_limit = None
+        if parsed_limit is not None:
+            requested_limit = min(max(1, parsed_limit), max_limit)
+            per_page = requested_limit
+        else:
+            per_page = page_size
+    else:
+        per_page = page_size
+
+    if page_number is None:
+        page_number = params.get("page") if params is not None else None
+    try:
+        resolved_page = int(page_number)
+    except (TypeError, ValueError):
+        resolved_page = None
+
+    raw_offset = params.get("offset") if params is not None else None
+    if resolved_page is None and raw_offset not in (None, ""):
+        try:
+            parsed_offset = int(raw_offset)
+        except (TypeError, ValueError):
+            parsed_offset = 0
+        parsed_offset = max(0, min(parsed_offset, max_offset))
+        resolved_page = parsed_offset // per_page + 1
+
+    if resolved_page is None:
+        resolved_page = 1
+    resolved_page = max(1, min(resolved_page, max_pages))
+
+    return PaginationState(
+        page_size=page_size,
+        per_page=per_page,
+        page_number=resolved_page,
+        requested_limit=requested_limit,
+        max_pages=max_pages,
+    )
+
+
+def _order_queryset(queryset, state):
+    """Apply the resolved ``order_by`` when it names a real model field."""
+    order_by = resolve_order(state)
+    if not order_by:
+        return queryset
+    field_name = order_by.lstrip("-")
+    if field_name == "pk":
+        field_name = state.config.model._meta.pk.name
+    try:
+        state.config.model._meta.get_field(field_name)
+    except FieldDoesNotExist:
+        return queryset
+    return queryset.order_by(order_by)
+
+
 def render_feed(
     feed,
     request,
@@ -895,10 +987,14 @@ def render_feed(
     layout_token="",
 ):
     """Render a page of ``feed`` and return the template context data."""
-    from ..base_blocks.css import build_button_state_css, build_design_css
+    from ..base_blocks.css import (
+        build_button_appearance_css,
+        build_button_state_css,
+        build_design_css,
+    )
 
     config = get_context_model(feed.context_model)
-    layout_appearance = _first_stream_value(feed.layout_toggle_appearance)
+    layout_appearance = stream_value(feed.layout_toggle_appearance, {})
     filter_menu = build_filter_menu(feed)
     result = {
         "items_html": "",
@@ -914,11 +1010,12 @@ def render_feed(
         "submit_css": "btn",
         "filter_menu": filter_menu,
         "filter_panel_css": build_design_css(
-            _first_stream_value(feed.filter_panel_design)
+            stream_value(feed.filter_panel_design, {})
         ),
-        "filter_layout_css": build_design_css(_first_stream_value(feed.filter_layout)),
-        "layout_toggle_css": build_design_css({"button_appearance": layout_appearance})
-        or "btn btn-sm",
+        "filter_layout_css": build_design_css(stream_value(feed.filter_layout, {})),
+        "layout_toggle_css": build_button_appearance_css(
+            layout_appearance, "btn btn-sm"
+        ),
         "layout_toggle_selected_css": build_button_state_css(
             (layout_appearance or {}).get("active")
         ),
@@ -928,95 +1025,40 @@ def render_feed(
             if source_page is not None and getattr(source_page, "pk", None)
             else ""
         ),
-        "infinite": bool(getattr(feed, "infinite", False)),
+        "infinite": bool(feed.infinite),
     }
     result.update(resolve_layout(feed, override, request))
-    get_submit_css = getattr(feed, "get_submit_css", None)
-    if callable(get_submit_css):
-        result["submit_css"] = get_submit_css()
+    result["submit_css"] = feed.get_submit_css()
     if config is None or config.model is None:
         return result
 
     params = getattr(request, "GET", None)
+    state = FeedRenderState(
+        feed=feed,
+        config=config,
+        request=request,
+        page=source_page,
+        params=params,
+        selected_filters=_selected_filters(feed),
+        filter_menu=filter_menu,
+    )
+
     queryset = base_queryset(config, request, source_page)
     if queryset is None:
         return result
     queryset, filterset = apply_queryset_filters(
         queryset, config, params, request=request
     )
+    state = replace(state, filterset=filterset)
+    state.resolved_choices = _resolve_filter_choices(state)
+    queryset = _order_queryset(queryset, state)
 
-    selected_filters = _selected_filters(feed)
-    resolved_choices = _resolve_filter_choices(
-        feed, config, params, request, source_page, selected_filters
+    pagination = _pagination_state(feed, request, page_number)
+    result["page_size"] = pagination.page_size
+
+    page_obj, total = paginate_queryset(
+        queryset, pagination.per_page, pagination.page_number
     )
-
-    order_by = resolve_order(
-        feed,
-        config,
-        params,
-        request,
-        source_page,
-        selected_filters=selected_filters,
-        resolved_choices=resolved_choices,
-    )
-    if order_by:
-        field_name = order_by.lstrip("-")
-        if field_name == "pk":
-            field_name = config.model._meta.pk.name
-        try:
-            config.model._meta.get_field(field_name)
-        except FieldDoesNotExist:
-            order_by = ""
-        else:
-            queryset = queryset.order_by(order_by)
-
-    max_limit = feed_max_limit()
-    try:
-        page_size = int(feed.page_size or 9)
-    except (TypeError, ValueError):
-        page_size = 9
-    page_size = min(max(1, page_size), max_limit)
-    result["page_size"] = page_size
-
-    max_offset = feed_max_offset()
-    max_pages = max(1, max_offset // page_size + 1)
-
-    legacy_limit = None
-    raw_limit = params.get("limit") if params is not None else None
-    if raw_limit not in (None, ""):
-        try:
-            parsed_limit = int(raw_limit)
-        except (TypeError, ValueError):
-            parsed_limit = None
-        if parsed_limit is not None:
-            legacy_limit = min(max(1, parsed_limit), max_limit)
-            per_page = legacy_limit
-        else:
-            per_page = page_size
-    else:
-        per_page = page_size
-
-    if page_number is None:
-        page_number = params.get("page") if params is not None else None
-    try:
-        requested_page = int(page_number)
-    except (TypeError, ValueError):
-        requested_page = None
-
-    raw_offset = params.get("offset") if params is not None else None
-    if requested_page is None and raw_offset not in (None, ""):
-        try:
-            parsed_offset = int(raw_offset)
-        except (TypeError, ValueError):
-            parsed_offset = 0
-        parsed_offset = max(0, min(parsed_offset, max_offset))
-        requested_page = parsed_offset // per_page + 1
-
-    if requested_page is None:
-        requested_page = 1
-    requested_page = max(1, min(requested_page, max_pages))
-
-    page_obj, total = paginate_queryset(queryset, per_page, requested_page)
     result["total"] = total
     result["page_number"] = page_obj.number
     result["has_more"] = bool(page_obj.has_next())
@@ -1030,7 +1072,7 @@ def render_feed(
         result["next_page_number"],
         source_page=source_page,
         layout_token=layout_token,
-        legacy_limit=legacy_limit,
+        legacy_limit=pagination.requested_limit,
     )
     result["previous_url"] = (
         _page_url(
@@ -1038,40 +1080,54 @@ def render_feed(
             max(1, result["page_number"] - 1),
             source_page=source_page,
             layout_token=layout_token,
-            legacy_limit=legacy_limit,
+            legacy_limit=pagination.requested_limit,
         )
         if result["has_previous"]
         else ""
     )
-    result["filters"] = build_filters(
-        feed,
-        config,
-        params,
-        request,
-        source_page,
-        selected_filters=selected_filters,
-        resolved_choices=resolved_choices,
-        filter_menu=filter_menu,
-        filterset=filterset,
-    )
+    result["filters"] = build_filters(state)
 
     objects = list(page_obj.object_list)
     if not objects:
         return result
 
-    base = _items_context(request, source_page)
-    stream = feed.item
-    stream_block = feed._meta.get_field("item").stream_block
-    items = []
-    for obj in objects:
-        ctx = dict(base)
-        ctx[config.key] = obj
-        items.append(render_stream(stream, ctx, stream_block, scope="feed-item"))
-    item_css = result.get("item_css", "daisie-feed__item")
-    result["items_html"] = "".join(
-        f'<div class="{item_css}" data-daisie-feed-item>{html}</div>' for html in items
+    result["items_html"] = render_items(
+        objects,
+        context_key=config.key,
+        stream=feed.item,
+        base_context=_items_context(request, source_page),
+        scope="feed-item",
+        wrapper_class=result.get("item_css", "daisie-feed__item"),
+        wrapper_attribute="data-daisie-feed-item",
     )
     return result
+
+
+def render_items(
+    objects,
+    *,
+    context_key,
+    stream,
+    base_context,
+    scope,
+    wrapper_class,
+    wrapper_attribute,
+):
+    """Render each object through ``stream`` inside one wrapper shape."""
+    parts = []
+    for obj in objects:
+        ctx = dict(base_context)
+        ctx[context_key] = obj
+        html = render_stream(stream, ctx, scope=scope)
+        parts.append(
+            format_html(
+                '<div class="{}" {}>{}</div>',
+                wrapper_class,
+                mark_safe(wrapper_attribute),  # noqa: S308 - trusted literal
+                mark_safe(html),  # noqa: S308 - block output
+            )
+        )
+    return "".join(parts)
 
 
 def _items_context(request, page):

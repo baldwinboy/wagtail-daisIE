@@ -9,7 +9,7 @@ from wagtail.snippets.blocks import SnippetChooserBlock
 
 from ..base_blocks import ButtonAppearanceBlock, InlineMarkupBlock, ThemedBlock
 from ..base_blocks.compact import DaisieStructBlock
-from ..base_blocks.css import build_design_css
+from ..base_blocks.css import build_button_appearance_css
 from ..choicelist import ChoiceList
 
 
@@ -83,8 +83,8 @@ class NewsletterSignupBlock(ThemedBlock):
             context["subscribe_url"] = ""
         audience = value.get("target_audience")
         context["audience_id"] = getattr(audience, "pk", None)
-        context["newsletter_button_css"] = build_design_css(
-            {"button_appearance": value.get("button_appearance")}
+        context["newsletter_button_css"] = build_button_appearance_css(
+            value.get("button_appearance")
         )
         return context
 
@@ -156,8 +156,8 @@ class MenuNewsletterBlock(ThemedBlock):
         context = super().get_context(value, parent_context)
         value = value or {}
         context["newsletter_action"] = value.get("action") or ""
-        context["newsletter_button_css"] = build_design_css(
-            {"button_appearance": value.get("button_appearance")}
+        context["newsletter_button_css"] = build_button_appearance_css(
+            value.get("button_appearance")
         )
         context["audience_id"] = None
         if (value.get("mode") or "external") == "daisie":

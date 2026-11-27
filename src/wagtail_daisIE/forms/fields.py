@@ -32,6 +32,7 @@ from ..base_blocks.input_widget import (
 )
 from ..context import get_current_model_key
 from ..dynamic.registry import get_context_models
+from ..dynamic.values import stream_value
 from ..panels import PrefixedRulesPanel
 from .registry import (
     FIELD_TYPE_MAX_LENGTH,
@@ -391,27 +392,19 @@ class DaisieFormField(AbstractFormField):
         return is_upload_field_type(self.field_type)
 
     def get_input_css(self) -> str:
-        return build_design_css(
-            self.input_design[0].value if self.input_design else None
-        )
+        return build_design_css(stream_value(self.input_design))
 
     def get_label_css(self) -> str:
-        return build_design_css(
-            self.label_design[0].value if self.label_design else None
-        )
+        return build_design_css(stream_value(self.label_design))
 
     def get_container_css(self) -> str:
-        return build_design_css(
-            self.container_design[0].value if self.container_design else None
-        )
+        return build_design_css(stream_value(self.container_design))
 
     def get_container_style(self) -> str:
-        return build_background_style(
-            self.container_design[0].value if self.container_design else None
-        )
+        return build_background_style(stream_value(self.container_design))
 
     def get_choice_options_css(self) -> str:
-        value = self.choice_options[0].value if self.choice_options else None
+        value = stream_value(self.choice_options)
         css = build_class(
             build_design_css(value),
             build_design_css((value or {}).get("layout_design")),
@@ -424,25 +417,23 @@ class DaisieFormField(AbstractFormField):
         return css
 
     def get_choice_options_style(self) -> str:
-        return build_background_style(
-            self.choice_options[0].value if self.choice_options else None
-        )
+        return build_background_style(stream_value(self.choice_options))
 
     def get_field_layout_value(self):
-        return self.field_layout[0].value if self.field_layout else {}
+        return stream_value(self.field_layout, {})
 
     def get_field_layout_context(self) -> dict:
         return build_field_layout_context(self.get_field_layout_value())
 
     def get_choice_options_value(self):
-        return self.choice_options[0].value if self.choice_options else None
+        return stream_value(self.choice_options)
 
     def get_choice_options_context(self) -> dict:
         value = self.get_choice_options_value() or {}
         return build_field_option_context(value.get("option_layout"))
 
     def get_widget_design(self):
-        value = self.upload_design[0].value if self.upload_design else None
+        value = stream_value(self.upload_design)
         value = value or {}
         return {
             "tray_css": build_design_css(value.get("tray")),

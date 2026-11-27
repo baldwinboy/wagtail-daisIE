@@ -21,7 +21,7 @@ from wagtail import blocks
 
 from ..base_blocks.button import ButtonAppearanceBlock
 from ..base_blocks.compact import DaisieStructBlock
-from ..base_blocks.css import build_design_css
+from ..base_blocks.css import build_button_appearance_css, build_design_css
 from ..base_blocks.design import SpacedDesignBlock, TypographyDesignBlock
 from ..base_blocks.markup import InlineMarkupBlock, strip_inline_markup
 from ..blocks.content import ALL_CONTENT_BLOCKS
@@ -178,9 +178,8 @@ class AllauthFormBlock(DaisieStructBlock):
         context["hidden_fields"] = list(form.hidden_fields()) if form else []
         context["visible_fields"] = visible
         context["submit_label"] = value.get("submit_label", "")
-        context["submit_css"] = (
-            build_design_css({"button_appearance": value.get("submit_appearance")})
-            or "btn btn-primary w-full"
+        context["submit_css"] = build_button_appearance_css(
+            value.get("submit_appearance"), "btn btn-primary w-full"
         )
         context["container_css"] = build_design_css(value.get("container_design"))
         return context

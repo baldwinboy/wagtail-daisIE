@@ -1,8 +1,13 @@
 # Block palettes
 
 Container blocks accept different child sets. The sets live in
-`src/wagtail_daisIE/blocks/palettes.py` and are resolved lazily by
-`src/wagtail_daisIE/blocks/stream.py`.
+`src/wagtail_daisIE/blocks/palettes.py` and are resolved by
+`src/wagtail_daisIE/blocks/stream.py` on first access, then cached per block.
+
+Palettes must stay lazy: a derived palette (for example `inline_card`) builds
+`inline`, which pulls in block modules that construct other palette streams. A
+palette resolved in `PaletteStreamBlock.__init__` would re-enter a partially
+initialised module.
 
 ## Finite layout tiers
 
@@ -136,6 +141,14 @@ second occurrence of the same token in one chain is blocked, logged, and renders
 empty; sibling blocks are unaffected. `FeedBlock`, `CalendarBlock` and
 `ReusableBlockBlock` also reject a direct self-reference in `clean()` with an
 editor validation message.
+
+## Resolving a palette
+
+`PaletteStreamBlock.child_blocks` resolves the palette the first time a handler
+reads it and stores the result on the instance. Each block therefore sees the
+current palette, and later palette edits apply to newly constructed blocks. The
+private cache is an implementation detail of this one property; no other code
+should read or write it.
 
 ## Compatibility notes
 

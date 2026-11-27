@@ -13,8 +13,6 @@ from wagtail_daisIE.blocks.layout_components import TabsBlock
 from wagtail_daisIE.dynamic.action_blocks import (
     ActionBlock,
     ActionButtonBlock,
-    ActionConfirmationStreamBlock,
-    ActionConfirmStreamBlock,
     ActionFormBlock,
 )
 
@@ -38,6 +36,35 @@ BUTTON_DESIGN = {
 }
 
 
+def _confirm_stream(header="Confirm", body="Continue?", label="Yes", **extra):
+    """One-item confirmation dialog stream (the only accepted shape)."""
+    value = {
+        "confirm_label": label,
+        **extra,
+    }
+    if header:
+        value["header"] = {"text": header, "design": {}, "audience": {}}
+    if body:
+        value["body"] = {"text": body, "design": {}, "audience": {}}
+    return [{"type": "item", "value": value}]
+
+
+def _alert_stream(text="Saved", icon="", color="", style="", direction=""):
+    """One-item confirmation alert stream (the only accepted shape)."""
+    return [
+        {
+            "type": "item",
+            "value": {
+                "text": text,
+                "icon": icon,
+                "color": color,
+                "style": style,
+                "direction": direction,
+            },
+        }
+    ]
+
+
 def _action_value(*, confirm=True):
     button = {
         "text": "Run",
@@ -45,11 +72,7 @@ def _action_value(*, confirm=True):
         "audience": {},
     }
     if confirm:
-        button["confirm"] = {
-            "title": "Confirm",
-            "text": "Continue?",
-            "confirm_label": "Yes",
-        }
+        button["confirm"] = _confirm_stream()
     return {
         "action": "demo",
         "target_expression": "",
@@ -246,62 +269,6 @@ def test_action_without_confirmation_has_no_dialog_or_alert_fields():
     assert 'name="daisie_message"' not in html
 
 
-def test_legacy_empty_confirmation_dicts_render_nothing():
-    button = ActionButtonBlock().to_python(
-        {
-            "text": "Run",
-            "confirm": {"title": "", "text": "", "confirm_label": ""},
-            "design": {},
-            "audience": {},
-        }
-    )
-    assert len(button["confirm"]) == 0
-    assert "daisie-action-confirm-" not in ActionButtonBlock().render(button)
-
-    action = ActionBlock().to_python(
-        {
-            "action": "demo",
-            "button": {"text": "Run", "design": {}, "audience": {}},
-            "confirmation": {
-                "text": "",
-                "icon": "",
-                "color": "",
-                "style": "",
-                "direction": "",
-            },
-        }
-    )
-    assert len(action["confirmation"]) == 0
-    html = ActionBlock().render(action, context={"audience_allowed": True})
-    assert 'name="daisie_message"' not in html
-
-
-def test_legacy_confirmation_bulk_conversion():
-    dialogs = ActionConfirmStreamBlock().bulk_to_python(
-        [
-            {"title": "Confirm", "text": "", "confirm_label": ""},
-            {"title": "", "text": "", "confirm_label": ""},
-            None,
-        ]
-    )
-    assert [len(value) for value in dialogs] == [1, 0, 0]
-    assert dialogs[0][0].value["header"]["text"] == "Confirm"
-
-    alerts = ActionConfirmationStreamBlock().bulk_to_python(
-        [
-            {
-                "text": "Saved",
-                "icon": "",
-                "color": "",
-                "style": "",
-                "direction": "",
-            },
-            {"text": "", "icon": "", "color": "", "style": "", "direction": ""},
-        ]
-    )
-    assert [len(value) for value in alerts] == [1, 0]
-
-
 def _empty_stream_confirmation():
     return [{"type": "item", "value": {}}]
 
@@ -354,19 +321,24 @@ def test_confirm_dialog_header_and_body_blocks():
     value = block.to_python(
         {
             "text": "Delete",
-            "confirm": {
-                "header": {
-                    "text": "Delete item?",
-                    "design": {"typography": {"text_color": "text-primary"}},
-                    "audience": {},
-                },
-                "body": {
-                    "text": "This cannot be undone.",
-                    "design": {"typography": {"text_color": "text-secondary"}},
-                    "audience": {},
-                },
-                "confirm_label": "Delete",
-            },
+            "confirm": [
+                {
+                    "type": "item",
+                    "value": {
+                        "header": {
+                            "text": "Delete item?",
+                            "design": {"typography": {"text_color": "text-primary"}},
+                            "audience": {},
+                        },
+                        "body": {
+                            "text": "This cannot be undone.",
+                            "design": {"typography": {"text_color": "text-secondary"}},
+                            "audience": {},
+                        },
+                        "confirm_label": "Delete",
+                    },
+                }
+            ],
             "design": {},
             "audience": {},
         }
@@ -391,22 +363,38 @@ def test_confirm_dialog_design_appearances_and_accessibility():
     value = block.to_python(
         {
             "text": "Delete",
-            "confirm": {
-                "title": "Delete item?",
-                "text": "This cannot be undone.",
-                "confirm_label": "Delete",
-                "panel_design": {
-                    "padding": {"all_padding": "p-4"},
-                    "background": [
-                        {
-                            "type": "layer",
-                            "value": {"layer_type": "solid", "color": "#abcdef"},
-                        }
-                    ],
-                },
-                "confirm_appearance": {"normal": {"color": "btn-warning"}},
-                "cancel_appearance": {"normal": {"color": "btn-ghost"}},
-            },
+            "confirm": [
+                {
+                    "type": "item",
+                    "value": {
+                        "header": {
+                            "text": "Delete item?",
+                            "design": {},
+                            "audience": {},
+                        },
+                        "body": {
+                            "text": "This cannot be undone.",
+                            "design": {},
+                            "audience": {},
+                        },
+                        "confirm_label": "Delete",
+                        "panel_design": {
+                            "padding": {"all_padding": "p-4"},
+                            "background": [
+                                {
+                                    "type": "layer",
+                                    "value": {
+                                        "layer_type": "solid",
+                                        "color": "#abcdef",
+                                    },
+                                }
+                            ],
+                        },
+                        "confirm_appearance": {"normal": {"color": "btn-warning"}},
+                        "cancel_appearance": {"normal": {"color": "btn-ghost"}},
+                    },
+                }
+            ],
             "design": {},
             "audience": {},
         }
@@ -451,11 +439,9 @@ def test_confirm_dialog_renders_in_clickable_card_mode():
                         "button": {
                             "text": "Delete",
                             "make_parent_clickable": True,
-                            "confirm": {
-                                "title": "Delete?",
-                                "text": "Permanent.",
-                                "confirm_label": "Delete",
-                            },
+                            "confirm": _confirm_stream(
+                                "Delete?", "Permanent.", "Delete"
+                            ),
                             "design": {},
                             "audience": {},
                         },
@@ -771,12 +757,39 @@ def test_action_form_render_uses_configured_required(settings):
         )
     )
 
+    # The configured contract now applies in ``to_python``; ``clean`` only
+    # validates.
+    assert value["fields"][0].value["required"] is True
+
     html = block.render(value)
     tag = re.search(r'<input[^>]*name="display_name"[^>]*>', html)
 
     assert tag is not None
     assert "required" in tag.group(0)
-    assert value["fields"][0].value["required"] is False
+
+
+def test_clean_does_not_mutate_field_values(settings):
+    settings.WAGTAIL_DAISIE_ACTIONS = PRESET_ACTIONS
+    block = ActionFormBlock()
+    value = block.to_python(
+        _form_value(
+            [
+                {
+                    "type": "input",
+                    "value": {
+                        **_input_value("display_name", "Custom"),
+                        "required": False,
+                    },
+                }
+            ]
+        )
+    )
+    before = dict(value["fields"][0].value)
+
+    cleaned = block.clean(value)
+
+    assert cleaned["fields"][0].value["name"] == before["name"]
+    assert cleaned["fields"][0].value["required"] == before["required"]
 
 
 def test_action_form_render_ignores_mismatched_override(settings):
@@ -874,87 +887,6 @@ def test_action_form_without_confirmation_has_no_alert_fields():
     assert 'name="daisie_message_level"' not in html
 
 
-def test_legacy_button_confirmation_dict_normalizes_and_renders():
-    block = ActionButtonBlock()
-    value = block.to_python(
-        {
-            "text": "Run",
-            "confirm": {
-                "title": "Are you sure?",
-                "text": "This cannot be undone.",
-                "confirm_label": "Go",
-            },
-            "design": {},
-            "audience": {},
-        }
-    )
-    assert len(value["confirm"]) == 1
-    assert value["confirm"][0].block_type == "item"
-
-    html = block.render(value)
-    assert "Are you sure?" in html
-    assert "This cannot be undone." in html
-    assert "Go" in html
-
-    prepared = block.get_prep_value(value)["confirm"]
-    assert len(prepared) == 1
-    assert prepared[0]["type"] == "item"
-    assert prepared[0]["value"]["header"]["text"] == "Are you sure?"
-    assert prepared[0]["value"]["body"]["text"] == "This cannot be undone."
-
-
-def test_legacy_action_confirmation_dict_normalizes_and_renders():
-    block = ActionBlock()
-    value = block.to_python(
-        {
-            "action": "demo",
-            "target_expression": "",
-            "button": {"text": "Run", "design": {}, "audience": {}},
-            "confirmation": {
-                "text": "Saved",
-                "icon": "",
-                "color": "alert-success",
-                "style": "",
-                "direction": "",
-            },
-        }
-    )
-    assert len(value["confirmation"]) == 1
-    assert value["confirmation"][0].block_type == "item"
-
-    html = block.render(value, context={"audience_allowed": True})
-    assert 'name="daisie_message" value="Saved"' in html
-    assert 'name="daisie_message_level" value="success"' in html
-
-    prepared = block.get_prep_value(value)["confirmation"]
-    assert prepared[0]["type"] == "item"
-    assert prepared[0]["value"]["text"] == "Saved"
-
-
-def test_legacy_action_form_confirmation_dict_normalizes_and_renders():
-    block = ActionFormBlock()
-    value = block.to_python(
-        {
-            "action": "demo",
-            "target_expression": "",
-            "fields": [],
-            "button": {"text": "Save", "design": {}, "audience": {}},
-            "behaviour": "inline",
-            "confirmation": {
-                "text": "Form saved",
-                "icon": "",
-                "color": "alert-info",
-                "style": "",
-                "direction": "",
-            },
-        }
-    )
-    assert len(value["confirmation"]) == 1
-    html = block.render(value)
-    assert 'name="daisie_message" value="Form saved"' in html
-    assert 'name="daisie_message_level" value="info"' in html
-
-
 def test_new_confirmation_streams_render():
     block = ActionBlock()
     value = block.to_python(
@@ -969,8 +901,16 @@ def test_new_confirmation_streams_render():
                     {
                         "type": "item",
                         "value": {
-                            "title": "Proceed?",
-                            "text": "Confirm this.",
+                            "header": {
+                                "text": "Proceed?",
+                                "design": {},
+                                "audience": {},
+                            },
+                            "body": {
+                                "text": "Confirm this.",
+                                "design": {},
+                                "audience": {},
+                            },
                             "confirm_label": "Yes",
                         },
                     }
