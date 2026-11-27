@@ -24,6 +24,20 @@ from wagtail_daisIE.dynamic.registry import reset_context_models
 
 pytestmark = pytest.mark.django_db
 
+
+def part_classes(html, part):
+    """Return the class attribute of a ``data-daisie-field-part`` wrapper."""
+    patterns = (
+        rf'<[a-z]+ class="([^"]*)"[^>]*data-daisie-field-part="{part}"',
+        rf'<[a-z]+ [^>]*data-daisie-field-part="{part}"[^>]*class="([^"]*)"',
+    )
+    for pattern in patterns:
+        match = re.search(pattern, html)
+        if match is not None:
+            return match.group(1)
+    raise AssertionError(f"missing {part} part")
+
+
 USER_MODEL = get_user_model()
 
 
@@ -286,12 +300,6 @@ class TestCheckboxToggleHelper:
         assert "aria-describedby" not in html
 
 
-def _part_classes(html, part):
-    match = re.search(rf'<div class="([^"]*)" data-daisie-field-part="{part}">', html)
-    assert match is not None
-    return match.group(1)
-
-
 @pytest.mark.parametrize("block_class", [CheckboxBlock, ToggleBlock])
 class TestCheckboxToggleFieldLayout:
     def test_row_defaults(self, block_class):
@@ -307,9 +315,9 @@ class TestCheckboxToggleFieldLayout:
         )
 
         assert "flex flex-row grow" in html
-        assert _part_classes(html, "input") == "order-first"
-        assert _part_classes(html, "label") == "order-none"
-        assert _part_classes(html, "help") == "order-last"
+        assert part_classes(html, "input") == "order-first"
+        assert part_classes(html, "label") == "order-none"
+        assert part_classes(html, "help") == "order-last"
         assert 'id="daisie-cb"' in html
         assert 'for="daisie-cb"' in html
 
@@ -326,9 +334,9 @@ class TestCheckboxToggleFieldLayout:
         )
 
         assert "flex flex-col grow" in html
-        assert _part_classes(html, "label") == "order-first"
-        assert _part_classes(html, "input") == "order-none"
-        assert _part_classes(html, "help") == "order-last"
+        assert part_classes(html, "label") == "order-first"
+        assert part_classes(html, "input") == "order-none"
+        assert part_classes(html, "help") == "order-last"
 
     def test_explicit_part_placement(self, block_class):
         html = block_class().render(
@@ -347,9 +355,9 @@ class TestCheckboxToggleFieldLayout:
             context={"id": "cb"},
         )
 
-        assert _part_classes(html, "input") == "order-last"
-        assert _part_classes(html, "label") == "order-first"
-        assert _part_classes(html, "help") == "order-none"
+        assert part_classes(html, "input") == "order-last"
+        assert part_classes(html, "label") == "order-first"
+        assert part_classes(html, "help") == "order-none"
 
     def test_grid_placement(self, block_class):
         html = block_class().render(
@@ -381,8 +389,8 @@ class TestCheckboxToggleFieldLayout:
             context={"id": "cb"},
         )
 
-        input_classes = _part_classes(html, "input").split()
-        label_classes = _part_classes(html, "label").split()
+        input_classes = part_classes(html, "input").split()
+        label_classes = part_classes(html, "label").split()
         assert "grid grow grid-cols-1 sm:grid-cols-2" in html
         assert {
             "col-start-2",
@@ -410,9 +418,9 @@ class TestCheckboxToggleFieldLayout:
             context={"id": "cb"},
         )
 
-        assert "sr-only" in _part_classes(html, "input")
-        assert _part_classes(html, "label") == "order-none"
-        assert _part_classes(html, "help") == "order-last"
+        assert "sr-only" in part_classes(html, "input")
+        assert part_classes(html, "label") == "order-none"
+        assert part_classes(html, "help") == "order-last"
         assert 'for="daisie-cb"' in html
         assert 'aria-describedby="daisie-cb-help"' in html
 
@@ -451,7 +459,7 @@ class TestCheckboxToggleFieldLayout:
             context={"id": "cb"},
         )
 
-        assert "sr-only" in _part_classes(html, "label")
+        assert "sr-only" in part_classes(html, "label")
         assert 'for="daisie-cb"' in html
 
     def test_hidden_help_omits_helper_and_aria(self, block_class):
@@ -488,7 +496,7 @@ class TestCheckboxToggleFieldLayout:
         )
 
         assert 'data-daisie-field-part="input"' in html
-        assert "hidden" in _part_classes(html, "input")
+        assert "hidden" in part_classes(html, "input")
         assert 'type="checkbox"' in html
 
     def test_max_lines_on_text_parts(self, block_class):
@@ -507,8 +515,8 @@ class TestCheckboxToggleFieldLayout:
             context={"id": "cb"},
         )
 
-        assert "line-clamp-2" in _part_classes(html, "label")
-        assert "line-clamp-3" in _part_classes(html, "help")
+        assert "line-clamp-2" in part_classes(html, "label")
+        assert "line-clamp-3" in part_classes(html, "help")
 
     def test_helper_design_still_renders_in_layout_mode(self, block_class):
         block = block_class()

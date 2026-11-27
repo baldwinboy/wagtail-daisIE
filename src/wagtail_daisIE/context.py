@@ -111,6 +111,25 @@ def reset_current_form_context(token):
     _current_form_context.reset(token)
 
 
+_binding_label_cache: contextvars.ContextVar = contextvars.ContextVar(
+    "wagtail_daisIE_binding_label_cache", default=None
+)
+
+
+def get_binding_label_cache():
+    """Return this request's ``(model, pk) -> object state`` cache."""
+    cache = _binding_label_cache.get()
+    if cache is None:
+        cache = {}
+        _binding_label_cache.set(cache)
+    return cache
+
+
+def reset_binding_label_cache():
+    """Start a fresh per-request binding label cache."""
+    _binding_label_cache.set({})
+
+
 def theme_from_instance(instance):
     """
     Extract a DaisyUITheme from a Page or Snippet instance.

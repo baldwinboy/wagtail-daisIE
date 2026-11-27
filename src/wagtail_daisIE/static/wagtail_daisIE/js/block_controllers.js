@@ -492,6 +492,12 @@
     }
   }
 
+  // Exposed for the Node test harness; harmless in the browser.
+  window.daisieBlockControllers = {
+    logicLabelFor: logicLabelFor,
+    switchKeyOptionEntries: switchKeyOptionEntries,
+  };
+
   window.wagtail.app.register('daisie-image-block', ImageBlockController);
   window.wagtail.app.register('daisie-audience', AudienceController);
   window.wagtail.app.register(

@@ -256,6 +256,15 @@ mode), `{{ bread.url }}` and an action button with target `bread.pk`. Eager
 loading (`select_related` / `prefetch_related`) and the model's `queryset` are
 applied automatically.
 
+#### Query budget
+
+A feed render makes one page query plus one query for each configured
+`select_related` or `prefetch_related` relation on the item's context model, and
+one query for each many-to-many relation reached through a prefetch. The count
+does **not** grow with the number of items on the page: rendering eight items
+costs the same as rendering four. The test suite asserts these exact counts (not
+upper bounds), so adding a per-item query fails the suite.
+
 A **Feed block** in a page or menu references a Feed snippet.
 
 ### Showing the total count

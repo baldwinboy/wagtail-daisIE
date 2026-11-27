@@ -65,6 +65,11 @@
     }
   };
 
+  // Exposed for the Node test harness; harmless in the browser.
+  root.daisieModelFieldSelect = {
+    ModelFieldSelectController: ModelFieldSelectController,
+  };
+
   if (root.StimulusModule && root.StimulusModule.Controller) {
     var Controller = root.StimulusModule.Controller;
     function BoundController() {

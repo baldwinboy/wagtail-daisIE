@@ -28,7 +28,9 @@ Controllers have a friendly **Logic label** and a default state:
 - Swap: **On by default**.
 
 Blocks that should react to a switch select the same **Control key** and choose
-whether they appear when the switch is **on** or **off**.
+whether they appear when the switch is **on** or **off**. The **Control key**
+suggestions show the controller's **Logic label** when one is set and fall back
+to the key when it is empty.
 
 Switch keys are case-sensitive. Missing keys keep the target hidden in browsers
 that support `:has()`; browsers without `:has()` keep content visible as a

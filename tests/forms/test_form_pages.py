@@ -824,6 +824,41 @@ class _LayoutField:
         return {}
 
 
+class _ChoiceField(_LayoutField):
+    """Checkbox group with a choice-layout context shared by the tests below."""
+
+    label = "Choices"
+    clean_name = "choices"
+    field_type = "checkboxes"
+    choices = "a,b"
+    option_input_css = "sr-only order-first"
+    option_input_hidden = False
+    option_label_css = "order-last"
+    option_label_hidden = False
+
+    def get_field_layout_context(self):
+        return {
+            "field_layout_configured": True,
+            "field_layout_css": "flex flex-row grow",
+            "field_label_css": "order-first",
+            "field_label_hidden": False,
+            "field_input_css": "order-none",
+            "field_help_css": "order-last",
+            "field_help_hidden": False,
+            "field_error_css": "",
+            "field_error_hidden": False,
+        }
+
+    def get_choice_options_context(self):
+        return {
+            "option_layout_configured": True,
+            "option_input_css": self.option_input_css,
+            "option_input_hidden": self.option_input_hidden,
+            "option_label_css": self.option_label_css,
+            "option_label_hidden": self.option_label_hidden,
+        }
+
+
 class TestFormFieldLayout:
     def test_text_input_layout_renders_part_wrappers(self):
         field = _LayoutField()
@@ -869,34 +904,6 @@ class TestFormFieldLayout:
         assert 'aria-label="Agree"' in html
 
     def test_choice_group_layout_renders_group_and_option_parts(self):
-        class _ChoiceField(_LayoutField):
-            label = "Choices"
-            clean_name = "choices"
-            field_type = "checkboxes"
-            choices = "a,b"
-
-            def get_field_layout_context(self):
-                return {
-                    "field_layout_configured": True,
-                    "field_layout_css": "flex flex-row grow",
-                    "field_label_css": "order-first",
-                    "field_label_hidden": False,
-                    "field_input_css": "order-none",
-                    "field_help_css": "order-last",
-                    "field_help_hidden": False,
-                    "field_error_css": "",
-                    "field_error_hidden": False,
-                }
-
-            def get_choice_options_context(self):
-                return {
-                    "option_layout_configured": True,
-                    "option_input_css": "sr-only order-first",
-                    "option_input_hidden": False,
-                    "option_label_css": "order-last",
-                    "option_label_hidden": False,
-                }
-
         field = _ChoiceField()
         django_field = DaisyUIFormBuilder([]).create_checkboxes_field(field, {})
         assert getattr(django_field.widget, "option_layout_configured", False) is True
@@ -913,35 +920,11 @@ class TestFormFieldLayout:
         assert "sr-only" in html
 
     def test_hidden_option_label_omits_label_and_sets_aria(self):
-        class _ChoiceField(_LayoutField):
-            label = "Choices"
-            clean_name = "choices"
-            field_type = "checkboxes"
-            choices = "a,b"
+        class _HiddenLabelField(_ChoiceField):
+            option_input_css = "order-first"
+            option_label_hidden = True
 
-            def get_field_layout_context(self):
-                return {
-                    "field_layout_configured": True,
-                    "field_layout_css": "flex flex-row grow",
-                    "field_label_css": "order-first",
-                    "field_label_hidden": False,
-                    "field_input_css": "order-none",
-                    "field_help_css": "order-last",
-                    "field_help_hidden": False,
-                    "field_error_css": "",
-                    "field_error_hidden": False,
-                }
-
-            def get_choice_options_context(self):
-                return {
-                    "option_layout_configured": True,
-                    "option_input_css": "order-first",
-                    "option_input_hidden": False,
-                    "option_label_css": "order-last",
-                    "option_label_hidden": True,
-                }
-
-        field = _ChoiceField()
+        field = _HiddenLabelField()
         django_field = DaisyUIFormBuilder([]).create_checkboxes_field(field, {})
         form = forms.Form()
         form.fields["choices"] = django_field
@@ -962,6 +945,12 @@ class TestFormFieldLayout:
         )
         assert "data-daisie-field-part" not in html
         assert "<fieldset" in html
+
+
+def test_model_field_select_docstring_matches_single_select():
+    docstring = ModelFieldSelect.__doc__ or ""
+    assert "w-rules" not in docstring
+    assert "per configured context model" not in docstring
 
 
 class TestModelFieldSelect:

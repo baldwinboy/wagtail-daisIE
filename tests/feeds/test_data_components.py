@@ -1279,15 +1279,28 @@ class TestFeedQueryBudget:
         assert second == first
         assert third == first
 
+    def _group_query_times(self, feed, request):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+
+        with CaptureQueriesContext(connection) as context:
+            data = render_feed(feed, request)
+        assert "admins" in data["items_html"]
+        return [
+            query["sql"]
+            for query in context.captured_queries
+            if "auth_user_groups" in query["sql"].lower()
+            or "auth_group" in query["sql"].lower()
+        ]
+
     def test_item_relation_is_prefetched(self):
         from django.contrib.auth.models import Group
+        from django.test import override_settings
 
         group = Group.objects.create(name="admins")
         for index in range(4):
             user = USER_MODEL.objects.create(username=f"user-{index}")
             user.groups.add(group)
-
-        from django.test import override_settings
 
         with override_settings(
             WAGTAIL_DAISIE_CONTEXT_MODELS={
@@ -1312,30 +1325,17 @@ class TestFeedQueryBudget:
             ]
             feed.save()
 
-            from django.db import connection
-            from django.test.utils import CaptureQueriesContext
+            four_items = self._group_query_times(feed, RequestFactory().get("/"))
+            # Django prefetches the m2m with a single join query.
+            assert len(four_items) == 1
 
-            with CaptureQueriesContext(connection) as context:
-                data = render_feed(feed, RequestFactory().get("/"))
-            assert "admins" in data["items_html"]
+            for index in range(4, 8):
+                user = USER_MODEL.objects.create(username=f"user-{index}")
+                user.groups.add(group)
 
-            group_queries = [
-                query["sql"]
-                for query in context.captured_queries
-                if "auth_user_groups" in query["sql"].lower()
-                or "auth_group" in query["sql"].lower()
-            ]
-            assert len(group_queries) <= 2
-
-            with CaptureQueriesContext(connection) as second:
-                render_feed(feed, RequestFactory().get("/"))
-            second_group_queries = [
-                query["sql"]
-                for query in second.captured_queries
-                if "auth_user_groups" in query["sql"].lower()
-                or "auth_group" in query["sql"].lower()
-            ]
-            assert len(second_group_queries) == len(group_queries)
+            eight_items = self._group_query_times(feed, RequestFactory().get("/"))
+            # Doubling the items must not add any per-item query.
+            assert len(eight_items) == len(four_items)
 
 
 class TestFilterErrorHandling:

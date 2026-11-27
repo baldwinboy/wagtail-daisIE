@@ -63,6 +63,23 @@ def _target(key="notify", show_when=True, condition=None):
     }
 
 
+class TestSwitchKeyFormFields:
+    @pytest.mark.parametrize("block_class", [ToggleBlock, SwapBlock])
+    def test_logic_label_and_key_are_editor_inputs(self, block_class):
+        block = block_class()
+        assert "logic_label" in block.child_blocks
+        assert "logic_key" in block.child_blocks
+        assert block.child_blocks["logic_label"].label == "Logic label"
+        assert block.child_blocks["logic_key"].label == "Logic key"
+
+    @pytest.mark.parametrize("block_class", [ToggleBlock, SwapBlock])
+    def test_logic_label_changes_survive_round_trip(self, block_class):
+        block = block_class()
+        value = block.to_python({"logic_label": "Notify me", "logic_key": "notify"})
+        assert value["logic_label"] == "Notify me"
+        assert value["logic_key"] == "notify"
+
+
 class TestSwitchCss:
     @pytest.mark.parametrize(
         "scope, container",

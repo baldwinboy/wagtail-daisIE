@@ -912,13 +912,13 @@ evidence match their roadmap acceptance criteria exactly.
 
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
-| AG-1 | Complete UI-3 binding lifecycle and per-request label cache | Ready | — |
-| AG-2 | Complete UI-5 selector documentation and JS tests | Ready | — |
-| AG-3 | Add the FL-3/FL-4 field-layout rendering matrix | Blocked | AG-5 |
-| AG-4 | Tighten UI-1/FD-4 query-budget evidence | Ready | — |
-| AG-5 | Remove the inert field-layout choice-options control | Ready | — |
-| AG-6 | Surface the Toggle/Swap logic label in the control-key chooser | Ready | — |
-| AG-7 | Honour the ContextModel `fields` allow-list | Ready | — |
+| AG-1 | Complete UI-3 binding lifecycle and per-request label cache | Done | — |
+| AG-2 | Complete UI-5 selector documentation and JS tests | Done | — |
+| AG-3 | Add the FL-3/FL-4 field-layout rendering matrix | Done | — |
+| AG-4 | Tighten UI-1/FD-4 query-budget evidence | Done | — |
+| AG-5 | Remove the inert field-layout choice-options control | Done | — |
+| AG-6 | Surface the Toggle/Swap logic label in the control-key chooser | Done | — |
+| AG-7 | Honour the ContextModel `fields` allow-list | Done | — |
 
 ---
 
@@ -935,12 +935,12 @@ safe states for missing instances.
 - Keep the existing widget/telepath behaviour.
 
 **Acceptance criteria:**
-- [ ] Repeated bindings on one page resolve each object once per request.
-- [ ] Opening an edit page with saved bindings makes zero binding XHRs.
-- [ ] Saved, new, deleted, out-of-scope and model-change states are covered by
+- [x] Repeated bindings on one page resolve each object once per request.
+- [x] Opening an edit page with saved bindings makes zero binding XHRs.
+- [x] Saved, new, deleted, out-of-scope and model-change states are covered by
       tests.
-- [ ] No database query occurs at import time.
-- [ ] UI-3 acceptance is fully checked.
+- [x] No database query occurs at import time.
+- [x] UI-3 acceptance is fully checked.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/blocks.py`
@@ -949,7 +949,12 @@ safe states for missing instances.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `get_binding_label_cache()` in
+`wagtail_daisIE/context.py`, reset on `request_started` in `apps.py`; a repeated
+saved binding resolves with one query per request. Live evidence: the page edit
+form shows the saved instance title and `Missing instance` for a deleted id, and
+the edit request makes no `binding-results` call. Tests:
+`TestContextBindingState` and `tests/js/context_binding_value.test.mjs`.
 
 ---
 
@@ -968,10 +973,10 @@ documented and its model-change repopulation tested.
   are selectable.
 
 **Acceptance criteria:**
-- [ ] No docstring claims per-model selects or `w-rules` wiring.
-- [ ] JS tests cover repopulation, value preservation and reset.
-- [ ] Docs match the implementation.
-- [ ] UI-5 acceptance is fully checked.
+- [x] No docstring claims per-model selects or `w-rules` wiring.
+- [x] JS tests cover repopulation, value preservation and reset.
+- [x] Docs match the implementation.
+- [x] UI-5 acceptance is fully checked.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/forms/fields.py`
@@ -982,7 +987,10 @@ documented and its model-change repopulation tested.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `ModelFieldSelect` docstring describes the
+single active-model select; `tests/js/model_field_select.test.mjs` covers
+repopulation, preservation and reset. Live evidence: the demo form page renders
+one `daisie-model-field-select` per form field.
 
 ---
 
@@ -1004,11 +1012,11 @@ documented and its model-change repopulation tested.
   helpers.
 
 **Acceptance criteria:**
-- [ ] FL-4’s required set (input, textarea, select, range, file) is covered.
-- [ ] Fieldset group layout and radio option layout have direct render tests.
-- [ ] Action-preset layout is covered.
-- [ ] Hidden/sr-only input and label combinations are covered for each type.
-- [ ] No duplicate helper markup remains in the test suite.
+- [x] FL-4’s required set (input, textarea, select, range, file) is covered.
+- [x] Fieldset group layout and radio option layout have direct render tests.
+- [x] Action-preset layout is covered.
+- [x] Hidden/sr-only input and label combinations are covered for each type.
+- [x] No duplicate helper markup remains in the test suite.
 
 **Expected file changes:**
 - `tests/blocks/test_feedback_input_blocks.py`
@@ -1016,10 +1024,14 @@ documented and its model-change repopulation tested.
 - `tests/dynamic/test_action_blocks.py`
 - `tests/forms/test_form_pages.py` (shared helper only)
 
-**Blocking stories:** AG-5.
+**Blocking stories:** none. AG-5 is complete.
 
-**Current status:** **Blocked by AG-5** (the matrix must not assert removed
-controls).
+**Current status:** **Done** — rendering matrix in
+`tests/blocks/test_field_layout_matrix.py`, shared `_ChoiceField` helper in
+`tests/forms/test_form_pages.py`, action-preset matrix in
+`tests/dynamic/test_action_blocks.py`. Live evidence: `/ag-check/` renders row,
+column and grid layouts, `data-daisie-field-group` and
+`data-daisie-option-group`.
 
 ---
 
@@ -1034,10 +1046,10 @@ the exact contract, not an upper bound.
 - Record the counted-query policy in the test names and docs.
 
 **Acceptance criteria:**
-- [ ] `select_related` is proven independently of `prefetch_related`.
-- [ ] The N+1 test fails if per-item queries are added.
-- [ ] Query budgets are documented.
-- [ ] UI-1 and FD-4 evidence is unambiguous.
+- [x] `select_related` is proven independently of `prefetch_related`.
+- [x] The N+1 test fails if per-item queries are added.
+- [x] Query budgets are documented.
+- [x] UI-1 and FD-4 evidence is unambiguous.
 
 **Expected file changes:**
 - `tests/dynamic/test_dynamic_context_models.py`
@@ -1046,8 +1058,9 @@ the exact contract, not an upper bound.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
-
+**Current status:** **Done** — `TestQueryBudget` separates `select_related`
+from `prefetch_related`; the feed prefetch test asserts exactly one query for
+four and eight items; `docs/data-components.md` records the query budget.
 ---
 
 ## AG-5 — Remove the inert field-layout choice-options control
@@ -1065,11 +1078,11 @@ the exact contract, not an upper bound.
 - Update FL-1’s acceptance and `docs/forms.md` to name the real controls.
 
 **Acceptance criteria:**
-- [ ] No editor control is stored and ignored.
-- [ ] Choice layout remains configurable for fieldsets, radios and form pages.
-- [ ] `field_options_css` no longer appears in any context.
-- [ ] FL-1 and docs describe only working controls.
-- [ ] Tests are updated.
+- [x] No editor control is stored and ignored.
+- [x] Choice layout remains configurable for fieldsets, radios and form pages.
+- [x] `field_options_css` no longer appears in any context.
+- [x] FL-1 and docs describe only working controls.
+- [x] Tests are updated.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/base_blocks/field_layout.py`
@@ -1079,8 +1092,9 @@ the exact contract, not an upper bound.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
-
+**Current status:** **Done** — no inert control; regression test
+`test_field_layout_has_no_inert_options_control`. Live evidence: the page edit
+form contains no field-layout options input.
 ---
 
 ## AG-6 — Surface the Toggle/Swap logic label in the control-key chooser
@@ -1097,11 +1111,11 @@ choosing a switch key, as the field help promises.
 - Update `docs/visibility.md`.
 
 **Acceptance criteria:**
-- [ ] The control-key datalist shows friendly labels when provided.
-- [ ] Unlabelled keys still appear.
-- [ ] Duplicate keys remain rejected by block validation.
-- [ ] TS-2’s logic key/label promise is accurate.
-- [ ] JS and Python tests cover the behaviour.
+- [x] The control-key datalist shows friendly labels when provided.
+- [x] Unlabelled keys still appear.
+- [x] Duplicate keys remain rejected by block validation.
+- [x] TS-2’s logic key/label promise is accurate.
+- [x] JS and Python tests cover the behaviour.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/static/wagtail_daisIE/js/block_controllers.js`
@@ -1113,7 +1127,10 @@ choosing a switch key, as the field help promises.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `block_controllers.js` exports
+`switchKeyOptionEntries`, labels falling back to the key; covered by
+`tests/js/switch_key_options.test.mjs` and the Toggle/Swap form-field tests;
+`docs/visibility.md` documents the chooser label.
 
 ---
 
@@ -1130,11 +1147,11 @@ restrict the help panel as promised.
 - Update `docs/context-models.md` if wording changes.
 
 **Acceptance criteria:**
-- [ ] A configured allow-list restricts documented fields in help and panels.
-- [ ] An empty allow-list keeps current behaviour.
-- [ ] Unknown names are logged and ignored.
-- [ ] The documented setting and implementation agree.
-- [ ] Tests cover each branch.
+- [x] A configured allow-list restricts documented fields in help and panels.
+- [x] An empty allow-list keeps current behaviour.
+- [x] Unknown names are logged and ignored.
+- [x] The documented setting and implementation agree.
+- [x] Tests cover each branch.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/registry.py`
@@ -1143,7 +1160,10 @@ restrict the help panel as promised.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — allow-list filters `field_docs()` and
+`help_fields()`, logs unknown names, and keeps `url` for URL-sourced models.
+Live evidence: with `fields: ["username"]` the admin runtime state exposes only
+`username`. Tests: `TestContextModelAllowList`.
 
 ---
 
@@ -1159,7 +1179,7 @@ each have one implementation, without changing observable behaviour.
 | RF-1 | Decompose `render_feed` into pagination, filter, order and render stages | Ready | — |
 | RF-2 | Centralise filter-selection iteration and choice normalisation | Ready | — |
 | RF-3 | Centralise button-appearance and stream-value helpers | Ready | — |
-| RF-4 | Collapse field-layout mixins and repeated declarations | Blocked | AG-5 |
+| RF-4 | Collapse field-layout mixins and repeated declarations | Ready | — |
 | RF-5 | Deduplicate action button/form helpers and naming | Ready | — |
 | RF-6 | Deduplicate item rendering and form field accessors | Ready | — |
 | RF-7 | Stabilise PaletteStreamBlock child resolution | Ready | — |

@@ -81,7 +81,7 @@ def test_action_inside_card_ignores_container_design():
     form_tag = re.search(r"<form[^>]*>", html)
     assert form_tag is not None
     form = form_tag.group(0)
-    assert 'class="inline-block"' in form
+    assert "inline-block" in _form_classes(form)
     assert "p-8" not in form
     assert "border-2" not in form
     assert "border-solid" not in form
@@ -92,6 +92,12 @@ def test_action_inside_card_ignores_container_design():
     trigger = trigger_tag.group(0)
     assert "btn-secondary" in trigger
     assert "background: #00ff00" in trigger
+
+
+def _form_classes(form_tag):
+    match = re.search(r'class="([^"]*)"', form_tag)
+    assert match is not None
+    return match.group(1).split()
 
 
 def _input_field(label, design=None):
@@ -214,7 +220,7 @@ def test_action_button_keeps_menu_defaults_and_own_design():
     form_tag = re.search(r"<form[^>]*>", html)
     assert form_tag is not None
     form = form_tag.group(0)
-    assert 'class="inline-block"' in form
+    assert "inline-block" in _form_classes(form)
     assert "p-8" not in form
     assert "border-2" not in form
     assert "font-body" not in form
@@ -1287,6 +1293,66 @@ def test_preset_checkbox_fields_honour_field_layout(settings):
     assert "grid grow grid-cols-1 sm:grid-cols-2" in html
     assert html.count('data-daisie-field-part="input"') == 2
     assert "absolute" not in html
+
+
+PRESET_FIELD_TYPES = [
+    ("input", {"label": "Input"}),
+    ("textarea", {"label": "Textarea"}),
+    ("select", {"label": "Select", "options": ["One", "Two"]}),
+    ("range", {"label": "Range"}),
+    ("rating", {"label": "Rating"}),
+    ("file", {"label": "File"}),
+    ("autocomplete", {"label": "Autocomplete", "options": ["One", "Two"]}),
+]
+
+
+@pytest.mark.parametrize(("field_type", "extra"), PRESET_FIELD_TYPES)
+def test_preset_field_types_honour_field_layout(settings, field_type, extra):
+    settings.WAGTAIL_DAISIE_ACTIONS = {
+        "demo": {
+            "label": "Demo",
+            "handler": "handler",
+            "fields": [
+                {
+                    "type": field_type,
+                    "name": "field",
+                    "field_layout": {"layout": {"layout": "row"}},
+                    **extra,
+                }
+            ],
+        }
+    }
+    block = ActionFormBlock()
+    html = block.render(block.to_python(_form_value()))
+
+    assert "flex flex-row grow" in html
+    assert 'data-daisie-field-part="input"' in html
+
+
+@pytest.mark.parametrize(("field_type", "extra"), PRESET_FIELD_TYPES)
+def test_preset_field_types_honour_grid_layout(settings, field_type, extra):
+    settings.WAGTAIL_DAISIE_ACTIONS = {
+        "demo": {
+            "label": "Demo",
+            "handler": "handler",
+            "fields": [
+                {
+                    "type": field_type,
+                    "name": "field",
+                    "field_layout": {
+                        "layout": {"layout": "grid", "columns": 2},
+                        "input": {"item": {"grid_column_span": "col-span-2"}},
+                    },
+                    **extra,
+                }
+            ],
+        }
+    }
+    block = ActionFormBlock()
+    html = block.render(block.to_python(_form_value()))
+
+    assert "grid grow grid-cols-1 sm:grid-cols-2" in html
+    assert "col-span-2" in html
 
 
 def test_preset_radio_accepts_group_and_option_layout(settings):

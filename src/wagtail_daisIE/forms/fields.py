@@ -129,13 +129,14 @@ class DaisieFieldSelect(forms.Select):
 
 
 class ModelFieldSelect(DaisieFieldSelect):
-    """Render one "Model field" select per configured context model.
+    """Render the model-field select for the active context model.
 
-    Wagtail's ``w-rules`` controller reveals and enables the select whose model
-    matches the page's ``instance_model`` field and leaves the others ``hidden``
-    and ``disabled``, so only the active model's select is submitted. Every
-    select — and its blank and ``(missing)`` options — is rendered server-side,
-    so the option list has a single source of truth.
+    Options are rendered server-side from the active model's fields. The
+    ``model_field_select.js`` controller repopulates them when the page's
+    ``instance_model`` changes, keeps a value that the new model still exposes,
+    and clears a value it no longer has. Without JavaScript only the active
+    model's fields are selectable; the submitted value is always a concrete
+    field name or blank.
     """
 
     def missing_label(self, value):

@@ -59,6 +59,15 @@ def _registry(settings):
     reset_context_models()
 
 
+@pytest.fixture(autouse=True)
+def _reset_binding_cache():
+    from wagtail_daisIE.context import reset_binding_label_cache
+
+    reset_binding_label_cache()
+    yield
+    reset_binding_label_cache()
+
+
 def _request(user=None, kwargs=None, query=None, routes=None):
     request = RequestFactory().get("/", query or {})
     request.user = user
@@ -130,6 +139,75 @@ class TestRegistry:
         assert "url" not in {field["name"] for field in target.form_fields()}
 
         assert "url" not in {field["name"] for field in owner.help_fields()}
+
+
+class TestContextModelAllowList:
+    def _configure(self, settings, **extra):
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "owner": {
+                "label": "Owner",
+                "model": "auth.User",
+                "source": "request.user",
+                **extra,
+            },
+            "target": {
+                "label": "Target user",
+                "model": "auth.User",
+                "source": "url",
+                "lookup_field": "pk",
+                **extra,
+            },
+        }
+        reset_context_models()
+
+    def test_allow_list_restricts_docs_and_help(self, settings):
+        self._configure(settings, fields=["username"])
+        owner = get_context_model("owner")
+        assert [doc["name"] for doc in owner.field_docs()] == ["username"]
+        assert [field["name"] for field in owner.help_fields()] == ["username"]
+
+    def test_empty_allow_list_keeps_full_field_list(self, settings):
+        self._configure(settings, fields=[])
+        owner = get_context_model("owner")
+        names = {doc["name"] for doc in owner.field_docs()}
+        assert {"username", "email", "is_active"} <= names
+
+    def test_unknown_names_are_logged_and_ignored(self, settings, caplog):
+        self._configure(settings, fields=["username", "does_not_exist"])
+        owner = get_context_model("owner")
+        assert [doc["name"] for doc in owner.field_docs()] == ["username"]
+        assert "names unknown field 'does_not_exist'" in caplog.text
+
+    def test_url_allow_list_keeps_synthetic_url_on_url_models(self, settings):
+        self._configure(settings, fields=["url"])
+        target = get_context_model("target")
+        assert [field["name"] for field in target.help_fields()] == ["url"]
+        assert target.field_docs() == []
+
+    def test_url_allow_list_yields_nothing_without_url_source(self, settings):
+        self._configure(settings, fields=["url"])
+        owner = get_context_model("owner")
+        assert owner.field_docs() == []
+        assert owner.help_fields() == []
+
+
+class TestQueryBudget:
+    def test_select_related_is_applied_independently_of_prefetch(self, settings):
+        from wagtail_daisIE.dynamic.querysets import base_queryset
+
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "owner": {
+                "label": "Owner",
+                "model": "auth.User",
+                "source": "request.user",
+                "select_related": ["profile"],
+                "prefetch_related": ["groups"],
+            }
+        }
+        reset_context_models()
+        queryset = base_queryset(get_context_model("owner"))
+        assert "profile" in queryset.query.select_related
+        assert tuple(queryset._prefetch_related_lookups) == ("groups",)
 
 
 class TestResolution:
@@ -427,6 +505,84 @@ class TestContextBindingClean:
         value = {"key": "target", "mode": "url", "lookup_pattern": "("}
         with pytest.raises(ValidationError):
             block.clean(value)
+
+
+class TestContextBindingState:
+    def setUp(self):
+        from wagtail_daisIE.context import reset_binding_label_cache
+
+        reset_binding_label_cache()
+
+    def test_binding_state_resolves_once_per_request(self, django_assert_num_queries):
+        user = USER_MODEL.objects.create(username="staff")
+        self.setUp()
+        block = ContextBindingBlock()
+        value = {"key": "target", "mode": "fixed", "object_id": str(user.pk)}
+        with django_assert_num_queries(1):
+            first = block.get_form_state(value)
+            second = block.get_form_state(value)
+        assert first["object_id"] == second["object_id"]
+
+    def test_saved_binding_state_has_title_and_edit_url(self):
+        user = USER_MODEL.objects.create(username="staff")
+        self.setUp()
+        state = ContextBindingBlock().get_form_state(
+            {"key": "target", "mode": "fixed", "object_id": str(user.pk)}
+        )["object_id"]
+        # The title is what the editor sees; the edit URL is best-effort and
+        # empty for models without an admin edit route.
+        assert state["title"] == "staff"
+        assert state["id"] == str(user.pk)
+        assert isinstance(state["edit_url"], str)
+
+    def test_new_binding_state_is_blank(self):
+        self.setUp()
+        state = ContextBindingBlock().get_form_state({"key": "target"})["object_id"]
+        assert state == {"id": "", "title": "", "edit_url": ""}
+
+    def test_deleted_binding_state_reports_missing(self):
+        self.setUp()
+        state = ContextBindingBlock().get_form_state(
+            {"key": "target", "mode": "fixed", "object_id": "999999"}
+        )["object_id"]
+        assert state == {"id": "999999", "title": "", "edit_url": ""}
+
+    def test_out_of_scope_fixed_binding_is_rejected(self, settings):
+        user = USER_MODEL.objects.create(username="staff")
+        settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
+            "owner": CONFIG["owner"],
+            "target": {
+                **CONFIG["target"],
+                "queryset": lambda request, page: USER_MODEL.objects.none(),
+            },
+        }
+        reset_context_models()
+        block = ContextBindingBlock()
+        with pytest.raises(ValidationError):
+            block.clean({"key": "target", "mode": "fixed", "object_id": str(user.pk)})
+
+    def test_model_change_clears_the_selection(self):
+        user = USER_MODEL.objects.create(username="staff")
+        self.setUp()
+        block = ContextBindingBlock()
+        block.get_form_state(
+            {"key": "target", "mode": "fixed", "object_id": str(user.pk)}
+        )
+        state = block.get_form_state({"key": "owner"})["object_id"]
+        assert state["id"] == ""
+
+    def test_binding_cache_resets_between_requests(self, django_assert_num_queries):
+        from wagtail_daisIE.context import reset_binding_label_cache
+
+        user = USER_MODEL.objects.create(username="staff")
+        self.setUp()
+        block = ContextBindingBlock()
+        value = {"key": "target", "mode": "fixed", "object_id": str(user.pk)}
+        with django_assert_num_queries(1):
+            block.get_form_state(value)
+        reset_binding_label_cache()
+        with django_assert_num_queries(1):
+            block.get_form_state(value)
 
 
 class TestContextBindingFormTemplate:

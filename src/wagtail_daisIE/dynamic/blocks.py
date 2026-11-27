@@ -13,6 +13,7 @@ from wagtail import blocks
 
 from ..base_blocks.compact import DaisieStructBlock
 from ..choicelist import ChoiceList
+from ..context import get_binding_label_cache
 from .registry import (
     get_context_model,
     get_context_model_choices,
@@ -107,21 +108,31 @@ class ContextBindingBlock(DaisieStructBlock):
     def _object_state(self, config, object_id):
         if config is None or not object_id:
             return {"id": str(object_id or ""), "title": "", "edit_url": ""}
+        cache = get_binding_label_cache()
+        cache_key = (str(config.key), str(object_id))
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return dict(cached)
         try:
             pk = int(object_id)
         except (TypeError, ValueError):
-            return {"id": str(object_id), "title": "", "edit_url": ""}
+            state = {"id": str(object_id), "title": "", "edit_url": ""}
+            cache[cache_key] = state
+            return dict(state)
         from .querysets import base_queryset
 
         queryset = base_queryset(config)
         obj = queryset.filter(pk=pk).first() if queryset is not None else None
         if obj is None:
-            return {"id": str(object_id), "title": "", "edit_url": ""}
-        return {
-            "id": str(obj.pk),
-            "title": str(obj),
-            "edit_url": object_edit_url(obj),
-        }
+            state = {"id": str(object_id), "title": "", "edit_url": ""}
+        else:
+            state = {
+                "id": str(obj.pk),
+                "title": str(obj),
+                "edit_url": object_edit_url(obj),
+            }
+        cache[cache_key] = state
+        return dict(state)
 
     def get_form_state(self, value):
         state = super().get_form_state(value)

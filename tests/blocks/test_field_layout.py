@@ -1,4 +1,5 @@
 from wagtail_daisIE.base_blocks import (
+    FieldLayoutBlock,
     FieldLayoutMixin,
 )
 from wagtail_daisIE.base_blocks.css import build_layout_item_css
@@ -173,6 +174,12 @@ def test_field_layout_mixin_injects_context():
     assert context["field_label_css"] == "order-first"
     assert context["field_input_css"] == "order-none"
     assert context["field_help_css"] == "order-last"
+
+
+def test_field_layout_has_no_inert_options_control():
+    assert "options" not in FieldLayoutBlock().child_blocks
+    context = build_field_layout_context({"layout": {"layout": "row"}})
+    assert "field_options_css" not in context
 
 
 def test_layout_item_grid_starts():
