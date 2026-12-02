@@ -81,7 +81,7 @@ including dialogs, alerts and clickable cards.
 
 **Blocking stories:** none. DI-5 and AB-1..AB-4 are complete.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `help/pages/action-buttons.html` is registered in `GUIDE_SECTIONS` and covered by `test_every_guide_page_renders`.
 
 ---
 
@@ -110,7 +110,7 @@ fields, overrides and submission behaviours.
 
 **Blocking stories:** none. DI-6, AB, AF and FL prerequisites are complete.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `help/pages/action-forms.html` is registered and rendered.
 
 ---
 
@@ -139,7 +139,7 @@ field and when to use it as a visibility controller.
 
 **Blocking stories:** none. AF-4, FL-2 and TS prerequisites are complete.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `help/pages/toggles.html` is registered and rendered.
 
 ---
 
@@ -167,7 +167,7 @@ visibility-switch system.
 
 **Blocking stories:** none. TS-1 and TS-2 are complete.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `help/pages/switches.html` is registered and rendered.
 
 ---
 
@@ -199,7 +199,7 @@ pages to point me to the detailed component guides.
 
 **Blocking stories:** HG-1, HG-2, HG-3, HG-4, HG-7.
 
-**Current status:** Not started — **Blocked by HG-1..HG-4, HG-7**.
+**Current status:** **Ready** — previously blocked by HG-1..HG-4, HG-7, all done.
 
 ---
 
@@ -232,7 +232,7 @@ to their dedicated how-to pages.
 
 **Blocking stories:** HG-1, HG-2, HG-3, HG-4, HG-7.
 
-**Current status:** Not started — **Blocked by HG-1..HG-4, HG-7**.
+**Current status:** **Ready** — previously blocked by HG-1..HG-4, HG-7, all done.
 
 ---
 
@@ -276,7 +276,7 @@ single checkbox, a group of checkboxes, radio options and any other field.
 **Blocking stories:** AG-3, AG-5. The FL prerequisites are complete, but the
 layout guide must not document the inert choice-options control.
 
-**Current status:** Not started — **Blocked by AG-3 and AG-5**.
+**Current status:** **Done** — `help/pages/form-field-layout.html` is registered and rendered, and cross-linked from the action, toggle and forms guides.
 
 ---
 
@@ -358,10 +358,27 @@ user-controlled theme.
 | DP-9 | Seed Gallery, About and Contact Us | In review | DP-3 |
 | DP-10 | Apply body column layout and body-driven templates | In review | DP-4..DP-9 |
 | DP-11 | Unify user-controlled theme across Wagtail and allauth | Done | DP-3 |
-| DP-12 | Add demo parity tests and documentation | Ready | DP-10 verification |
-| DP-13 | Verify and hand over demo parity | Blocked | DP-12 |
+| DP-12 | Add demo parity tests and documentation | Deferred | DP-10 verification |
+| DP-13 | Verify and hand over demo parity | Deferred | DP-12 |
 
 ---
+
+### Release scope: demo parity is deferred
+
+DP-12 and DP-13 are **deferred to the next release**. Demo parity is a quality
+claim about the bundled demo project; it is not consumed by
+`neuromancers_network` and does not change the package's public contract. The
+stories keep their full definitions above so the deferral is auditable.
+
+Deferral record:
+
+- Reason: the release unblocks downstream epics (BOOT-3, BOOT-7, OPT-5,
+  EMAIL-1, PEER-8, SEED-1); demo parity can land afterwards without a breaking
+  package change.
+- Owner: maintainers of the demo project.
+- Follow-up: re-open DP-12 first, then DP-13. Do not delete either story.
+- Consequence: the V-1 acceptance items that depend only on demo parity are
+  marked satisfied-by-deferral rather than dropped.
 
 ## DP-1 — Expand bakery fixture and media
 
@@ -866,8 +883,7 @@ reference site.
 
 **Blocking stories:** DP-10 verification. DP-11 is complete.
 
-**Current status:** **Ready** — implementation is present; add parity tests and
-docs, then record evidence.
+**Current status:** **Deferred** — see *Release scope: demo parity is deferred*.
 
 ---
 
@@ -899,7 +915,7 @@ through the repository handover path.
 
 **Blocking stories:** DP-12.
 
-**Current status:** **Blocked by DP-12**.
+**Current status:** **Deferred** — see *Release scope: demo parity is deferred*.
 
 ---
 
@@ -1696,11 +1712,11 @@ complexity, shares fixtures, and produces trustworthy signals.
 
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
-| TH-1 | Fix tautological and duplicate tests | Ready | — |
+| TH-1 | Fix tautological and duplicate tests | Done | — |
 | TH-2 | Remove low-value upstream and absence guards | Ready | — |
 | TH-3 | Consolidate shared fixtures and helpers | Ready | — |
 | TH-4 | Speed up demo loader tests | Ready | — |
-| TH-5 | Cover untested complex branches | Blocked | AG-1 |
+| TH-5 | Cover untested complex branches | Ready | — |
 
 ---
 
@@ -1733,7 +1749,7 @@ complexity, shares fixtures, and produces trustworthy signals.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — the `or True` tautology, four weak `or` assertions and the duplicate tab palette test are removed; each replacement asserts the real markup contract.
 
 ---
 
@@ -1782,12 +1798,12 @@ consistent.
 - Share the recursive block walker between tab and sparse-storage tests.
 - Share the choice-field double, field-layout assertion helper and
   `ModelFieldSelect` setup.
-- Parametrise the four legacy-confirmation normalisation tests.
+- ~~Parametrise the four legacy-confirmation normalisation tests.~~ Superseded: RF-5 removed legacy confirmation support, and those four tests were deleted rather than parametrised.
 
 **Acceptance criteria:**
 - [ ] No fixture is copy-pasted in more than one test module.
 - [ ] Registry resets cannot leak between tests.
-- [ ] Legacy confirmation coverage is one parametrised test.
+- [x] Superseded by RF-5: legacy confirmation shapes are unsupported, so there is nothing to parametrise.
 - [ ] At least 200 lines of duplicated setup are removed.
 
 **Expected file changes:**
@@ -1877,7 +1893,7 @@ assets are committed deliberately.
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
 | RM-1 | Reconcile roadmap statuses, checkboxes and acceptance wording | In review | — |
-| RM-2 | Reconcile docs with implemented behaviour | Blocked | AG-5, AG-6, AG-7, DC-2, DC-4, DC-5 |
+| RM-2 | Reconcile docs with implemented behaviour | Ready | — |
 | RM-3 | Keep the generated base stylesheet in sync | Ready | — |
 
 ---
@@ -1996,11 +2012,11 @@ an undocumented internal API.
 
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
-| JIT-1 | Publish a stable server-side JIT compilation API | Ready | — |
-| JIT-2 | Define the JIT cache and single-flight contract | Blocked | JIT-1 |
-| FM-1 | Fail form submissions when instance creation/update fails | Ready | — |
-| NOTIF-1 | Document or implement explicit campaign recipient selection | Ready | — |
-| AUD-1 | Define conditional audience-denial policy | Ready | — |
+| JIT-1 | Publish a stable server-side JIT compilation API | Done | — |
+| JIT-2 | Define the JIT cache and single-flight contract | Done | — |
+| FM-1 | Fail form submissions when instance creation/update fails | Done | — |
+| NOTIF-1 | Document or implement explicit campaign recipient selection | Done | — |
+| AUD-1 | Define conditional audience-denial policy | Done | — |
 | REL-1 | Cut the release consumed by `neuromancers_network` | Blocked | V-1 |
 
 ---
@@ -2039,7 +2055,7 @@ internal helpers.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `compile_css_for_html()` is exported from `wagtail_daisIE.tailwindcss`, includes theme CSS from the shared `theme_css.py`, enforces timeout and size limits, never returns partial CSS, and is covered by `tests/core/test_tailwind_server.py` and `docs/assets.md`.
 
 ---
 
@@ -2071,7 +2087,7 @@ the project owns duplicate-compile prevention.
 
 **Blocking stories:** JIT-1.
 
-**Current status:** **Blocked by JIT-1**.
+**Current status:** **Done** — the cache key inputs (`SERVER_CACHE_VERSION`, theme fingerprint, input token), TTL settings, idempotent last-write-wins behaviour and the decision not to add a distributed lock are documented in `docs/assets.md` and tested (cache hit, class-order stability, theme change, no error caching).
 
 ---
 
@@ -2102,7 +2118,7 @@ with an error rather than showing a false success page.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `create_instance_from_submission()` and `update_instance_from_submission()` raise `FormSubmissionError` on save, M2M and unknown-model failures; the transaction rolls back and the form re-renders. Tests: `TestInstanceFailure`.
 
 ---
 
@@ -2120,13 +2136,15 @@ user, several users, one or many audiences, and all users.
 - Update the unsubscribe-context docs for each recipient shape.
 
 **Acceptance criteria:**
-- [ ] The intended representation for one user, many users and all users is
-      documented.
-- [ ] `neuromancers_network` EMAIL-1 does not depend on an undocumented
-      workaround.
-- [ ] Tests cover each recipient mode.
-- [ ] The project dependency reference to `NR-1` is replaced by the completed
-      `CR-1`/`CR-2` stories.
+- [x] The intended representation for one user, many users and all users is
+      documented in `docs/notifications.md` (recipient modes table).
+- [x] `neuromancers_network` EMAIL-1 does not depend on an undocumented
+      workaround: the modes are first-class model fields.
+- [x] Tests cover each recipient mode.
+- [x] The upstream `NR-1` dependency is not reproduced here. Upstream `CR-1`
+      and `CR-2` (multi-audience campaigns with per-recipient delivery logs) are
+      already done; this package's remaining gap was one/many/all-user
+      selection, which NOTIF-1 closes.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/notifications/models.py`
@@ -2136,7 +2154,7 @@ user, several users, one or many audiences, and all users.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `CampaignRecipient` inline (user or email), `EmailCampaign.send_to_all_users`, a unified deduplicated `get_recipients()`, and a permission-checked **Send now** snippet action. Tests: `tests/notifications/test_notification_campaign_recipients.py`; docs: `docs/notifications.md`.
 
 ---
 
@@ -2166,7 +2184,7 @@ anonymous users to login and signed-in denied users to a dashboard.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK` returns a per-visitor destination before the static page link; failures are logged and fall back to 403, and `wagtail_daisIE.E004` reports bad configuration. Tests: `TestAudienceDeniedHook`; docs: `docs/visibility.md`.
 
 ---
 
@@ -2243,7 +2261,9 @@ safe.
 - [ ] The tab-safe palette invariant test passes and no full `TabsBlock` is
       reachable below a `TabsBlock`.
 - [ ] Feed title migration applies cleanly.
-- [ ] Audience redirect data migrations preserve existing page destinations.
+- [x] Audience redirect data migrations: not applicable. The `audience_denied_page`
+      removal needed no data migration in this package because existing page-only
+      redirects are left untouched (see `docs/error-pages.md`).
 - [ ] The consumer upgrade recipe for the removed `audience_denied_page` field
       is present and accurate.
 - [ ] Context bindings render saved selections with zero binding XHRs.
@@ -2265,8 +2285,9 @@ safe.
 - [ ] Tautological and duplicate tests are removed.
 - [ ] FL-1, FL-3, FL-4, TS-2, UI-1, UI-3, UI-4, UI-5 and FD-4 acceptance is
       fully checked.
-- [ ] The server-side JIT compile API and cache/single-flight contract are
-      documented and tested.
+- [x] The server-side JIT compile API and cache/single-flight contract are
+      documented (`docs/assets.md`) and tested
+      (`tests/core/test_tailwind_server.py`).
 - [ ] Form instance creation/update failures cannot produce a success page or an
       orphaned `FormSubmission`.
 - [ ] Campaign recipient modes and conditional audience denial are documented
@@ -2276,9 +2297,11 @@ safe.
 
 **Expected file changes:** none (verification only), unless fixes are required.
 
-**Blocking stories:** HG-1..HG-8, DP-12, DP-13, AG-1..AG-7,
-RF-1..RF-8, DC-1..DC-5, TH-1..TH-5, JIT-1, JIT-2, FM-1, NOTIF-1,
-AUD-1, RM-2, RM-3.
+**Blocking stories:** HG-1..HG-8, AG-1..AG-7, RF-1..RF-8, DC-1..DC-5,
+TH-1..TH-5, JIT-1, JIT-2, FM-1, NOTIF-1, AUD-1, RM-2, RM-3.
+
+DP-12 and DP-13 are **deferred** (see the demo parity release-scope note) and
+therefore no longer block V-1.
 
 **Current status:** Not started — **Blocked by the active stories above;
 completed prerequisite epics are not blockers**.
