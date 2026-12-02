@@ -119,9 +119,11 @@ It is a struct of:
 
 - **Action** — a key from `WAGTAIL_DAISIE_ACTIONS`.
 - **Target expression** — an optional expression sent as `target`.
-- **Fields** — any of the data-input blocks (input, textarea, select, checkbox,
-  toggle, radio, range, rating, file, fieldset). Each field's **Field name**
-  becomes the key the handler reads from `data`.
+- **Fields** — any of the action field types: input, textarea, select, checkbox,
+  toggle, radio, range, rating, file and autocomplete. Each field's **Field
+  name** becomes the key the handler reads from `data`. A Fieldset is not an
+  action field type: declare its checkboxes as separate checkbox fields and
+  arrange them with **Field list layout**.
 - **Button** — the themed submit button.
 - **Form design** — optional container design (padding, background, border,
   spacing) applied to the `<form>` element only. Fields keep their own design

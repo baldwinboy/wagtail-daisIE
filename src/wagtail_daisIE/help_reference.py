@@ -101,7 +101,7 @@ GROUP_HOWTO = {
     "Feedback": "feedback-and-input-blocks",
     "Data input": "feedback-and-input-blocks",
     "Link": "buttons-and-actions",
-    "Actions": "buttons-and-actions",
+    "Actions": "action-buttons",
     "Navigation": "menus",
     "Menu items": "menus",
     "Branding": "menus",

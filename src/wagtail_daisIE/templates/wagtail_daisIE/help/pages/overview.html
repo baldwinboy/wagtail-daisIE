@@ -8,3 +8,11 @@
 </ul>
 <p><a href="{% url 'wagtailadmin_explore_root' %}">{% trans "Go to Pages" %}</a></p>
 <p>{% trans "New to the editor? Start with" %} <a href="{% url 'wagtail_daisIE:guide-page' 'build-a-page' %}">{% trans "Build a page" %}</a>.</p>
+<h2>{% trans "Task guides" %}</h2>
+<ul>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'action-buttons' %}">{% trans "Action buttons" %}</a> — {% trans "run a configured action, with an optional dialog or alert." %}</li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'action-forms' %}">{% trans "Action forms" %}</a> — {% trans "collect inputs and post them to an action." %}</li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'form-field-layout' %}">{% trans "Form field layout" %}</a> — {% trans "arrange inputs, labels, help and errors." %}</li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'toggles' %}">{% trans "Toggles" %}</a> — {% trans "show or hide content with a switch." %}</li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'switches' %}">{% trans "Switches" %}</a> — {% trans "swap between two views of the same content." %}</li>
+</ul>

@@ -199,7 +199,7 @@ pages to point me to the detailed component guides.
 
 **Blocking stories:** HG-1, HG-2, HG-3, HG-4, HG-7.
 
-**Current status:** **Ready** — previously blocked by HG-1..HG-4, HG-7, all done.
+**Current status:** **Done** — `overview.html` links all five task guides, and every guide page is checked by the cross-link test.
 
 ---
 
@@ -232,7 +232,7 @@ to their dedicated how-to pages.
 
 **Blocking stories:** HG-1, HG-2, HG-3, HG-4, HG-7.
 
-**Current status:** **Ready** — previously blocked by HG-1..HG-4, HG-7, all done.
+**Current status:** **Done** — `GROUP_HOWTO` points the Actions group at `action-buttons`; `test_block_reference_howto_slugs_exist` proves every group link resolves.
 
 ---
 
@@ -307,8 +307,7 @@ component behaviour and guide pages.
 **Blocking stories:** HG-1..HG-7, AG-5..AG-7, RF-2..RF-8, DC-1, DC-2, DC-4,
 DC-5.
 
-**Current status:** Not started — **Blocked by the guide and implementation
-cleanup stories above**.
+**Current status:** **Done** — repository docs reconciled: action-form `fieldset` guidance corrected to the real field types, and the guide set is covered by render and cross-link tests.
 
 ---
 
@@ -1893,7 +1892,7 @@ assets are committed deliberately.
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
 | RM-1 | Reconcile roadmap statuses, checkboxes and acceptance wording | In review | — |
-| RM-2 | Reconcile docs with implemented behaviour | Ready | — |
+| RM-2 | Reconcile docs with implemented behaviour | Done | — |
 | RM-3 | Keep the generated base stylesheet in sync | Ready | — |
 
 ---
@@ -1968,7 +1967,7 @@ the code does.
 
 **Blocking stories:** AG-5, AG-6, AG-7, DC-2, DC-4, DC-5.
 
-**Current status:** **Blocked by AG-5, AG-6, AG-7, DC-2, DC-4 and DC-5**.
+**Current status:** **Done** — stale action-form `fieldset` claim corrected in `docs/data-components.md`; removed blocks, field-layout controls and the context `fields` allow-list already match the code; every help-page and block-reference cross-link resolves.
 
 ---
 

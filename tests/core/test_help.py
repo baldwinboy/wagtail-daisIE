@@ -42,3 +42,12 @@ def test_every_guide_cross_link_resolves(admin_client):
             if not slug or slug == "guide":
                 continue
             assert slug in known, f"{page['slug']} links to missing guide {slug}"
+
+
+def test_block_reference_howto_slugs_exist():
+    """Every block-reference "how to use these" link must resolve."""
+    from wagtail_daisIE.help_reference import GROUP_HOWTO
+
+    known = {page["slug"] for page in _guide_pages()}
+    missing = {group: slug for group, slug in GROUP_HOWTO.items() if slug not in known}
+    assert missing == {}
