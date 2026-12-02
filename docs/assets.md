@@ -55,6 +55,86 @@ The tag emits:
 3. an empty JSON config element
 4. `tailwind_jit.js` as a module
 
+## Browser JIT versus server-side compilation
+
+Two paths compile the same classes, and they serve different needs:
+
+| | Browser JIT (this middleware) | Server-side snapshot |
+|---|---|---|
+| Entry point | `TailwindCSSMiddleware` + `tailwind_jit.js` | `compile_css_for_html()` |
+| Output | JSON config; the browser injects a `<style>` | A complete CSS string |
+| When it runs | On every response | Once, caller-controlled |
+| Needs JavaScript | Yes | No |
+| Use for | Normal pages | Frozen pages, emails, PDFs, offline snapshots |
+
+Use the middleware for the live site. Use the server-side API when you need a
+self-contained document with CSS already inlined, for example a cached page
+served without scripts.
+
+## Server-side compilation
+
+```python
+from wagtail_daisIE.tailwindcss import compile_css_for_html
+
+css = compile_css_for_html(
+    "<html><body><button class='btn btn-primary p-4'>Save</button></body></html>",
+)
+```
+
+The call extracts the runtime classes, builds the Tailwind input, compiles it and
+prepends the theme CSS that page templates emit. Returns:
+
+- the complete stylesheet — utilities **and** theme variables, background and
+  fonts — when classes are present;
+- the theme CSS alone when the HTML has no runtime classes.
+
+Parameters:
+
+- `html` — a document or fragment containing the classes to compile.
+- `theme` — a `DaisyUITheme` instance. Omitted means every configured theme,
+  matching `{% daisyui_all_themes_css %}`.
+- `fragment` — set to `True` for HTML fragments rather than whole documents.
+
+Failure modes are explicit. The call raises `TailwindCompilationError` when:
+
+- the HTML is not a string;
+- the compiler fails, times out (`TAILWIND_CSS_TIMEOUT`) or is unavailable;
+- the result exceeds `WAGTAIL_DAISIE_TAILWIND_MAX_CSS_BYTES`;
+- the compiled CSS fails structural validation.
+
+**A partial stylesheet is never returned.** Either the full validated CSS is
+returned or an exception is raised; nothing is cached on failure.
+
+### Caching and contention
+
+- Results are cached in the project cache under a key built from
+  `SERVER_CACHE_VERSION`, the theme fingerprint (theme name + theme CSS hash) and
+  the content token of the Tailwind input.
+- Class order does not change the token, so two pages with the same classes share
+  one entry.
+- TTL is `WAGTAIL_DAISIE_TAILWIND_ARTIFACT_TTL` (default 7 days).
+- Set `WAGTAIL_DAISIE_TAILWIND_SERVER_CACHE = False` to bypass the cache.
+- The cache is content-addressed and idempotent. Concurrent callers for the same
+  input may compile more than once; the last write wins and every write is
+  complete valid CSS. There is no distributed lock by design — do **not** add a
+  second cache layer downstream; this one is the single owner.
+- `WAGTAIL_DAISIE_TAILWIND_CACHE_PREFIX` changes the key namespace.
+
+### Failure handling in callers
+
+Treat compilation failure as a normal error path, not a reason to ship unstyled
+pages silently:
+
+```python
+from wagtail_daisIE.tailwindcss import TailwindCompilationError
+
+try:
+    css = compile_css_for_html(html)
+except TailwindCompilationError:
+    logger.exception("Snapshot CSS compilation failed")
+    raise  # or fall back to the previous snapshot
+```
+
 ## Base stylesheet
 
 The minimal input lives in `src/wagtail_daisIE/tailwind/input.css`:
