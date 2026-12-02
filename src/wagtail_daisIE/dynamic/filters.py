@@ -90,6 +90,12 @@ def normalise_filter_spec(spec: dict) -> dict:
     return normalised
 
 
+#: Filter types accepted by the feed system check and the editor.
+_SUPPORTED_FILTER_TYPES = frozenset(
+    {"choice", "boolean", "date", "date_range", "number_range", "search", "sort"}
+)
+
+
 def _valid_model_field(model: object, name: str) -> bool:
     """Return whether ``name`` resolves to a field on ``model`` (lookups allowed)."""
     if model is None or not name:
@@ -106,12 +112,10 @@ def _valid_model_field(model: object, name: str) -> bool:
 
 def validate_filter_spec(config: object, key: str, spec: dict) -> list[str]:
     """Return a list of problems with one filter spec (empty when valid)."""
-    from .feeds import FILTER_TYPES
-
     spec = normalise_filter_spec(spec)
     problems = []
     filter_type = spec.get("type", "choice")
-    if filter_type not in FILTER_TYPES:
+    if filter_type not in _SUPPORTED_FILTER_TYPES:
         return [f"unsupported filter type {filter_type!r}"]
 
     query = spec.get("query")

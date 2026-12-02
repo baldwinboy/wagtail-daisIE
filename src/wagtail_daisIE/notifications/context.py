@@ -50,16 +50,6 @@ class Recipient:
     def __str__(self):
         return self.name or self.email
 
-    def as_dict(self):
-        return {
-            "email": self.email,
-            "name": self.name,
-            "first_name": self.first_name,
-            "last_name": self.last_name,
-            "username": self.username,
-            "pk": self.pk,
-        }
-
 
 def recipient_from(value):
     """Coerce ``value`` (User, email string, Recipient or None) to a Recipient."""

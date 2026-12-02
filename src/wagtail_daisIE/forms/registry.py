@@ -184,10 +184,10 @@ def _build_field_type(key, raw):
     )
 
 
-def get_form_field_types(*, use_cache=True):
+def get_form_field_types():
     """Return the configured field types keyed by their ``field_type`` value."""
     global _form_field_types_cache
-    if use_cache and _form_field_types_cache is not None:
+    if _form_field_types_cache is not None:
         return _form_field_types_cache
 
     types = {}

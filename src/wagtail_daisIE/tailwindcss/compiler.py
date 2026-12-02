@@ -193,18 +193,6 @@ def build_input_stylesheet(
         raise TailwindCompilationError("Could not read the CSS sources") from exc
 
 
-def compile_classnames(
-    classnames: Iterable[str],
-    *,
-    fragment: bool = False,
-) -> str:
-    """Build and compile CSS for raw class names (convenience/test helper)."""
-    stylesheet = build_input_stylesheet(classnames, fragment=fragment)
-    if not stylesheet:
-        return ""
-    return compile_input_stylesheet(stylesheet)
-
-
 def compile_input_stylesheet(stylesheet: str) -> str:
     """Compile and validate a Tailwind input stylesheet."""
     try:
@@ -501,7 +489,6 @@ def _unsafe_compile_stylesheet(stylesheet: str) -> str:
 __all__ = [
     "TailwindCompilationError",
     "build_input_stylesheet",
-    "compile_classnames",
     "compile_input_stylesheet",
     "extract_class_names",
 ]

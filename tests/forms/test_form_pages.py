@@ -18,6 +18,7 @@ from wagtail_daisIE.forms.blocks import (
 )
 from wagtail_daisIE.forms.builder import DaisyUIFormBuilder
 from wagtail_daisIE.forms.fields import (
+    DaisieFieldSelect,
     DaisieFileField,
     DaisieFormField,
     ModelFieldSelect,
@@ -947,10 +948,9 @@ class TestFormFieldLayout:
         assert "<fieldset" in html
 
 
-def test_model_field_select_docstring_matches_single_select():
-    docstring = ModelFieldSelect.__doc__ or ""
-    assert "w-rules" not in docstring
-    assert "per configured context model" not in docstring
+def test_field_select_docstrings_describe_the_single_select_contract():
+    assert "get_field_choices" in (DaisieFieldSelect.__doc__ or "")
+    assert "active context model" in (ModelFieldSelect.__doc__ or "")
 
 
 class TestModelFieldSelect:
@@ -982,6 +982,26 @@ class TestModelFieldSelect:
         assert "hidden" not in html
         assert "username" in html
         assert "email" in html
+
+    def test_edit_page_hook_sets_active_model_key(self, monkeypatch):
+        from wagtail_daisIE import wagtail_hooks
+        from wagtail_daisIE.context import get_current_model_key, set_current_model_key
+        from wagtail_daisIE.dynamic.registry import reset_context_models
+        from wagtail_daisIE.forms.models import DaisieFormPage
+
+        monkeypatch.setattr(wagtail_hooks, "_form_page_fields", lambda page: [])
+        reset_context_models()
+        set_current_model_key("")
+        try:
+            # DaisieFormPage is abstract; the hook only reads attributes, so
+            # bypass model initialisation instead of creating a concrete model.
+            page = DaisieFormPage.__new__(DaisieFormPage)
+            page.instance_model = "member"
+            wagtail_hooks._set_form_fields_before_edit_page(None, page)
+            assert get_current_model_key() == "member"
+        finally:
+            set_current_model_key("")
+            reset_context_models()
 
     def test_no_active_model_renders_empty_select(self, settings):
         settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {

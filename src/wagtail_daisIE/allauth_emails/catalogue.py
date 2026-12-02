@@ -236,10 +236,10 @@ def discover_emails(search_paths=None, labels=None):
     return sorted(emails, key=lambda email: email.prefix)
 
 
-def get_allauth_emails(*, use_cache=True):
+def get_allauth_emails():
     """Return the cached catalogue of allauth emails."""
     global _emails_cache
-    if use_cache and _emails_cache is not None:
+    if _emails_cache is not None:
         return _emails_cache
     try:
         _emails_cache = discover_emails()
@@ -256,13 +256,6 @@ def reset_allauth_emails():
 
 def get_allauth_email_choices():
     return [(email.prefix, email.label) for email in get_allauth_emails()]
-
-
-def get_allauth_email(prefix):
-    for email in get_allauth_emails():
-        if email.prefix == prefix:
-            return email
-    return None
 
 
 def get_allauth_placeholder_groups():

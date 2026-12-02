@@ -12,9 +12,7 @@ from wagtail.images.blocks import ImageBlock as WagtailImageBlock
 
 from ...base_blocks.compact import DaisieStructBlock
 from ...base_blocks.design import ThemedBlock
-from ...blocks.blockquote import BlockQuote
 from ...blocks.inline import (
-    CopyrightBlock,
     HeaderBlock,
     InlineRichTextBlock,
     InlineTextBlock,
@@ -69,22 +67,6 @@ class EmailRichTextBlock(EmailThemedMixin, InlineRichTextBlock):
 
     class Meta:
         template = "wagtail_daisIE/emails/blocks/rich_text.html"
-
-
-class EmailCopyrightBlock(EmailThemedMixin, CopyrightBlock):
-    email_mjml_tag = "mj-text"
-    design = EmailSolidTypographyDesignBlock()
-
-    class Meta:
-        template = "wagtail_daisIE/emails/blocks/text.html"
-
-
-class EmailBlockquoteBlock(EmailThemedMixin, BlockQuote):
-    email_mjml_tag = "mj-text"
-    design = EmailSolidTypographyDesignBlock()
-
-    class Meta:
-        template = "wagtail_daisIE/emails/blocks/blockquote.html"
 
 
 class EmailButtonBlock(EmailThemedMixin, ButtonBlock):

@@ -81,7 +81,12 @@ def field_option_choices(fields, value, empty_label, missing_label):
 
 
 class DaisieFieldSelect(forms.Select):
-    """... (docstring updated to drop the literal ``(missing)`` mention) ..."""
+    """Render a select whose options come from ``get_field_choices``.
+
+    The first option is always blank. A stored value that is not in the
+    current choices is kept as a missing option, so it is never silently
+    dropped.
+    """
 
     empty_label = ""
 

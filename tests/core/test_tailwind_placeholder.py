@@ -1,20 +1,29 @@
 from wagtail_daisIE.tailwindcss import placeholder
+from wagtail_daisIE.tailwindcss.placeholder import JIT_CONFIG_ID, JIT_PLACEHOLDER_ID
 
 
 def test_placeholder_contains_base_style_config_and_script():
     html = placeholder.placeholder_html()
     assert "wagtail_daisIE/css/daisie-base.css" in html
-    assert '<style id="daisyui-jit-styles"></style>' in html
-    assert 'id="daisyui-jit-config"' in html
+    assert f'<style id="{JIT_PLACEHOLDER_ID}"></style>' in html
+    assert f'id="{JIT_CONFIG_ID}"' in html
     assert "application/json" in html
     assert "wagtail_daisIE/js/tailwind_jit.js" in html
     assert 'type="module"' in html
 
 
+def test_placeholder_uses_the_shared_ids():
+    html = placeholder.placeholder_html()
+    assert JIT_PLACEHOLDER_ID == "daisyui-jit-styles"
+    assert JIT_CONFIG_ID == "daisyui-jit-config"
+    assert f'<style id="{JIT_PLACEHOLDER_ID}"></style>' in html
+    assert f'id="{JIT_CONFIG_ID}"' in html
+
+
 def test_inject_replaces_full_page_config():
     html = (
         "<html><head>"
-        '<script id="daisyui-jit-config" type="application/json">{}</script>'
+        f'<script id="{JIT_CONFIG_ID}" type="application/json">{{}}</script>'
         "</head><body></body></html>"
     )
     config = {"mode": "fetch", "cssUrl": "/css/abc.css"}
@@ -45,5 +54,5 @@ def test_fragment_config_is_prepended():
         key="b" * 64,
     )
     assert updated is not None
-    assert updated.startswith('<script id="daisyui-jit-config-')
+    assert updated.startswith(f'<script id="{JIT_CONFIG_ID}-')
     assert '<div class="flex"></div>' in updated

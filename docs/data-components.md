@@ -453,6 +453,10 @@ synchronise the URL, to avoid one feed overwriting another. The per-placement
 layout override and page context are carried internally on feed requests, not
 in the visible URL.
 
+Legacy `limit` and `offset` query parameters are still parsed by the feed and
+are preserved when the URL is rewritten after a filter change. New pagination
+links use `page`; the legacy parameters remain for old or bookmarked URLs.
+
 Every control is a real `GET` form field or link, so the feed still works
 without JavaScript — the page reloads and the server renders the same state
 (the block reads `?page=`/`?layout=` from the request).

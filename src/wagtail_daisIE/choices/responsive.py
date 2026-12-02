@@ -246,6 +246,3 @@ RESPONSIVE_VALUE_CHOICES = ChoiceList(
     _RESPONSIVE_GROUPS,
     "RESPONSIVE_VALUE_CHOICES",
 )
-
-#: Every utility the editor can produce.
-RESPONSIVE_CLASSES = frozenset(RESPONSIVE_UTILITY_META)

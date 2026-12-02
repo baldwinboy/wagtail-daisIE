@@ -236,18 +236,6 @@ def daisyui_theme_font_cdns(theme):
     return {"theme": theme}
 
 
-@register.simple_tag
-def daisyui_theme_font_inline_cdns(theme):
-    """Return font CDNs string for a theme."""
-    font_cdns = theme.font_cdns.all()
-    if not font_cdns:
-        return ""
-
-    lines = [f'<link rel="stylesheet" href="{cdn.url}">' for cdn in font_cdns]
-
-    return mark_safe("\n".join(lines))  # noqa: S308
-
-
 @register.inclusion_tag("wagtail_daisIE/tags/font_css.html")
 def daisyui_theme_font_css(theme):
     """Render font CSS for a theme.

@@ -151,9 +151,9 @@ def _build_detail_page(key, raw):
     )
 
 
-def get_detail_pages(*, use_cache=True):
+def get_detail_pages():
     global _detail_pages_cache
-    if use_cache and _detail_pages_cache is not None:
+    if _detail_pages_cache is not None:
         return _detail_pages_cache
     raw_config = getattr(settings, SETTING_NAME, {}) or {}
     pages = {}
@@ -176,10 +176,6 @@ def reset_detail_pages():
 
 def get_detail_page(key):
     return get_detail_pages().get(key)
-
-
-def get_detail_page_keys():
-    return list(get_detail_pages().keys())
 
 
 def detail_page_for_instance(instance):

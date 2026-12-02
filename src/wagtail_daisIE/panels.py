@@ -27,15 +27,6 @@ class DaisyUIColorPanel(FieldPanel):
         return opts
 
 
-class DaisyUIThemeColorPanel(FieldPanel):
-    def get_form_options(self):
-        opts = super().get_form_options()
-        opts["widgets"] = {
-            self.field_name: DaisyUIThemeColorWidget(),
-        }
-        return opts
-
-
 class LayerColorPanel(FieldPanel):
     """Colour picker for BackgroundLayer."""
 

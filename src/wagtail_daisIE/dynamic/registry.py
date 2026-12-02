@@ -126,10 +126,6 @@ class ContextModel:
         return call_with_request_page(func, request, page)
 
     @property
-    def is_callable_source(self):
-        return callable(self.source)
-
-    @property
     def source_kind(self):
         return "url" if self.source == "url" else "automatic"
 
@@ -344,9 +340,8 @@ def _as_tuple(value):
     return tuple(value)
 
 
-def _build_context_model(key, raw, **overrides):
+def _build_context_model(key, raw):
     raw = dict(raw or {})
-    raw.update(overrides)
     return ContextModel(
         key=key,
         label=raw.get("label") or key.replace("_", " ").title(),

@@ -1265,13 +1265,18 @@ def _action_value(
         },
     }
     if confirm_text:
-        value["confirmation"] = {
-            "text": confirm_text,
-            "icon": confirm_icon,
-            "color": confirm_color,
-            "style": confirm_style,
-            "direction": confirm_direction,
-        }
+        value["confirmation"] = [
+            {
+                "type": "item",
+                "value": {
+                    "text": confirm_text,
+                    "icon": confirm_icon,
+                    "color": confirm_color,
+                    "style": confirm_style,
+                    "direction": confirm_direction,
+                },
+            }
+        ]
     return value
 
 

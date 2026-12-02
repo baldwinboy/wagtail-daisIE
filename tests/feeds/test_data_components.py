@@ -17,7 +17,6 @@ from wagtail_daisIE.dynamic.actions import (
     run_action,
 )
 from wagtail_daisIE.dynamic.feeds import (
-    apply_filters,
     apply_queryset_filters,
     decode_layout_override,
     encode_layout_override,
@@ -201,7 +200,9 @@ class TestFilters:
         today = timezone.now().date()
 
         def names(params):
-            result = apply_filters(USER_MODEL.objects.all(), config, QueryDict(params))
+            result = apply_queryset_filters(
+                USER_MODEL.objects.all(), config, QueryDict(params)
+            )[0]
             return sorted(result.values_list("username", flat=True))
 
         assert names("filter_active=0") == ["inactive"]
@@ -247,11 +248,11 @@ class TestFilters:
         USER_MODEL.objects.create(username="ada")
         USER_MODEL.objects.create(username="bob")
 
-        filtered = apply_filters(
+        filtered = apply_queryset_filters(
             USER_MODEL.objects.all(),
             config,
             QueryDict("filter_groups=ada"),
-        )
+        )[0]
         assert list(filtered.values_list("username", flat=True)) == ["ada"]
 
     def test_one_invalid_filter_does_not_disable_valid_filters(self, settings):
@@ -270,11 +271,11 @@ class TestFilters:
         USER_MODEL.objects.create(username="active", is_active=True)
         USER_MODEL.objects.create(username="inactive", is_active=False)
 
-        filtered = apply_filters(
+        filtered = apply_queryset_filters(
             USER_MODEL.objects.all(),
             config,
             QueryDict("filter_active=0"),
-        )
+        )[0]
         assert list(filtered.values_list("username", flat=True)) == ["inactive"]
 
 
@@ -367,6 +368,11 @@ class TestFeedRendering:
             feed, RequestFactory().get("/", {"filter_sort": "-username"})
         )
         assert ordered["items_html"].index("zzz") < ordered["items_html"].index("aaa")
+
+        fallback = render_feed(
+            feed, RequestFactory().get("/", {"filter_sort": "not-a-choice"})
+        )
+        assert fallback["items_html"].index("aaa") < fallback["items_html"].index("zzz")
 
     def test_context_visibility_is_evaluated_per_item(self):
         USER_MODEL.objects.create(username="ada")

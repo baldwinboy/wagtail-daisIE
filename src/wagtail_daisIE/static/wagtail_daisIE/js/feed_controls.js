@@ -50,17 +50,8 @@
     }
   });
 
-  function updateUrl(form, requestedPage) {
-    if (
-      !window.history ||
-      !window.history.replaceState ||
-      !window.URLSearchParams ||
-      !window.FormData
-    ) {
-      return;
-    }
-
-    var params = new URLSearchParams(window.location.search);
+  function buildQuery(search, entries, requestedPage) {
+    var params = new URLSearchParams(search);
     Array.from(params.keys()).forEach(function (key) {
       if (
         key.indexOf('filter_') === 0 ||
@@ -71,17 +62,15 @@
       }
     });
 
-    ['limit', 'offset', 'block', 'layout_token', 'page', 'fragment'].forEach(
-      function (key) {
-        params.delete(key);
-      },
-    );
+    ['block', 'layout_token', 'page', 'fragment'].forEach(function (key) {
+      params.delete(key);
+    });
 
-    new FormData(form).forEach(function (value, key) {
+    entries.forEach(function (entry) {
+      var key = entry[0];
+      var value = entry[1];
       if (
         key === 'block' ||
-        key === 'offset' ||
-        key === 'limit' ||
         key === 'layout_token' ||
         key === 'page' ||
         value === ''
@@ -94,7 +83,24 @@
     if (requestedPage) {
       params.set('page', requestedPage);
     }
-    var query = params.toString();
+    return params.toString();
+  }
+
+  function updateUrl(form, requestedPage) {
+    if (
+      !window.history ||
+      !window.history.replaceState ||
+      !window.URLSearchParams ||
+      !window.FormData
+    ) {
+      return;
+    }
+
+    var entries = [];
+    new FormData(form).forEach(function (value, key) {
+      entries.push([key, value]);
+    });
+    var query = buildQuery(window.location.search, entries, requestedPage);
     try {
       window.history.replaceState(
         null,
@@ -141,4 +147,6 @@
     ready();
   }
   window.addEventListener('pageshow', ready);
+
+  window.daisieFeedControls = { buildQuery: buildQuery };
 })();

@@ -310,16 +310,10 @@ def palette_keys(key: str) -> list[str]:
     return [name for name, _block in get_palette(key)]
 
 
-def resolved_palette_keys() -> tuple[str, ...]:
-    """Return the palettes resolved so far (for import-hygiene tests)."""
-    return tuple(_PALETTES)
-
-
 __all__ = [
     "INLINE_BLOCK_KEYS",
     "Palette",
     "PaletteEntry",
     "get_palette",
     "palette_keys",
-    "resolved_palette_keys",
 ]

@@ -17,6 +17,34 @@ pytestmark = pytest.mark.django_db
 _template_seq = itertools.count()
 
 
+def test_email_palettes_expose_only_live_components():
+    from wagtail_daisIE.notifications.email_blocks.content import EMAIL_BODY_BLOCKS
+    from wagtail_daisIE.notifications.email_blocks.layout import EMAIL_COLUMN_BLOCKS
+
+    assert [key for key, _block in EMAIL_BODY_BLOCKS] == [
+        "section",
+        "wrapper",
+        "hero",
+        "raw",
+        "reusable",
+    ]
+    assert [key for key, _block in EMAIL_COLUMN_BLOCKS] == [
+        "header",
+        "text",
+        "rich_text",
+        "button",
+        "link",
+        "image",
+        "divider",
+        "spacer",
+        "accordion",
+        "carousel",
+        "navbar",
+        "social",
+        "table",
+    ]
+
+
 def _template(**kwargs):
     theme, _created = DaisyUITheme.objects.get_or_create(
         name="email-theme", defaults={"default": True}

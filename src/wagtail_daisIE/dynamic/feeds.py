@@ -67,16 +67,6 @@ class CountlessPage(Page):
             raise EmptyPage("There is no previous page.")
         return self.number - 1
 
-    def start_index(self):
-        if not self.object_list:
-            return 0
-        return (self.number - 1) * self.paginator.per_page + 1
-
-    def end_index(self):
-        if not self.object_list:
-            return 0
-        return (self.number - 1) * self.paginator.per_page + len(self.object_list)
-
 
 class CountlessPaginator(Paginator):
     """Fetch ``per_page + 1`` rows and derive ``has_next`` from the extra row."""
@@ -127,16 +117,6 @@ def paginate_queryset(queryset, per_page, number):
         return page_obj, paginator.count
     return paginator.get_page(number), None
 
-
-FILTER_TYPES = (
-    "choice",
-    "boolean",
-    "date",
-    "date_range",
-    "number_range",
-    "search",
-    "sort",
-)
 
 DEFAULT_FEED_MAX_LIMIT = 1000
 DEFAULT_FEED_MAX_OFFSET = 1_000_000
@@ -374,14 +354,6 @@ def resolve_choice_options(spec, request, page, *, selected=(), query="", limit=
     return options, total > limit
 
 
-def resolve_choices(spec, request, page, *, selected=(), query="", limit=None):
-    """Compatibility wrapper returning only the option list."""
-    options, _ = resolve_choice_options(
-        spec, request, page, selected=selected, query=query, limit=limit
-    )
-    return options
-
-
 def _feed_options(raw):
     """Return feed filter options with stringified values and labels."""
     return [
@@ -443,12 +415,6 @@ def apply_queryset_filters(queryset, config, params, request=None):
     if filterset is None:
         return queryset, None
     return _apply_filterset(filterset), filterset
-
-
-def apply_filters(queryset, config, params, request=None):
-    """Apply the model's declared filters from GET/POST params."""
-    filtered, _ = apply_queryset_filters(queryset, config, params, request=request)
-    return filtered
 
 
 def _selected_filters(feed):
@@ -613,7 +579,6 @@ def build_filters(state):
                 build_design_css(value.get("container_design")),
                 menu_item_css if menu_enabled else "",
             ),
-            "menu_item_css": menu_item_css,
             "button_css": build_button_appearance_css(value.get("button_appearance")),
             "selected_css": build_button_state_css(active_state),
             "input_css": build_design_css(value.get("input_design")),
@@ -664,8 +629,6 @@ def resolve_order(state):
     config = state.config
     params = state.params
     resolved_choices = state.resolved_choices
-    request = state.request
-    page = state.page
     order_by = (feed.order_by or "").strip()
     if params is None:
         return order_by
@@ -681,16 +644,7 @@ def resolve_order(state):
         value = params.get(f"filter_{key}")
         if not value:
             continue
-        if resolved_choices is not None and key in resolved_choices:
-            allowed = {str(item["value"]) for item in resolved_choices[key]["options"]}
-        else:
-            selected_values = _selected_values(params, key)
-            allowed = {
-                str(item["value"])
-                for item in resolve_choices(
-                    spec, request, page, selected=selected_values
-                )
-            }
+        allowed = {str(item["value"]) for item in resolved_choices[key]["options"]}
         if str(value) in allowed:
             return str(value)
     return order_by
@@ -869,7 +823,6 @@ def resolve_layout(feed, override=None, request=None):
 
     return {
         "layout": layout,
-        "layout_classes": classes,
         "layout_container_css": classes[layout],
         "toggle_options": options,
         "allow_layout_toggle": allow_toggle,
@@ -906,7 +859,7 @@ class PaginationState:
     max_pages: int
 
 
-def _pagination_state(feed, request, page_number=None):
+def _pagination_state(feed, request):
     """Resolve page size, per-page limit and the requested page number."""
     params = getattr(request, "GET", None)
     max_limit = feed_max_limit()
@@ -934,8 +887,7 @@ def _pagination_state(feed, request, page_number=None):
     else:
         per_page = page_size
 
-    if page_number is None:
-        page_number = params.get("page") if params is not None else None
+    page_number = params.get("page") if params is not None else None
     try:
         resolved_page = int(page_number)
     except (TypeError, ValueError):
@@ -981,7 +933,6 @@ def _order_queryset(queryset, state):
 def render_feed(
     feed,
     request,
-    page_number=None,
     source_page=None,
     override=None,
     layout_token="",
@@ -1053,7 +1004,7 @@ def render_feed(
     state.resolved_choices = _resolve_filter_choices(state)
     queryset = _order_queryset(queryset, state)
 
-    pagination = _pagination_state(feed, request, page_number)
+    pagination = _pagination_state(feed, request)
     result["page_size"] = pagination.page_size
 
     page_obj, total = paginate_queryset(

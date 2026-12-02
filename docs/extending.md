@@ -168,6 +168,14 @@ real Django form, returning a fragment for htmx and a normal redirect with
 independent, app-owned mini-forms inside a **Tab** block — see
 [htmx.md](htmx.md) and [forms.md](forms.md#form-pages-vs-the-action-form-block).
 
+## Runtime Tailwind placeholder IDs
+
+`tailwindcss/placeholder.py` owns two IDs that `tailwind_jit.js` must match:
+`JIT_PLACEHOLDER_ID = "daisyui-jit-styles"` and
+`JIT_CONFIG_ID = "daisyui-jit-config"`. They are internal (not exported from
+`tailwindcss/__init__.py`); change the Python constants and the JS constants
+together.
+
 ## Test settings
 
 Package tests use `src/wagtail_daisIE/test/settings.py`. Tests that need the
