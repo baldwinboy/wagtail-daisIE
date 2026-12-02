@@ -1,6 +1,7 @@
 demo
 src/wagtail_daisIE/tailwind/input.css
 **/migrations
+**/daisie-base.css
 **/daisie-responsive.css
 **/daisie.css
 htmlcov

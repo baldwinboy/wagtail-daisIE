@@ -21,6 +21,7 @@ repos:
       - id: check-yaml
         args: ['--unsafe']
       - id: end-of-file-fixer
+        exclude: ^src/wagtail_daisIE/static/wagtail_daisIE/css/
       - id: trailing-whitespace
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # ruff config is in ruff.toml
