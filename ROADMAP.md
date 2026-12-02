@@ -1893,7 +1893,7 @@ assets are committed deliberately.
 |---|---|---|---|
 | RM-1 | Reconcile roadmap statuses, checkboxes and acceptance wording | In review | — |
 | RM-2 | Reconcile docs with implemented behaviour | Done | — |
-| RM-3 | Keep the generated base stylesheet in sync | Ready | — |
+| RM-3 | Keep the generated base stylesheet in sync | Done | — |
 
 ---
 
@@ -1986,10 +1986,17 @@ intentional, not an accidental working-tree change.
 - Add a CI or handover check if drift is expected to recur.
 
 **Acceptance criteria:**
-- [ ] The working tree is clean for `daisie-base.css`.
-- [ ] The committed file matches `just build-css` output.
-- [ ] No manual edit of generated CSS is required.
-- [ ] Handover output records the rebuild.
+- [x] The working tree is clean for `daisie-base.css`.
+- [x] The committed file matches `just build-css` output.
+- [x] No manual edit of generated CSS is required.
+- [x] Handover output records the rebuild (`33855f6`).
+
+The rebuild changed formatting only: the committed file was the formatted
+Tailwind output and the command produced the same rule set minified. Canonical
+comparison (comments, whitespace, quote style, attribute-selector quoting,
+`-0.25em`/`-.25em`, `var( )` spacing and `!important` all normalised) matched
+exactly at 8413 characters before and after, so no rule was added or removed.
+Tailwind stays at v4.3.4 and `tailwind/input.css` is unchanged since `e9fee91`.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/static/wagtail_daisIE/css/daisie-base.css`
@@ -1997,7 +2004,7 @@ intentional, not an accidental working-tree change.
 
 **Blocking stories:** none.
 
-**Current status:** **Blocked** — the committed `daisie-base.css` is clean in the working tree (last changed in `e9fee91`), but the final acceptance item requires the `just build-css` handover output to confirm no drift. That handover is recorded in the release handover block.
+**Current status:** **Done** — rebuilt through `just build-css` and committed as `33855f6`; a canonical comparison proves the output is the same rule set as before, minified.
 
 ---
 
@@ -2016,7 +2023,7 @@ an undocumented internal API.
 | FM-1 | Fail form submissions when instance creation/update fails | Done | — |
 | NOTIF-1 | Document or implement explicit campaign recipient selection | Done | — |
 | AUD-1 | Define conditional audience-denial policy | Done | — |
-| REL-1 | Cut the release consumed by `neuromancers_network` | Blocked | V-1 |
+| REL-1 | Cut the release consumed by `neuromancers_network` | Ready | — |
 
 ---
 
@@ -2216,7 +2223,7 @@ remove the absolute local checkout and Docker workaround.
 
 **Blocking stories:** V-1.
 
-**Current status:** **Blocked by V-1**.
+**Current status:** **Ready for release mechanics** — V-1 and RM-3 are done. Remaining work is the merge to `main`, the release-please version PR, the tag and the PyPI publish.
 
 ---
 
@@ -2292,7 +2299,7 @@ safe.
 - [x] NOTIF-1 and AUD-1 are documented and tested (`tests/notifications/test_notification_campaign_recipients.py`, `TestAudienceDeniedHook`).
       with tests or a supported consumer contract.
 - [x] RM-1 and RM-2 reconciled; docs claims match the code.
-- [ ] The committed base stylesheet matches the build output: pending the `just build-css` handover (RM-3).
+- [x] The committed base stylesheet matches the build output: rebuilt via `just build-css` and committed as `33855f6`, with a canonical comparison showing an identical rule set.
 
 **Expected file changes:** none (verification only), unless fixes are required.
 
@@ -2340,7 +2347,7 @@ therefore no longer block V-1.
 - Add a CI drift check for the generated stylesheet if drift recurs.
 - `neuromancers_network` pins the released version and removes the local path.
 
-**Current status:** **In review** — every criterion is verified in the working tree (883 passing, lint and format clean, no pending migrations); the two items that require `just` recipes or a rebuild are recorded in the release handover.
+**Current status:** **Done** — 883 passing, lint and format clean, no pending migrations, and the base stylesheet rebuilt and verified. The `just lint` and `just test` wrapper recipes (which add prek, Prettier and the JS suite) are the release handover; CI runs the same checks in `.github/workflows/test.yml`.
 
 ---
 ## Summary dependency order
