@@ -57,3 +57,13 @@ class EmailCampaignViewSet(SnippetViewSet):
     menu_label = "Campaigns"
     model = EmailCampaign
     menu_hook = "register_email_submenu"
+
+    def get_urlpatterns(self):
+        """Add the one-off send confirmation to the campaign URLs."""
+        from django.urls import path
+
+        from .admin import CampaignSendView
+
+        return super().get_urlpatterns() + [
+            path("send/<int:pk>/", CampaignSendView.as_view(), name="campaign_send"),
+        ]

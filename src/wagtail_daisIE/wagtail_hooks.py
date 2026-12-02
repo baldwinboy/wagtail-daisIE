@@ -91,6 +91,20 @@ def register_email_campaign_viewset():
     return EmailCampaignViewSet()
 
 
+@hooks.register("register_snippet_action_menu_item")
+def register_send_campaign_action(model):
+    """Offer a one-off "Send now" action on email campaigns."""
+    if not apps.is_installed("wagtail_daisIE.notifications"):
+        return None
+    from .notifications.models import EmailCampaign
+
+    if model is not EmailCampaign:
+        return None
+    from .notifications.admin import SendCampaignMenuItem
+
+    return SendCampaignMenuItem()
+
+
 @hooks.register("register_admin_viewset")
 def register_allauth_email_viewset():
     if not apps.is_installed("wagtail_daisIE.allauth_emails"):

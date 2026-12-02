@@ -77,6 +77,28 @@ def send_campaign(campaign, *, dry_run=False, force=False):
         campaign.status = EmailCampaign.Status.SENDING
         campaign.save(update_fields=["status"])
 
+    try:
+        totals = _deliver(
+            campaign=campaign,
+            template=template,
+            payload=payload,
+            recipients=recipients,
+            totals=totals,
+            dry_run=dry_run,
+            force=force,
+        )
+    except Exception:
+        # An unexpected failure must not leave the campaign stuck in SENDING.
+        logger.exception("Campaign %r failed unexpectedly", campaign.pk)
+        if not dry_run:
+            campaign.status = EmailCampaign.Status.FAILED
+            campaign.save(update_fields=["status"])
+        raise
+    return totals
+
+
+def _deliver(*, campaign, template, payload, recipients, totals, dry_run, force):
+    """Deliver to each recipient and record the per-recipient outcome."""
     sent = failed = skipped = 0
     for recipient in recipients:
         email = recipient_email(recipient)
