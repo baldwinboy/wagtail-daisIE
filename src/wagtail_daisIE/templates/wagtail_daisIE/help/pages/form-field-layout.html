@@ -1,0 +1,85 @@
+{% load i18n %}
+<p>{% trans "Field layout controls how each part of a field is arranged: the input, its label, the helper text and any error message. It applies to input blocks, action-form fields and standard form-page fields." %}</p>
+
+<h2>{% trans "The four parts" %}</h2>
+<table>
+    <thead>
+        <tr>
+            <th>{% trans "Part" %}</th>
+            <th>{% trans "What it contains" %}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>{% trans "Input" %}</td><td>{% trans "The control the reader fills in." %}</td></tr>
+        <tr><td>{% trans "Label" %}</td><td>{% trans "The field's name." %}</td></tr>
+        <tr><td>{% trans "Help" %}</td><td>{% trans "Helper text below the field." %}</td></tr>
+        <tr><td>{% trans "Error" %}</td><td>{% trans "Validation messages." %}</td></tr>
+    </tbody>
+</table>
+
+<h2>{% trans "Showing, hiding and visually hiding" %}</h2>
+<ul>
+    <li><strong>{% trans "Shown" %}</strong> — {% trans "the default; the part is visible." %}</li>
+    <li><strong>{% trans "Visually hidden" %}</strong> — {% trans "the part is hidden on screen but still read by screen readers." %}</li>
+    <li><strong>{% trans "Hidden" %}</strong> — {% trans "the part is removed from the page." %}</li>
+</ul>
+<p>{% trans "Never hide both the input and the label. A reader who cannot see the input cannot use the field, and a screen reader has nothing to announce. Hide the label only when the input carries its own accessible label, for example a checkbox whose text sits beside it." %}</p>
+
+<h2>{% trans "Row, column and grid" %}</h2>
+<ul>
+    <li><strong>{% trans "Row" %}</strong> — {% trans "parts sit side by side. The default puts the input first and the label after it." %}</li>
+    <li><strong>{% trans "Column" %}</strong> — {% trans "parts stack. The default puts the label on top, then the input, then help." %}</li>
+    <li><strong>{% trans "Grid" %}</strong> — {% trans "parts sit on a grid you control with columns, alignment and spacing." %}</li>
+</ul>
+
+<h2>{% trans "Two worked examples" %}</h2>
+<h3>{% trans "A row with input start, label end and help below" %}</h3>
+<ol>
+    <li>{% trans "Choose Row." %}</li>
+    <li>{% trans "Set the input's order to first and the label's order to last." %}</li>
+    <li>{% trans "Place help on its own line below the row." %}</li>
+</ol>
+<h3>{% trans "A column with label top, input middle and help bottom" %}</h3>
+<ol>
+    <li>{% trans "Choose Column." %}</li>
+    <li>{% trans "Leave the default order: label, input, help." %}</li>
+    <li>{% trans "Add a little space between the parts if they feel cramped." %}</li>
+</ol>
+
+<h2>{% trans "Spacing, alignment, size and overflow" %}</h2>
+<ul>
+    <li>{% trans "Spacing adds margin or gap between the parts." %}</li>
+    <li>{% trans "Alignment sets how each part lines up within the row or grid cell." %}</li>
+    <li>{% trans "Size controls how much room a part takes." %}</li>
+    <li>{% trans "Long help text can be limited to a number of lines, with a scroll area for the rest." %}</li>
+</ul>
+
+<h2>{% trans "One checkbox, many checkboxes, or radio" %}</h2>
+<ul>
+    <li>{% trans "One checkbox: a single yes/no answer with its label beside it." %}</li>
+    <li>{% trans "Many checkboxes: a Fieldset grouping several checkboxes, where any number can be ticked." %}</li>
+    <li>{% trans "One answer only: a Radio group instead of checkboxes." %}</li>
+</ul>
+<p>{% trans "Both Fieldset and Radio let you style the group as a whole and each option separately." %}</p>
+
+<h2>{% trans "Where field layout appears" %}</h2>
+<ul>
+    <li>{% trans "Input blocks and other form blocks have a Field layout panel." %}</li>
+    <li>{% trans "Action-form fields use the same panel, including preset fields." %}</li>
+    <li>{% trans "Standard form pages layout their generated fields the same way." %}</li>
+</ul>
+
+<h2>{% trans "Troubleshooting" %}</h2>
+<ul>
+    <li><strong>{% trans "The label vanished." %}</strong> {% trans "Check whether it is hidden rather than visually hidden." %}</li>
+    <li><strong>{% trans "Parts overlap in a grid." %}</strong> {% trans "Two parts were given the same grid row or column. Move one." %}</li>
+    <li><strong>{% trans "Help text is cut off." %}</strong> {% trans "Increase the max lines or turn on scrolling." %}</li>
+</ul>
+
+<h2>{% trans "Related guides" %}</h2>
+<ul>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'action-forms' %}">{% trans "Action forms" %}</a></li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'toggles' %}">{% trans "Toggles" %}</a></li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'forms' %}">{% trans "Forms" %}</a></li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'accessibility' %}">{% trans "Accessibility" %}</a></li>
+</ul>

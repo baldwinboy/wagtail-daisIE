@@ -127,6 +127,31 @@ GUIDE_SECTIONS = [
                 "summary": _("Links, buttons and record actions."),
             },
             {
+                "slug": "action-buttons",
+                "title": _("Action buttons"),
+                "summary": _("Dialogs, alerts, icon-only actions and cards."),
+            },
+            {
+                "slug": "action-forms",
+                "title": _("Action forms"),
+                "summary": _("Preset fields, overrides and submission behaviour."),
+            },
+            {
+                "slug": "form-field-layout",
+                "title": _("Form field layout"),
+                "summary": _("Arrange inputs, labels, help and errors."),
+            },
+            {
+                "slug": "toggles",
+                "title": _("Toggles"),
+                "summary": _("Show and hide content with a switch."),
+            },
+            {
+                "slug": "switches",
+                "title": _("Switches"),
+                "summary": _("Swap between two views of the same content."),
+            },
+            {
                 "slug": "menus",
                 "title": _("Menus"),
                 "summary": _("Build and style the site navigation."),
