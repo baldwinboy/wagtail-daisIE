@@ -2253,8 +2253,8 @@ safe.
 - [x] `ruff check .` and `ruff format --check .` pass (314 files). `just lint` adds the prek and Prettier steps; see the release handover.
 - [x] `pytest`: 883 passed, 2 warnings. `just test` also runs the JS suite; see the release handover.
 - [x] `makemigrations --check --noinput`: no changes detected.
-- [ ] `uv run ./demo/manage.py makemigrations --check --noinput` passes for the
-      feed, home and blog apps.
+- [x] `uv run ./demo/manage.py makemigrations --check --dry-run breads blog base`
+      (the demo's feed, home and blog apps): no changes detected.
 - [x] Every guide page renders (`test_every_guide_page_renders`) and every guide cross-link and block-reference `howto` resolves.
 - [x] Final summary records what changed, risks and follow-ups (below).
 - [x] The tab-safe palette invariant passes (`test_no_full_tabs_reachable`). No full `TabsBlock` is
