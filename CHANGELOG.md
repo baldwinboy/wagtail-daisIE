@@ -5,6 +5,103 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.0](https://github.com/baldwinboy/wagtail-daisIE/compare/v3.7.2...v4.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **tailwind:** server-side compile_css_for_html
+* **notifications:** campaign recipient modes and CMS send
+* **dc:** several undocumented public helpers are removed:
+    - blocks/forms.py (BlockFormField, ThemedFormMixin, ThemedModelFormMixin)
+    - DaisyUIThemeColorPanel, IconField, IconValue.is_wagtail,
+      DEFAULT_ICONIFY_COLLECTIONS, Recipient.as_dict,
+      AccountURLs.reset_password_from_key_url/confirm_email_url
+    - compile_classnames, resolved_palette_keys, get_detail_page_keys,
+      bridges_for_template, get_allauth_email, reset_providers
+    - FILTER_TYPES, resolve_choices, apply_filters
+    - EmailCopyrightBlock, EmailBlockquoteBlock and emails/blocks/blockquote.html
+    - the get_detail_pages/get_form_field_types/get_allauth_emails use_cache
+      keyword and render_feed's page_number argument
+* daisyui_styles, the committed daisy.css/daisie-responsive.css files, and WAGTAIL_DAISIE_RESPONSIVE_CSS are removed. Templates must use daisyui_jit_placeholder with TailwindCSSMiddleware.
+
+### Features
+
+* **actions:** add action form container design ([b7aa1f1](https://github.com/baldwinboy/wagtail-daisIE/commit/b7aa1f1c4551b9ed21e4ee939e1d12dac28ebb18))
+* **actions:** add optional action field presets ([8535a34](https://github.com/baldwinboy/wagtail-daisIE/commit/8535a34f9faf60fffd38d2f84f879295f8d470a3))
+* **actions:** make confirmations optional streams ([d91a383](https://github.com/baldwinboy/wagtail-daisIE/commit/d91a3838248de5ad507af4cca5c14d191c47848e))
+* **actions:** render and design confirmation dialogs ([61302ca](https://github.com/baldwinboy/wagtail-daisIE/commit/61302ca23f6208c4b48a6eb200f82826a0e84e2e))
+* **actions:** render configured action form presets ([19b9d0a](https://github.com/baldwinboy/wagtail-daisIE/commit/19b9d0a5ea09c984a7428af966981da6a8caf7da))
+* **actions:** validate action form editor overrides ([08752df](https://github.com/baldwinboy/wagtail-daisIE/commit/08752df9dbacbf9e1c286c133556b7bdce1a053d))
+* add JIT compiler ([e07cc9d](https://github.com/baldwinboy/wagtail-daisIE/commit/e07cc9d7f14b5a2b96e12b7d598d5225196b92f2))
+* add justify-center to the alignment chooser ([9966d17](https://github.com/baldwinboy/wagtail-daisIE/commit/9966d17fdcca8b91be118a25cdfb24b667399d48))
+* **audience:** redirect denied pages to any link destination ([2f2cfd6](https://github.com/baldwinboy/wagtail-daisIE/commit/2f2cfd68e6a505edf04dce1760002884b2576719))
+* close AG acceptance gaps ([3310c41](https://github.com/baldwinboy/wagtail-daisIE/commit/3310c4166cffd8dfb0a765a01ee31fbac15fbe41))
+* compile Tailwind CSS at request time ([4d3407c](https://github.com/baldwinboy/wagtail-daisIE/commit/4d3407c712fee2c72da9e1a31da3ea633f798c7c))
+* **demo:** unify default theme and theme toggle persistence (DP-11) ([e9fee91](https://github.com/baldwinboy/wagtail-daisIE/commit/e9fee91cbe839d1d1f8396ec8f099ea727ae7b45))
+* **feeds:** add a friendly title with internal-name slug sync ([497c575](https://github.com/baldwinboy/wagtail-daisIE/commit/497c57539aec422f827240f13bb7a0fbe02d092f))
+* **forms:** add field layout to form pages and action forms ([7dd03ad](https://github.com/baldwinboy/wagtail-daisIE/commit/7dd03ad7bec7068b2ab6a91a066a74ffcd0b71f0))
+* **forms:** add shared field layout primitives ([5dd0765](https://github.com/baldwinboy/wagtail-daisIE/commit/5dd0765bb926b63d3cf01afeb866345da118aa4e))
+* improve action confirmation dialog control ([68a07a7](https://github.com/baldwinboy/wagtail-daisIE/commit/68a07a75f0d0571ffc5c5beb01ad4320d59d0ced))
+* improve action form field control ([623a092](https://github.com/baldwinboy/wagtail-daisIE/commit/623a092a5b351dabb3734a4e13321e9aea9ffc8d))
+* **inputs:** add checkbox and toggle helper placement ([fc4b33a](https://github.com/baldwinboy/wagtail-daisIE/commit/fc4b33a7225f5d8bfb271102845f85f7ee9f1be2))
+* **inputs:** add field layout to checkbox and toggle ([66fcaee](https://github.com/baldwinboy/wagtail-daisIE/commit/66fcaee8f50ce90587f80152192dc56a9d7e1630))
+* **inputs:** complete field layout controls for input blocks ([e2d3182](https://github.com/baldwinboy/wagtail-daisIE/commit/e2d318215b5078d2997b6c581b9c4b92f2ffa578))
+* **links:** restore icon-only accessible controls ([6dcb52c](https://github.com/baldwinboy/wagtail-daisIE/commit/6dcb52c89b7727d8a1e43bbfe09a6bb148f21f2f))
+* **menus:** isolate menus from page design ([34f39c5](https://github.com/baldwinboy/wagtail-daisIE/commit/34f39c5ef516b84e4b69332c32be58409dc12778))
+* **menus:** render branding in every layout ([3037622](https://github.com/baldwinboy/wagtail-daisIE/commit/3037622d11ffa5618fbb4436d45f6b1506b5afea))
+* **menus:** render link list design in megamenu ([127389c](https://github.com/baldwinboy/wagtail-daisIE/commit/127389caef0a8188b18242f5c352d031b2c4fbdd))
+* **notifications:** campaign recipient modes and CMS send ([c742ae0](https://github.com/baldwinboy/wagtail-daisIE/commit/c742ae0e14e0a3ae9391f8b3a1dbd99b92c32d8e))
+* **notifications:** multi-audience campaigns and internal unsubscribe (CR-1, CR-2) ([e9fee91](https://github.com/baldwinboy/wagtail-daisIE/commit/e9fee91cbe839d1d1f8396ec8f099ea727ae7b45))
+* seed bakery demo ([f18d1f8](https://github.com/baldwinboy/wagtail-daisIE/commit/f18d1f882975a36e967cf0f3cda63f71c88f36e5))
+* **tabs:** add tab-safe layout palettes and nesting guard ([efcece0](https://github.com/baldwinboy/wagtail-daisIE/commit/efcece0030aee3a786db385a9f53f678b160f588))
+* **tailwind:** server-side compile_css_for_html ([3aef339](https://github.com/baldwinboy/wagtail-daisIE/commit/3aef33914c97bcd9597b1a49e42d26c2bd029235))
+* **visibility:** audit and align toggle and swap controls ([2a785f0](https://github.com/baldwinboy/wagtail-daisIE/commit/2a785f0252998a7fc18a2e74b451aefcbac20bf7))
+
+
+### Bug Fixes
+
+* **actions:** render post-submit alerts consistently ([9189d9a](https://github.com/baldwinboy/wagtail-daisIE/commit/9189d9ae872896d196d648a68a08ce131071162e))
+* **actions:** stop action form inheriting container design ([8619c60](https://github.com/baldwinboy/wagtail-daisIE/commit/8619c601b8943b7ef4597e54c0668de16502bcb9))
+* correctness hardening for feeds, actions and binding search ([b183d56](https://github.com/baldwinboy/wagtail-daisIE/commit/b183d562ad8a16051cea0fde1b1a6e418d4f06f1))
+* **design:** stop parent design cascading ([ed30cbe](https://github.com/baldwinboy/wagtail-daisIE/commit/ed30cbe023cecb35f163dbafe8d1f9b172fbd6e5))
+* fail loudly on form instance errors and add audience denial hook ([874b936](https://github.com/baldwinboy/wagtail-daisIE/commit/874b936c5c5dc54cd3df7d73ea01df5ceb489c1f))
+* honour media aspect design and seed full-width video embeds ([b8dcb51](https://github.com/baldwinboy/wagtail-daisIE/commit/b8dcb5176ec431290b662a3751b2acfc6b9c6dbe))
+
+
+### Performance Improvements
+
+* **blocks:** store sparse struct values ([029591e](https://github.com/baldwinboy/wagtail-daisIE/commit/029591ed6e1e919efc59be730785e0e36f30b471))
+* **context:** centralize querysets and split cached metadata ([c80640e](https://github.com/baldwinboy/wagtail-daisIE/commit/c80640ea8b3b3b8de2f0e1dcbb14ab8e6410f382))
+* **context:** render saved bindings without background requests ([013971e](https://github.com/baldwinboy/wagtail-daisIE/commit/013971e8f3200dd196673e65007bcebfc9334d03))
+* **feeds:** bound filter choices and resolve them once ([9cb2444](https://github.com/baldwinboy/wagtail-daisIE/commit/9cb2444bcd347b2eada1e801ea2a431da3788f9a))
+* **feeds:** paginate with a countless page and append load more ([975f062](https://github.com/baldwinboy/wagtail-daisIE/commit/975f062da4e514a43ebd6f3c873e104cc6a0c508))
+* **forms:** render one model-field selector per input ([b151ddf](https://github.com/baldwinboy/wagtail-daisIE/commit/b151ddf71fabfeb3f1e6e9db248dd1fa4b10c588))
+
+
+### Documentation
+
+* complete feed and package decision documentation ([2ac80cd](https://github.com/baldwinboy/wagtail-daisIE/commit/2ac80cd528f18ed59f5342130eec55918e2b729f))
+* **help:** add action button, action form, field layout, toggle and switch guides ([4a2ce93](https://github.com/baldwinboy/wagtail-daisIE/commit/4a2ce935a242108aba4bf8e9b6fd93f0b86630bd))
+* reconcile guides, block reference links and docs claims ([a04974a](https://github.com/baldwinboy/wagtail-daisIE/commit/a04974a3da3e3bb2c4078f034575fe3f1376b5e0))
+* **roadmap:** add admin UI and feed performance stories ([79a63bf](https://github.com/baldwinboy/wagtail-daisIE/commit/79a63bfcbc3942a1c0dbd1359c731a8f8d4723ea))
+* **roadmap:** add bakery demo parity epic ([d969c59](https://github.com/baldwinboy/wagtail-daisIE/commit/d969c5988748b8376188686a792d86bf8c2f3830))
+* **roadmap:** add campaign recipient and unsubscribe stories ([624136a](https://github.com/baldwinboy/wagtail-daisIE/commit/624136aa14c789d932c0f27d21f99cbd566bfee4))
+* **roadmap:** add correctness/refactor/dead-code/test/roadmap epics 15-20 ([e9fee91](https://github.com/baldwinboy/wagtail-daisIE/commit/e9fee91cbe839d1d1f8396ec8f099ea727ae7b45))
+* **roadmap:** add the V-1 final summary ([8d3e572](https://github.com/baldwinboy/wagtail-daisIE/commit/8d3e572eecfba44d29b8ac043c49af2ff3e8003d))
+* **roadmap:** check the demo migration criterion for V-1 ([b8c100d](https://github.com/baldwinboy/wagtail-daisIE/commit/b8c100d4ab5b36cc54220bd076374e512303e7cc))
+* **roadmap:** close RM-3 and V-1 ([5971715](https://github.com/baldwinboy/wagtail-daisIE/commit/5971715c96df46022f7dad14237debd248cbb4fb))
+* **roadmap:** mark AF-4 done ([95c60c8](https://github.com/baldwinboy/wagtail-daisIE/commit/95c60c888f98f2fe5c2d4abd49d9c13b222f9a5e))
+* **roadmap:** mark FD-2 through FD-4 done ([b25a5c9](https://github.com/baldwinboy/wagtail-daisIE/commit/b25a5c95d4c66e1e05b501ff468d4472ac5e727e))
+* **roadmap:** mark the DC cleanup epic done ([2df7785](https://github.com/baldwinboy/wagtail-daisIE/commit/2df77850276f4ed8ceb081da8dc3f3f82bdaa1b9))
+* **roadmap:** reconcile statuses, defer demo parity, refresh V-1 ([d51da70](https://github.com/baldwinboy/wagtail-daisIE/commit/d51da70fc7fb8df50834db5f8bfe93b227516324))
+* **roadmap:** record V-1 evidence and TH-2..TH-4 outcomes ([a24a31e](https://github.com/baldwinboy/wagtail-daisIE/commit/a24a31eff8769ed8ea601b08c1373df36452cb57))
+
+
+### Code Refactoring
+
+* **dc:** remove dead code and unreachable helpers ([1bd7f4a](https://github.com/baldwinboy/wagtail-daisIE/commit/1bd7f4a124c85a675d897ab4c43024b2030a52bd))
+
 ## [Unreleased]
 
 ### Bug Fixes
