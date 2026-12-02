@@ -439,7 +439,7 @@ class TestCheckboxToggleFieldLayout:
             context={"id": "cb"},
         )
 
-        assert "Notify" not in html or 'data-daisie-field-part="label"' not in html
+        assert 'data-daisie-field-part="label"' not in html
         assert 'data-daisie-field-part="label"' not in html
         assert 'aria-label="Notify"' in html
         assert 'aria-describedby="daisie-cb-help"' in html

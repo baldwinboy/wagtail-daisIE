@@ -123,8 +123,10 @@ class TestToggleSwapRendering:
         html = ToggleBlock().render(
             _toggle("notify", checked=False), context={"id": "t"}
         )
-        assert "checked" not in html.split('class="toggle')[1].split(">")[0] or True
-        assert 'role="switch"' in html
+        input_tag = re.search(r"<input[^>]*>", html)
+        assert input_tag is not None
+        assert "checked" not in input_tag.group(0)
+        assert 'role="switch"' in input_tag.group(0)
 
     def test_toggle_no_key_emits_no_switch_css(self):
         html = ToggleBlock().render(_toggle("", checked=False), context={"id": "t"})

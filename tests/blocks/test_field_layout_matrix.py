@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from wagtail_daisIE.blocks.inputs import (
@@ -33,6 +35,9 @@ FIELD_IDS = [case[1] for case in FIELD_CASES]
 
 # Blocks whose template has no ``help`` part.
 NO_HELP_PARTS = {"range", "rating"}
+
+#: Blocks that name the control with ``aria-labelledby`` instead of ``for=``.
+GROUP_LABELLED_PARTS = {"rating"}
 
 LABEL = "Field"
 HELPER = "Helper text"
@@ -67,6 +72,27 @@ def _value(block_class, field_layout=None):
     if field_layout is not None:
         value["field_layout"] = field_layout
     return value
+
+
+def _input_tag(html):
+    """Return the first form control tag, which carries the accessibility name."""
+    match = re.search(r"<(?:input|select|textarea|button)\b[^>]*>", html)
+    assert match is not None, "no form control rendered"
+    return match.group(0)
+
+
+def _group_tag(html):
+    """Return the element that names a group control (e.g. a radio group)."""
+    match = re.search(r'<[^>]*role="group"[^>]*>', html)
+    assert match is not None, "no group control rendered"
+    return match.group(0)
+
+
+def _labelled_control(html, name):
+    """Return the control that carries the field's accessibility name."""
+    if name in GROUP_LABELLED_PARTS:
+        return _group_tag(html)
+    return _input_tag(html)
 
 
 def _render(block_class, field_layout=None):
@@ -153,7 +179,12 @@ class TestFieldLayoutMatrix:
         )
         assert "sr-only" in _part(html, "input").split()
         assert _part(html, "label") == "order-none"
-        assert 'for="daisie-f"' in html or 'aria-labelledby="daisie-f-label"' in html
+        if _name in GROUP_LABELLED_PARTS:
+            assert 'aria-labelledby="daisie-f-label"' in html
+            assert 'aria-label="' not in _group_tag(html)
+        else:
+            assert 'for="daisie-f"' in html
+            assert 'aria-label="' not in _input_tag(html)
 
     def test_hidden_label_uses_aria_per_block(self, block_class, _name):
         html = _render(
@@ -161,7 +192,7 @@ class TestFieldLayoutMatrix:
             {"layout": {"layout": "row"}, "label": {"visibility": "hidden"}},
         )
         assert 'data-daisie-field-part="label"' not in html
-        assert f'aria-label="{LABEL}"' in html or "aria-labelledby" in html
+        assert f'aria-label="{LABEL}"' in _labelled_control(html, _name)
 
     def test_sr_only_label_keeps_association(self, block_class, _name):
         html = _render(
@@ -169,7 +200,10 @@ class TestFieldLayoutMatrix:
             {"layout": {"layout": "row"}, "label": {"visibility": "sr-only"}},
         )
         assert "sr-only" in _part(html, "label").split()
-        assert 'for="daisie-f"' in html or 'aria-labelledby="daisie-f-label"' in html
+        if _name in GROUP_LABELLED_PARTS:
+            assert 'aria-labelledby="daisie-f-label"' in html
+        else:
+            assert 'for="daisie-f"' in html
 
     def test_hidden_help_omits_helper(self, block_class, _name):
         html = _render(

@@ -1451,7 +1451,7 @@ class TestFilterErrorHandling:
         )
         assert filterset is not None
         assert list(filtered.values_list("username", flat=True)) == ["inactive"]
-        assert "filter 'broken'" in caplog.text or "'broken'" in caplog.text
+        assert "filter 'broken'" in caplog.text
 
     def test_invalid_filter_input_is_named_in_a_warning(self, settings, caplog):
         settings.WAGTAIL_DAISIE_CONTEXT_MODELS = {
@@ -1472,4 +1472,4 @@ class TestFilterErrorHandling:
         )
         assert filterset is not None
         assert list(filtered.values_list("username", flat=True)) == ["ada"]
-        assert "filter 'joined'" in caplog.text or "'joined'" in caplog.text
+        assert "filter 'joined'" in caplog.text
