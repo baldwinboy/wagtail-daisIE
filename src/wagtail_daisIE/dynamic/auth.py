@@ -82,14 +82,6 @@ class AccountURLs:
             for friendly, name in ACCOUNT_URL_NAMES.items()
         }
 
-    def reset_password_from_key_url(self, uidb36, key):
-        """URL for setting a new password from a reset link."""
-        return self._reverse("account_reset_password_from_key", uidb36, key)
-
-    def confirm_email_url(self, key):
-        """URL for confirming an email address."""
-        return self._reverse("account_confirm_email", key)
-
     def __getattr__(self, item):
         if item in ACCOUNT_URL_NAMES:
             return self._reverse(ACCOUNT_URL_NAMES[item])

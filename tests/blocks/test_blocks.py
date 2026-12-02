@@ -17,6 +17,7 @@ from wagtail_daisIE.base_blocks.css import (
 from wagtail_daisIE.base_blocks.link import link_is_active, link_url
 from wagtail_daisIE.base_blocks.utils import build_class
 from wagtail_daisIE.blocks.accordion import AccordionBlock
+from wagtail_daisIE.blocks.link import ButtonBlock, LabelLinkBlock
 
 
 # Rendering blocks runs ``{% daisie_markup %}``, which resolves the current
@@ -112,6 +113,27 @@ class TestAutoSpacingCss:
 
     def test_scroll_is_emitted_from_the_size_block(self):
         assert build_size_css({"scroll": "overflow-y-auto"}) == "overflow-y-auto"
+
+
+class TestMediaAspectCss:
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            ("video", "aspect-video"),
+            ("square", "aspect-square"),
+            ("auto", "aspect-auto"),
+            ("16:9", "aspect-[16/9]"),
+            ("aspect-video", "aspect-video"),
+        ],
+    )
+    def test_aspect_values_map_to_tailwind_classes(self, value, expected):
+        assert build_size_css({"aspect": value}) == expected
+
+    def test_invalid_aspect_is_ignored(self):
+        assert build_size_css({"aspect": "banana"}) == ""
+
+    def test_design_css_includes_media_aspect(self):
+        assert build_design_css({"size": {"aspect": "video"}}) == "aspect-video"
 
 
 class TestBlockSizeScroll:
@@ -223,8 +245,79 @@ class TestAccordion:
         assert names_a[0] != names_b[0]  # the cross-accordion bug is fixed
 
 
+def _icon_link_value(*, text="", label="", icon="wagtail:home", icon_after=True):
+    return {
+        "text": text,
+        "label": label,
+        "icon": icon,
+        "icon_after": icon_after,
+        "destination": [{"type": "link_url", "value": "/home"}],
+        "open_in_new_tab": False,
+        "design": {},
+        "audience": {},
+    }
+
+
+class TestIconOnlyControls:
+    def test_label_link_icon_only_has_accessible_label(self):
+        block = LabelLinkBlock()
+        html = block.render(block.to_python(_icon_link_value(label="Home")))
+        anchor = re.search(r"<a[^>]*>", html)
+        assert anchor is not None
+        assert "<svg" in html
+        assert 'aria-hidden="true"' in html
+        assert 'aria-label="Home"' in anchor.group(0)
+        assert "inline-flex" in anchor.group(0)
+        assert "items-center" in anchor.group(0)
+        assert "justify-center" in anchor.group(0)
+
+    def test_label_link_text_and_icon_is_unchanged(self):
+        block = LabelLinkBlock()
+        html = block.render(
+            block.to_python(_icon_link_value(text="Home", label="Ignored"))
+        )
+        anchor = re.search(r"<a[^>]*>", html)
+        assert anchor is not None
+        assert "Home" in html
+        assert "<svg" in html
+        assert "aria-label" not in anchor.group(0)
+        assert "inline-flex" not in anchor.group(0)
+
+    def test_button_icon_only_has_accessible_label(self):
+        block = ButtonBlock()
+        html = block.render(block.to_python(_icon_link_value(label="Run")))
+        anchor = re.search(r"<a[^>]*>", html)
+        assert anchor is not None
+        assert "<svg" in html
+        assert 'aria-label="Run"' in anchor.group(0)
+        assert "inline-flex" in anchor.group(0)
+
+    def test_action_button_icon_only_has_accessible_label(self):
+        from wagtail_daisIE.dynamic.action_blocks import ActionButtonBlock
+
+        block = ActionButtonBlock()
+        value = block.to_python(
+            {
+                "text": "",
+                "label": "Run action",
+                "icon": "wagtail:home",
+                "icon_after": True,
+                "design": {},
+                "audience": {},
+            }
+        )
+        html = block.render(value)
+        button = re.search(r"<button[^>]*>", html)
+        assert button is not None
+        assert "<svg" in html
+        assert 'aria-label="Run action"' in button.group(0)
+        assert "inline-flex" in button.group(0)
+        assert "items-center" in button.group(0)
+        assert "justify-center" in button.group(0)
+
+
 class TestReusableBlock:
-    def test_renders_referenced_content_with_inherited_design(self):
+    def test_reusable_content_gets_page_channel_but_not_wrapper_design(self):
         from wagtail_daisIE.blocks.reusable import ReusableBlockBlock
         from wagtail_daisIE.models import ReusableBlock
 
@@ -242,15 +335,64 @@ class TestReusableBlock:
         reusable.save()
 
         block = ReusableBlockBlock()
-        value = block.to_python({"reusable": reusable.pk, "design": {}, "audience": {}})
+        value = block.to_python(
+            {
+                "reusable": reusable.pk,
+                "design": {"padding": {"all_padding": "p-8"}},
+                "audience": {},
+            }
+        )
         html = block.render(
             value,
             context={"container_css": "p-4", "menu_default_css": "font-body"},
         )
         assert "Hello" in html
-        assert "p-4" in html  # the wrapper inherits the container channel
-        assert "font-body" in html  # menu item defaults flow through
         assert "text-primary" in html  # the saved block's own design
+
+        wrapper = re.search(r'<div class="([^"]*)"', html)
+        nested = re.search(r'<span class="([^"]*)"', html)
+        assert wrapper is not None and nested is not None
+        # The wrapper keeps the page channel and its own design.
+        assert {"p-4", "p-8"} <= set(wrapper.group(1).split())
+        # Neither the wrapper design nor menu defaults reach its content.
+        assert "p-8" not in nested.group(1).split()
+        assert "font-body" in wrapper.group(1).split()
+        assert "font-body" not in nested.group(1).split()
+
+    def test_reusable_container_content_uses_page_channel_only(self):
+        from wagtail_daisIE.blocks.reusable import ReusableBlockBlock
+        from wagtail_daisIE.models import ReusableBlock
+
+        reusable = ReusableBlock.objects.create(name="promo-section")
+        reusable.content = [
+            {
+                "type": "accordion",
+                "value": {
+                    "items": [],
+                    "design": {},
+                    "alignment": {},
+                    "audience": {},
+                },
+            }
+        ]
+        reusable.save()
+
+        block = ReusableBlockBlock()
+        value = block.to_python(
+            {
+                "reusable": reusable.pk,
+                "design": {"padding": {"all_padding": "p-8"}},
+                "audience": {},
+            }
+        )
+        html = block.render(value, context={"container_css": "p-4"})
+
+        divs = re.findall(r'<div class="([^"]*)"', html)
+        assert len(divs) == 2
+        wrapper, accordion = divs
+        assert {"p-4", "p-8"} <= set(wrapper.split())
+        assert "p-4" in accordion.split()
+        assert "p-8" not in accordion.split()
 
     def test_missing_snippet_renders_nothing(self):
         from wagtail_daisIE.blocks.reusable import ReusableBlockBlock

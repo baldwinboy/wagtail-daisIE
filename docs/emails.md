@@ -11,7 +11,7 @@ Email now lives in the `wagtail_daisIE.notifications` app (installed via the
 
 ```
 src/wagtail_daisIE/notifications/
-├── mjml.py            # component registry: hierarchy, ending tags, attributes
+├── mjml.py            # component registry: attribute maps and backgrounds
 ├── email_rendering.py # theme/category defaults + two-pass MJML rendering
 ├── models.py          # EmailTemplate
 ├── view_sets.py       # Wagtail admin snippet group
@@ -55,17 +55,17 @@ e.g. an `mj-accordion`. Per-block design is emitted inline and wins over the
 class, per MJML's precedence (inline > `mj-class` > component defaults >
 `mj-all` > MJML defaults).
 
-## Hierarchy and ending tags
+## Structure and attributes
 
-`notifications/email_blocks/content.py` exposes the body-level components — **Section**,
-**Wrapper**, **Hero** and **Raw HTML**. A section defaults to a single implicit
-`mj-column` for the common case, but it also accepts explicit **Column** and
-**Group** blocks for multi-column layouts. The full model lives in
-`emails/mjml.py`:
+The body-level editor palette (`EMAIL_BODY_BLOCKS`) offers **Section**,
+**Wrapper**, **Hero**, **Raw HTML** and **Reusable content**. A section
+defaults to a single implicit `mj-column`, but explicit **Column** and
+**Group** blocks are available for multi-column layouts. The column palette
+(`EMAIL_COLUMN_BLOCKS`) lists the leaf components. These two lists are the
+source of truth for valid nesting; there is no runtime hierarchy table.
 
-- `MJML_CHILDREN` / `MJML_PARENTS` — what may contain what;
-- `ENDING_TAGS` — components that hold text/HTML only (`mj-text`, `mj-button`,
-  `mj-table`, `mj-raw`, …);
+`notifications/mjml.py` keeps only the attribute model the renderer reads:
+
 - `MJML_ATTRS` / `ATTR_MAPS` — the attributes each component accepts and the
   CSS-property to attribute mapping. Components whose colour attribute is
   `container-background-color` (e.g. `mj-accordion`, `mj-text`) are handled
@@ -106,8 +106,8 @@ button's `font-size` and the colour follows the button's text colour.
 
 ## Adding a component
 
-1. Add or pick the component in `emails/mjml.py` (it already covers every
-   documented component).
+1. Add the component’s attribute entry in `notifications/mjml.py` if it is not
+   already covered.
 2. Subclass the matching web block in `notifications/email_blocks/leaves.py`, set
    `email_mjml_tag` and `Meta.template` (a fresh `Meta`; Wagtail strips the
    inherited one) and add a template under

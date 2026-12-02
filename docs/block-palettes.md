@@ -1,8 +1,13 @@
 # Block palettes
 
 Container blocks accept different child sets. The sets live in
-`src/wagtail_daisIE/blocks/palettes.py` and are resolved lazily by
-`src/wagtail_daisIE/blocks/stream.py`.
+`src/wagtail_daisIE/blocks/palettes.py` and are resolved by
+`src/wagtail_daisIE/blocks/stream.py` on first access, then cached per block.
+
+Palettes must stay lazy: a derived palette (for example `inline_card`) builds
+`inline`, which pulls in block modules that construct other palette streams. A
+palette resolved in `PaletteStreamBlock.__init__` would re-enter a partially
+initialised module.
 
 ## Finite layout tiers
 
@@ -18,6 +23,24 @@ no cyclic block-definition graph.
 
 A full layout never contains another full layout. It contains inline
 counterparts instead. Inline counterparts contain inline elements only.
+
+## Tab-safe layouts
+
+Tab content uses `tab_content`, a superset of `layout` plus tab-safe layout
+variants:
+
+| Palette | Contents | Used by |
+|---|---|---|
+| `tab_layout` | Same keys as `layout` | `TabLayoutItemBlock` |
+| `tab_layout_container_content` | `tab_layout` + `layout_item` (`TabLayoutItemBlock`) | `TabRowBlock`, `TabColumnBlock`, `TabGridBlock` |
+| `tab_content` | `tab_layout_container_content` + `row`, `column`, `grid` (`Tab*Block`) | `TabContentStreamBlock` |
+
+`tab_content` keeps every key already available in `layout`, including
+`tabs_inline`, `feed`, `action`, `action_form` and `autocomplete`. A full
+`TabsBlock` is never added to any tab palette; only `tabs_inline` is allowed, so
+nested tabs stay inline-only. Tab-safe row, column, grid and layout item blocks
+use the dedicated `Tab*Block` classes and the existing row, column, grid and
+layout item templates.
 
 ## Full layouts and inline counterparts
 
@@ -118,6 +141,14 @@ second occurrence of the same token in one chain is blocked, logged, and renders
 empty; sibling blocks are unaffected. `FeedBlock`, `CalendarBlock` and
 `ReusableBlockBlock` also reject a direct self-reference in `clean()` with an
 editor validation message.
+
+## Resolving a palette
+
+`PaletteStreamBlock.child_blocks` resolves the palette the first time a handler
+reads it and stores the result on the instance. Each block therefore sees the
+current palette, and later palette edits apply to newly constructed blocks. The
+private cache is an implementation detail of this one property; no other code
+should read or write it.
 
 ## Compatibility notes
 

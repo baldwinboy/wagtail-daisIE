@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+{% block content %}
+  {% for block in detail_template_body %}{% include_block block %}{% endfor %}
+  {% block detail_extra %}{% endblock %}
+{% endblock %}

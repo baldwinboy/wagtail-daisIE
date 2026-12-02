@@ -17,9 +17,9 @@ bridges.
 WAGTAIL_DAISIE_APPROVAL_WORKFLOWS = {
     "bread_suggestion": {
         "label": "Bread suggestion",  # admin label (optional)
-        "model": "blog.BreadSuggestion",  # source model
+        "model": "breads.BreadSuggestion",  # source model
         "approval_field": "is_approved",  # bool field; triggers on False -> True
-        "handler": "blog.workflows.approve_bread_suggestion",
+        "handler": "breads.workflows.approve_bread_suggestion",
         "converted_field": "bread",  # optional FK recording the result
     },
 }
@@ -38,12 +38,12 @@ WAGTAIL_DAISIE_APPROVAL_WORKFLOWS = {
 ## Example handler
 
 ```python
-# blog/workflows.py
+# breads/workflows.py
 from datetime import date
 
 
 def approve_bread_suggestion(suggestion):
-    from blog.models import Bread
+    from breads.models import Bread
 
     bread, _created = Bread.objects.get_or_create(
         name=suggestion.title,

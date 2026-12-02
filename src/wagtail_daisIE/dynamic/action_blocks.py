@@ -18,13 +18,32 @@ renders the trigger.
 
 from __future__ import annotations
 
+import logging
+
+from django.core.exceptions import ValidationError
 from django.urls import NoReverseMatch, reverse
+from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from wagtail import blocks
 
-from ..base_blocks import InlineMarkupBlock, collapsed_group
+from ..base_blocks import (
+    ButtonAppearanceBlock,
+    InlineMarkupBlock,
+    SpacedDesignBlock,
+    collapsed_group,
+)
 from ..base_blocks.compact import DaisieStreamBlock, DaisieStructBlock
+from ..base_blocks.css import (
+    build_background_style,
+    build_button_appearance_css,
+    build_design_css,
+    build_layout_item_css,
+)
+from ..base_blocks.field_layout import FieldGroupLayoutBlock, build_field_group_context
+from ..base_blocks.layout_design import LayoutItemDesignBlock
+from ..base_blocks.utils import build_class
 from ..base_blocks.visibility import VisibilityBlock, VisibilityMixin
+from ..blocks.inline import HeaderBlock, InlineTextBlock
 from ..blocks.inputs import AUTOCOMPLETE_BLOCKS, FIELD_BLOCKS
 from ..blocks.link import ButtonBlock
 from ..choicelist import ChoiceList
@@ -34,7 +53,16 @@ from ..choices.feedback import (
     ALERT_STYLE_CHOICES,
 )
 from ..icons.blocks import IconChooserBlock
-from .actions import get_action_choices
+from .actions import (
+    ACTION_FIELD_COMMON_KEYS,
+    ACTION_FIELD_TYPES,
+    get_action_choices,
+    get_action_fields,
+)
+from .values import stream_value
+
+
+logger = logging.getLogger(__name__)
 
 
 ACTION_FORM_BEHAVIOUR_CHOICES = ChoiceList(
@@ -65,6 +93,82 @@ ALERT_LEVELS = {
     "alert-error": "error",
     "alert-info": "info",
 }
+
+
+#: Legacy confirmation struct fields that make the confirmation meaningful.
+_CONFIRMATION_VALUE_KEYS = (
+    "title",
+    "text",
+    "header",
+    "body",
+    "confirm_label",
+    "icon",
+    "color",
+    "style",
+    "direction",
+)
+
+
+def _preset_field_value(spec):
+    """Convert an action config field spec into an input block value."""
+    field_type = spec.get("type")
+    allowed = ACTION_FIELD_COMMON_KEYS | ACTION_FIELD_TYPES.get(field_type, frozenset())
+    value = {key: spec[key] for key in allowed if key != "type" and key in spec}
+    if "name" in value:
+        value["name"] = str(value["name"]).strip()
+    if isinstance(value.get("options"), (list, tuple)):
+        value["options"] = "\n".join(str(option) for option in value["options"])
+    if isinstance(value.get("selected"), (list, tuple)):
+        value["selected"] = ", ".join(str(item) for item in value["selected"])
+    return value
+
+
+def _stable_field_id(parent_context, action_key, index, name):
+    """Build a stable, unique id for a configured preset field."""
+    form = (parent_context or {}).get("block")
+    form_id = getattr(form, "id", "") or slugify(action_key) or "action"
+    slug = slugify(name) or "field"
+    return f"{form_id}-{index}-{slug}"
+
+
+def _field_name(field):
+    """Return the cleaned ``name`` of an editor field."""
+    field_value = getattr(field, "value", field)
+    return str((field_value or {}).get("name") or "").strip()
+
+
+def _field_type(field):
+    """Return the block type of an editor field."""
+    return getattr(field, "block_type", "")
+
+
+def _apply_field_contract(spec, field_value, fields_block):
+    """Apply the configured name and required values to an editor override."""
+    field_value["name"] = str(spec.get("name") or "").strip()
+    field_block = fields_block.child_blocks.get(spec.get("type"))
+    if (
+        "required" in spec
+        and field_block is not None
+        and "required" in field_block.child_blocks
+    ):
+        field_value["required"] = bool(spec["required"])
+
+
+def _has_meaningful_value(value: object) -> bool:
+    """Return whether any confirmation field (at any depth) is configured."""
+    if isinstance(value, dict):
+        return any(
+            _has_meaningful_value(value.get(key)) for key in _CONFIRMATION_VALUE_KEYS
+        )
+    if isinstance(value, (list, tuple)):
+        return any(_has_meaningful_value(item) for item in value)
+    return bool(value)
+
+
+def _has_confirmation_value(value: object) -> bool:
+    """Return whether a stream/dict confirmation carries any content."""
+    item = stream_value(value)
+    return isinstance(item, dict) and _has_meaningful_value(item)
 
 
 class ActionConfirmationBlock(DaisieStructBlock):
@@ -109,13 +213,42 @@ class ActionConfirmationBlock(DaisieStructBlock):
         )
 
 
+class ActionConfirmationStreamBlock(DaisieStreamBlock):
+    """One optional post-submit confirmation alert."""
+
+    item = ActionConfirmationBlock()
+
+    class Meta:
+        icon = "warning"
+        label = _("Confirmation alert")
+        max_num = 1
+
+
 class ActionConfirmBlock(DaisieStructBlock):
     """A pre-submit confirmation dialog for destructive actions."""
 
-    title = InlineMarkupBlock(max_length=128, required=False, blank=True)
-    text = InlineMarkupBlock(max_length=255, required=False, blank=True)
+    header = HeaderBlock(
+        required=False,
+        label=_("Header"),
+    )
+    body = InlineTextBlock(
+        required=False,
+        label=_("Body"),
+    )
     confirm_label = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Confirm label")
+    )
+    panel_design = SpacedDesignBlock(
+        required=False,
+        label=_("Dialog panel design"),
+    )
+    confirm_appearance = ButtonAppearanceBlock(
+        required=False,
+        label=_("Confirm button"),
+    )
+    cancel_appearance = ButtonAppearanceBlock(
+        required=False,
+        label=_("Cancel button"),
     )
 
     class Meta:
@@ -123,9 +256,25 @@ class ActionConfirmBlock(DaisieStructBlock):
         label = _("Confirmation dialog")
         collapsed = True
         form_layout = blocks.BlockGroup(
-            children=["title", "text", "confirm_label"],
+            children=["header", "body", "confirm_label"],
+            settings=[
+                "panel_design",
+                "confirm_appearance",
+                "cancel_appearance",
+            ],
             heading=_("Confirmation dialog"),
         )
+
+
+class ActionConfirmStreamBlock(DaisieStreamBlock):
+    """One optional pre-submit confirmation dialog."""
+
+    item = ActionConfirmBlock()
+
+    class Meta:
+        icon = "warning"
+        label = _("Confirmation dialog")
+        max_num = 1
 
 
 class ActionButtonBlock(ButtonBlock):
@@ -139,10 +288,27 @@ class ActionButtonBlock(ButtonBlock):
 
     destination = None
     open_in_new_tab = None
-    confirm = ActionConfirmBlock(
+    confirm = ActionConfirmStreamBlock(
         required=False,
         help_text=_("Show a confirmation dialog before the action is submitted."),
     )
+
+    def get_context(self, value, parent_context=None):
+        context = super().get_context(value, parent_context)
+        confirm_stream = (value or {}).get("confirm")
+        confirm_value = stream_value(confirm_stream) or {}
+        panel_design = confirm_value.get("panel_design")
+        context["confirm"] = confirm_value
+        context["has_confirmation"] = _has_confirmation_value(confirm_stream)
+        context["confirm_panel_css"] = build_design_css(panel_design)
+        context["confirm_panel_style"] = build_background_style(panel_design)
+        context["confirm_button_css"] = build_button_appearance_css(
+            confirm_value.get("confirm_appearance"), "btn btn-error"
+        )
+        context["cancel_button_css"] = build_button_appearance_css(
+            confirm_value.get("cancel_appearance"), "btn"
+        )
+        return context
 
     class Meta:
         icon = "link"
@@ -153,6 +319,7 @@ class ActionButtonBlock(ButtonBlock):
             children=[
                 "text",
                 collapsed_group(_("Icon"), "icon", "icon_after", icon="image"),
+                "label",
                 "make_parent_clickable",
                 "confirm",
             ],
@@ -170,7 +337,7 @@ class ActionBlock(VisibilityMixin, DaisieStructBlock):
         help_text=_("Sent as 'target', e.g. {{ bread.pk }}."),
     )
     button = ActionButtonBlock()
-    confirmation = ActionConfirmationBlock(
+    confirmation = ActionConfirmationStreamBlock(
         required=False,
         help_text=_("Optional alert shown after the action runs."),
     )
@@ -190,6 +357,11 @@ class ActionBlock(VisibilityMixin, DaisieStructBlock):
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
         value = value or {}
+        # The action form is a layout wrapper, not a design surface: do not let
+        # an enclosing card/section style it. The nested button resolves its
+        # own design (and menu item defaults) in ActionButtonBlock.get_context.
+        context["block_css"] = ""
+        context["block_style"] = ""
         action_key = value.get("action", "")
         try:
             context["action_url"] = reverse(
@@ -224,9 +396,13 @@ class ActionFormBlock(VisibilityMixin, DaisieStructBlock):
         blank=True,
         help_text=_("Sent as 'target', e.g. {{ bread.pk }}."),
     )
-    fields = DaisieStreamBlock([*FIELD_BLOCKS, *AUTOCOMPLETE_BLOCKS], label=_("Fields"))
+    fields = DaisieStreamBlock(
+        [*FIELD_BLOCKS, *AUTOCOMPLETE_BLOCKS],
+        label=_("Fields"),
+        required=False,
+    )
     button = ActionButtonBlock()
-    confirmation = ActionConfirmationBlock(
+    confirmation = ActionConfirmationStreamBlock(
         required=False,
         help_text=_("Optional alert shown after the action runs."),
     )
@@ -235,6 +411,18 @@ class ActionFormBlock(VisibilityMixin, DaisieStructBlock):
         default="inline",
         label=_("After submit"),
         help_text=_("How the browser responds when the action succeeds."),
+    )
+    container_design = SpacedDesignBlock(
+        required=False,
+        label=_("Form design"),
+    )
+    fields_layout = FieldGroupLayoutBlock(
+        required=False,
+        label=_("Field list layout"),
+    )
+    field_wrapper_layout = LayoutItemDesignBlock(
+        required=False,
+        label=_("Field wrapper layout"),
     )
     visibility = VisibilityBlock()
 
@@ -253,13 +441,230 @@ class ActionFormBlock(VisibilityMixin, DaisieStructBlock):
                 "behaviour",
                 "confirmation",
             ],
-            settings=["visibility"],
+            settings=[
+                "container_design",
+                "fields_layout",
+                "field_wrapper_layout",
+                "visibility",
+            ],
         )
+
+    def _normalise_field_values(self, value):
+        """Apply configured names/required values; validation lives in clean().
+
+        Sparse struct values can omit a child key entirely (for example
+        ``required`` on a select). Wagtail's ``StructBlock.clean`` indexes
+        ``value.items()`` against ``child_blocks``, so every declared name is
+        restored here before validation.
+        """
+        configured = {}
+        for spec in get_action_fields(value.get("action", "")):
+            if not isinstance(spec, dict):
+                continue
+            name = str(spec.get("name") or "").strip()
+            if name:
+                configured[name] = spec
+        fields_block = self.child_blocks["fields"]
+        for field in value.get("fields") or []:
+            field_value = getattr(field, "value", field)
+            name = _field_name(field)
+            if name in configured:
+                _apply_field_contract(configured[name], field_value, fields_block)
+            elif name:
+                field_value["name"] = name
+            # Restore keys omitted by sparse storage so clean() can index them.
+            child = fields_block.child_blocks.get(_field_type(field))
+            if child is not None:
+                for child_name in child.child_blocks:
+                    field_value.setdefault(child_name, "")
+
+    def to_python(self, value):
+        value = super().to_python(value)
+        self._normalise_field_values(value)
+        return value
+
+    def bulk_to_python(self, values):
+        return [self.to_python(value) for value in values]
+
+    def clean(self, value):
+        value = super().clean(value)
+        specs = get_action_fields(value.get("action", ""))
+
+        configured = {}
+        for spec in specs:
+            if not isinstance(spec, dict):
+                continue
+            name = str(spec.get("name") or "").strip()
+            if name:
+                configured[name] = spec
+
+        errors = {}
+        seen = set()
+        for index, field in enumerate(value.get("fields") or []):
+            name = _field_name(field)
+            field_type = _field_type(field)
+            messages = []
+
+            if not name:
+                messages.append(_("Enter a field name."))
+            elif name in seen:
+                messages.append(
+                    _("%(name)s is used by more than one field.") % {"name": name}
+                )
+            else:
+                seen.add(name)
+                spec = configured.get(name)
+                if specs and spec is None:
+                    messages.append(
+                        _("%(name)s is not a field declared by this action.")
+                        % {"name": name}
+                    )
+                elif (
+                    spec is not None
+                    and spec.get("type") in ACTION_FIELD_TYPES
+                    and spec["type"] != field_type
+                ):
+                    messages.append(
+                        _(
+                            "%(name)s is configured as %(expected)s, but this "
+                            "field is %(actual)s."
+                        )
+                        % {
+                            "name": name,
+                            "expected": spec["type"],
+                            "actual": field_type,
+                        }
+                    )
+            if messages:
+                errors[index] = ValidationError(messages)
+
+        if errors:
+            raise blocks.StructBlockValidationError(
+                block_errors={
+                    "fields": blocks.StreamBlockValidationError(block_errors=errors)
+                }
+            )
+        return value
+
+    def _resolve_form_fields(self, value, action_key, parent_context):
+        fields_block = self.child_blocks["fields"]
+        editor_fields = list(value.get("fields") or [])
+        specs = get_action_fields(action_key)
+
+        def editor_entry(field, index, spec=None):
+            field_value = dict(getattr(field, "value", field) or {})
+            if spec is not None:
+                _apply_field_contract(spec, field_value, fields_block)
+            name = str(field_value.get("name") or "").strip()
+            return {
+                "type": spec.get("type") if spec is not None else _field_type(field),
+                "value": field_value,
+                "id": getattr(field, "id", None)
+                or _stable_field_id(parent_context, action_key, index, name),
+            }
+
+        if not specs:
+            return fields_block.to_python(
+                [
+                    editor_entry(field, index)
+                    for index, field in enumerate(editor_fields, start=1)
+                ]
+            )
+
+        editor_by_name = {}
+        for field in editor_fields:
+            name = _field_name(field)
+            if name:
+                editor_by_name.setdefault(name, field)
+
+        config_names = {
+            str(spec.get("name") or "").strip()
+            for spec in specs
+            if isinstance(spec, dict)
+        }
+        combined = []
+        for index, spec in enumerate(specs, start=1):
+            if not isinstance(spec, dict):
+                continue
+            name = str(spec.get("name") or "").strip()
+            editor = editor_by_name.get(name)
+            if editor is not None:
+                if _field_type(editor) == spec.get("type"):
+                    combined.append(editor_entry(editor, index, spec))
+                    continue
+                logger.warning(
+                    "Ignoring action field override %r: configured type %r, "
+                    "editor type %r",
+                    name,
+                    spec.get("type"),
+                    _field_type(editor),
+                )
+
+            field_type = spec.get("type")
+            field_block = fields_block.child_blocks.get(field_type)
+            if field_block is None:
+                logger.warning("Skipping action field with unknown type %r", field_type)
+                continue
+            try:
+                field_value = field_block.to_python(_preset_field_value(spec))
+            except (TypeError, ValueError, ValidationError) as exc:
+                logger.warning("Skipping invalid action field %r: %s", spec, exc)
+                continue
+            combined.append(
+                {
+                    "type": field_type,
+                    "value": field_value,
+                    "id": _stable_field_id(parent_context, action_key, index, name),
+                }
+            )
+
+        next_index = len(specs) + 1
+        for field in editor_fields:
+            field_value = getattr(field, "value", field)
+            name = str((field_value or {}).get("name") or "").strip()
+            if name and name in config_names:
+                continue
+            combined.append(editor_entry(field, next_index))
+            next_index += 1
+        return fields_block.to_python(combined)
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
         value = value or {}
+        design = value.get("container_design")
+        # The form design styles the <form> only. Do not write it into
+        # ``container_css``: fields keep the page channel and their own design.
+        context["form_css"] = build_design_css(design)
+        context["form_style"] = build_background_style(design)
+
+        group_context = build_field_group_context(value.get("fields_layout"))
+        layout_choice = (value.get("fields_layout") or {}).get("layout")
+        if isinstance(layout_choice, dict):
+            layout_choice = layout_choice.get("layout")
+        context["fields_css"] = build_class(
+            "w-full"
+            if group_context["field_group_configured"]
+            else "flex w-full flex-col",
+            group_context["field_group_css"],
+        )
+        item_value = value.get("field_wrapper_layout") or {}
+        item_css = build_layout_item_css(item_value, grid=layout_choice == "grid")
+        item_size_keys = ["width", "basis", "grow"]
+        if layout_choice == "grid":
+            item_size_keys.extend(["grid_column_span", "grid_row_span"])
+        context["field_wrapper_css"] = build_class(
+            "" if any(item_value.get(key) for key in item_size_keys) else "w-full",
+            item_css,
+        )
+
         action_key = value.get("action", "")
+        form_fields = self._resolve_form_fields(value, action_key, parent_context)
+        context["form_fields"] = form_fields
+        context["form_enctype"] = (
+            "multipart/form-data"
+            if any(field.block_type == "file" for field in form_fields)
+            else ""
+        )
         try:
             context["action_url"] = reverse(
                 "wagtail_daisIE_dynamic:action", args=[action_key]
@@ -272,7 +677,8 @@ class ActionFormBlock(VisibilityMixin, DaisieStructBlock):
 
 def _confirmation_context(confirmation):
     """Message text/tags/level shared by the action block forms."""
-    confirmation = confirmation or {}
+    confirmation_stream = confirmation
+    confirmation = stream_value(confirmation) or {}
     tags = [
         str(token)
         for token in (
@@ -283,6 +689,7 @@ def _confirmation_context(confirmation):
         if token
     ]
     return {
+        "has_confirmation": _has_confirmation_value(confirmation_stream),
         "message_text": str(confirmation.get("text") or ""),
         "message_icon": str(confirmation.get("icon") or ""),
         "message_tags": " ".join(tags),

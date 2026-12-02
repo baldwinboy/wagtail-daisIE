@@ -29,7 +29,7 @@ class SuggestionFormField(DaisieFormField):
 
 
 class SuggestionFormPage(DaisieFormPage):
-    parent_page_types = ["home.HomePage"]
+    parent_page_types = ["base.HomePage"]
     subpage_types = []
 ```
 
@@ -65,9 +65,21 @@ DaisyUI defaults.
 
 Each field also has a **Container design** for the wrapper around the label,
 input, help text and errors, and upload fields have a separate **Upload design**
-(tray and item styling, item rendering and empty fallback). Choice fields
-(checkboxes and radio buttons) have **Choice options**: layout, wrap, grid
-columns, overflow scrolling, size and box styling around the option list.
+(tray and item styling, item rendering and empty fallback). The **Field layout** panel only arranges the input, label, help and error parts. For action forms and input blocks,
+use the Fieldset group layout or Radio group/option layout instead. For standard
+form-page fields, use the field's own Choice options section.
+
+The **Model field** selector renders only the active model's editable fields.
+Changing **Model to create** updates the options with JavaScript; without
+JavaScript only the active model's fields are selectable, and the control still
+submits a real field name. No extra endpoint is used.
+
+Each field also has a **Field layout**: an optional row, column or grid layout
+for the input, label, help and error text, with per-part visibility and
+placement. Existing fields with no field layout render unchanged.
+
+Concrete form-field models inherit this as a StreamField, so projects must run
+`makemigrations` after upgrading.
 
 The page's **Form design** controls the `<form>` container; when set it replaces
 the default `mt-8 space-y-4` classes. The **Submit button** field exposes the
@@ -174,6 +186,21 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
 `FormSubmissionError` may be raised from `process_form_submission()` to reject a
 valid form before a `FormSubmission` is created. The page re-renders with the
 error as a non-field form error, so no orphan submission is left behind.
+
+### Failed instance writes never look like success
+
+`create_instance_from_submission()` and `update_instance_from_submission()` run
+inside the same `transaction.atomic()` block as the submission row. If the
+instance cannot be saved — a database error, a constraint violation, a failing
+many-to-many write, or an `instance_model` that is not configured — the method
+raises `FormSubmissionError`, which rolls the transaction back and re-renders the
+form with a non-field error. The submission row is discarded and the visitor
+does not see the landing or success page.
+
+The failure is logged at error level with the page pk and model label. Override
+`create_instance_from_submission()` or `update_instance_from_submission()` to
+customise the behaviour, but raise `FormSubmissionError` (or a `ValidationError`
+subclass) on failure rather than returning `None`.
 
 ### Editing an existing instance
 
@@ -301,10 +328,10 @@ the page to choose a handler per field or page instead of by type. Field-type
 keys are stored on `DaisieFormField.field_type`, so keep them within 16
 characters (the package logs a warning otherwise).
 
-The `css` classes come from the compiled stylesheet: `file-input`, `input` and
-`w-full` are already included, but any project-specific utility you add to a
-type’s `css` must be present in your own Tailwind build (the package safelist
-only scans the package’s own class choices and templates).
+The `css` classes are compiled from the rendered field: `file-input`, `input`
+and `w-full` are included automatically. A project-specific utility added to a
+type’s `css` is compiled too, provided it appears in the rendered `class`
+attribute (it does for form fields).
 
 The form template already posts as `multipart/form-data`, so no template
 changes are needed.
@@ -342,6 +369,29 @@ The **Feedback** block group (alerts, toasts, progress, loading, steps, modal,
 tooltip) and the **Data input** block group (input, textarea, select, checkbox,
 toggle, radio, range, rating, file, fieldset) can be used in the success/error
 bodies (and any page body) to design the look of those states without code.
+
+### Checkbox and toggle helper text
+
+Checkboxes and toggles render **Helper text** below the label by default.
+**Helper position** can move it above the label or inline with it, and **Helper
+design** applies the same typography, size, spacing, border and background
+controls as other design fields. The helper is linked to the control with
+`aria-describedby`, and the same markup is reused by action-form fields.
+
+### Field and choice layout
+
+Every data-input block has a **Field layout** group. When configured, it
+replaces the default label-wrapped markup and lets editors place the input,
+label, help and error text independently in a row, column or grid, with
+visibility, max lines and advanced item placement controls.
+
+For multiple checkboxes, use a **Fieldset** with its **Choice layout** group:
+the group layout applies to the wrapper around the child fields, while each
+checkbox keeps its own field layout. Radio blocks expose both a group layout
+for the option list and an option layout for each option's input and label.
+
+When no layout is configured, the existing markup and helper positions are
+preserved. No separate checkbox-group block is introduced.
 
 ## Form pages vs the Action form block
 

@@ -6,17 +6,6 @@ from dataclasses import dataclass
 PREFIX_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:[-_.][a-z0-9]+)*$")
 
-DEFAULT_ICONIFY_COLLECTIONS = [
-    "mdi",
-    "fa6-solid",
-    "fa6-regular",
-    "fa6-brands",
-    "lucide",
-    "heroicons",
-    "bootstrap",
-    "material-symbols",
-]
-
 
 class IconValueError(ValueError):
     """Raised when an icon identifier is malformed."""
@@ -29,10 +18,6 @@ class IconValue:
 
     def __str__(self):
         return f"{self.prefix}:{self.name}"
-
-    @property
-    def is_wagtail(self):
-        return self.prefix == "wagtail"
 
 
 def split_icon(value):

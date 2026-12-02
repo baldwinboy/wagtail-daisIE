@@ -2,9 +2,14 @@ venv
 .venv
 .vscode
 .claude
+.continue
+.qwen
+.windsurf
 
 .DS_Store
 __pycache__/
+.pytest_cache
+.ruff_cache
 *.py[co]
 /build
 /dist

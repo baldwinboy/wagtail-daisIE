@@ -16,6 +16,7 @@ from django.core.cache import cache
 from django.core.mail import EmailMultiAlternatives
 from django.db.models import Q
 
+from .campaigns import resolve_unsubscribe_context
 from .conf import get_dedupe_timeout, get_from_email
 from .placeholders import register_placeholder_provider
 from .registry import (
@@ -200,6 +201,9 @@ def dispatch(event_key, *, source=None, event_ref=""):
                 payload=context,
                 recipient=recipient,
                 from_email=from_email,
+                extra_context=resolve_unsubscribe_context(
+                    recipient, bridge=bridge, source=source
+                ),
             )
             message = EmailMultiAlternatives(
                 rendered.subject,

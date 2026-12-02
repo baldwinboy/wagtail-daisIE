@@ -15,9 +15,18 @@ class WagtailDaisIEAppConfig(AppConfig):
     def ready(self):
         # Register system checks (e.g. htmx wiring).
         # Register telepath adapters for the DaisyUI admin widgets.
+        # Start each request with a fresh context-binding label cache.
+        from django.core.signals import request_started
+
         from . import (
             checks,  # noqa: F401
             telepath,  # noqa: F401
+        )
+        from .context import reset_binding_label_cache
+
+        request_started.connect(
+            lambda **kwargs: reset_binding_label_cache(),
+            dispatch_uid="wagtail_daisIE.reset_binding_label_cache",
         )
 
         # Register context-model placeholder documentation for admin help.

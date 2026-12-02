@@ -7,6 +7,8 @@ both by the individual design blocks (in their :meth:`get_context`) and by
 the ``block_css`` template variable.
 """
 
+import re
+
 from wagtail_daisIE.choices import GRID_COLUMNS, MAIN_LAYOUT_CLASSES
 from wagtail_daisIE.choices.utils import normalize_auto_class
 
@@ -25,6 +27,35 @@ def merge_block_css(parent_context, own):
     """
     inherited = (parent_context or {}).get("block_css", "")
     return build_class(inherited, own)
+
+
+_ASPECT_CLASSES = {
+    "auto": "aspect-auto",
+    "square": "aspect-square",
+    "video": "aspect-video",
+}
+
+
+def build_aspect_css(value):
+    """Map a media aspect-ratio value to its Tailwind utility class.
+
+    Editors store the friendly value (``video``, ``square``, ``16:9``); the
+    rendered class must be the corresponding ``aspect-*`` utility. Already
+    prefixed values are returned unchanged for stored legacy content.
+    """
+    if not isinstance(value, str):
+        return ""
+    normalized = value.strip().lower()
+    if not normalized:
+        return ""
+    if normalized in _ASPECT_CLASSES:
+        return _ASPECT_CLASSES[normalized]
+    if normalized.startswith("aspect-"):
+        return normalized
+    match = re.fullmatch(r"(\d+):(\d+)", normalized)
+    if match:
+        return f"aspect-[{match.group(1)}/{match.group(2)}]"
+    return ""
 
 
 def build_size_css(value):
@@ -62,16 +93,14 @@ def build_size_css(value):
         size,
         width,
         height,
+        build_aspect_css(value.get("aspect", "")),
         build_passthrough_css(value.get("scroll", "")),
     )
 
 
 def build_media_size_css(value):
-    if not value:
-        return ""
-    size_css = build_size_css(value)
-    aspect = value.get("aspect", "")
-    return build_class(size_css, aspect)
+    """Return the media size classes, including the aspect ratio."""
+    return build_size_css(value)
 
 
 def build_spacing_css(value):
@@ -235,6 +264,24 @@ def build_button_css(value):
     )
 
 
+_BUTTON_STATE_KEYS = ("color", "style", "size", "behavior", "modifier")
+
+
+def build_button_appearance_css(value, fallback="btn"):
+    """Return button appearance classes, or ``fallback`` when unconfigured.
+
+    An appearance whose states carry no utility contributes nothing, so the
+    caller's fallback (for example ``"btn btn-sm"``) is preserved.
+    """
+    if not value:
+        return fallback
+    for state in ("normal", "hover", "active"):
+        state_value = value.get(state) or {}
+        if any(state_value.get(key) for key in _BUTTON_STATE_KEYS):
+            return build_button_css(value) or fallback
+    return fallback
+
+
 def build_table_border_spacing_css(value):
     """CSS classes for the nested table border spacing block.
 
@@ -308,7 +355,9 @@ def build_layout_item_css(value, *, grid: bool = False) -> str:
     if grid:
         classes.extend(
             [
+                value.get("grid_column_start", ""),
                 value.get("grid_column_span", ""),
+                value.get("grid_row_start", ""),
                 value.get("grid_row_span", ""),
                 value.get("justify_self", ""),
             ]

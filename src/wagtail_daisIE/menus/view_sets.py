@@ -14,5 +14,10 @@ class DaisyUIMenuViewSet(SnippetViewSet):
         [
             ObjectList(DaisyUIMenu.panels, heading=_("Content")),
             ObjectList(DaisyUIMenu.styling_panels, heading=_("Settings")),
-        ]
+        ],
+        attrs={
+            "data-controller": "w-tabs w-rules",
+            "data-action": "popstate@window->w-tabs#select change->w-rules#resolve",
+            "data-w-tabs-use-location-value": "true",
+        },
     )

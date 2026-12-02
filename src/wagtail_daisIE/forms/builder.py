@@ -12,6 +12,8 @@ from django.utils.translation import gettext_lazy as _
 from wagtail.contrib.forms.forms import FormBuilder
 
 from ..context import get_current_form_context
+from ..dynamic.querysets import call_with_request_page
+from ..dynamic.values import normalize_options
 from .fields import DaisieFileField, MultipleFileInput
 from .registry import DISPLAY_ATTACHMENTS, DISPLAY_IMAGE, get_form_field_type
 from .widgets_choice import DaisieCheckboxSelectMultiple, DaisieRadioSelect
@@ -20,16 +22,7 @@ from .widgets_file import AttachmentsFileInput, ImageFileInput
 
 def _normalise_choices(raw):
     """Return ``[(value, label)]`` from strings, pairs or ``{value,label}``."""
-    choices = []
-    for item in raw or []:
-        if isinstance(item, dict):
-            value = item.get("value")
-            choices.append((value, item.get("label", value)))
-        elif isinstance(item, (list, tuple)) and len(item) == 2:
-            choices.append((item[0], item[1]))
-        else:
-            choices.append((item, item))
-    return choices
+    return [(option["value"], option["label"]) for option in normalize_options(raw)]
 
 
 def _resolve_choices(spec, field):
@@ -54,10 +47,7 @@ def _resolve_choices(spec, field):
             return None
     if not callable(target):
         return None
-    try:
-        raw = target(field, get_current_form_context())
-    except TypeError:
-        raw = target()
+    raw = call_with_request_page(target, field, get_current_form_context())
     return _normalise_choices(raw)
 
 
@@ -156,6 +146,16 @@ class DaisyUIFormBuilder(FormBuilder):
         container_style = _design_value(form_field, "get_container_style")
         choice_options_css = _design_value(form_field, "get_choice_options_css")
         choice_options_style = _design_value(form_field, "get_choice_options_style")
+        field_layout_context = {}
+        get_field_layout_context = getattr(form_field, "get_field_layout_context", None)
+        if callable(get_field_layout_context):
+            field_layout_context = get_field_layout_context() or {}
+        choice_options_context = {}
+        get_choice_options_context = getattr(
+            form_field, "get_choice_options_context", None
+        )
+        if callable(get_choice_options_context):
+            choice_options_context = get_choice_options_context() or {}
         if input_css:
             widget = django_field.widget
             existing = widget.attrs.get("class", "")
@@ -166,6 +166,20 @@ class DaisyUIFormBuilder(FormBuilder):
         django_field.container_style = container_style
         django_field.choice_options_css = choice_options_css
         django_field.choice_options_style = choice_options_style
+        for key, value in field_layout_context.items():
+            setattr(django_field, key, value)
+        for key, value in choice_options_context.items():
+            setattr(django_field.widget, key, value)
+        if field_layout_context.get("field_label_hidden") and getattr(
+            form_field, "label", ""
+        ):
+            widget = django_field.widget
+            is_choice_group = (
+                getattr(widget, "allow_multiple_selected", False)
+                or getattr(widget, "input_type", "") == "radio"
+            )
+            if not is_choice_group:
+                widget.attrs.setdefault("aria-label", str(form_field.label))
         get_widget_design = getattr(form_field, "get_widget_design", None)
         if callable(get_widget_design):
             design = get_widget_design()

@@ -2,14 +2,10 @@
 
 from __future__ import annotations
 
-import json
-
 from django import forms
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import EMPTY_VALUES
 from django.db import models
-from django.utils.html import format_html
-from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel
 from wagtail.contrib.forms.models import AbstractFormField
@@ -25,12 +21,18 @@ from ..base_blocks.design import (
     SpacedDesignBlock,
     TypographyDesignBlock,
 )
+from ..base_blocks.field_layout import (
+    FieldLayoutBlock,
+    build_field_layout_context,
+    build_field_option_context,
+)
 from ..base_blocks.input_widget import (
     InputWidgetDesignBlock,
     UploadWidgetDesignBlock,
 )
 from ..context import get_current_model_key
 from ..dynamic.registry import get_context_models
+from ..dynamic.values import stream_value
 from ..panels import PrefixedRulesPanel
 from .registry import (
     FIELD_TYPE_MAX_LENGTH,
@@ -79,7 +81,12 @@ def field_option_choices(fields, value, empty_label, missing_label):
 
 
 class DaisieFieldSelect(forms.Select):
-    """... (docstring updated to drop the literal ``(missing)`` mention) ..."""
+    """Render a select whose options come from ``get_field_choices``.
+
+    The first option is always blank. A stored value that is not in the
+    current choices is kept as a missing option, so it is never silently
+    dropped.
+    """
 
     empty_label = ""
 
@@ -128,13 +135,14 @@ class DaisieFieldSelect(forms.Select):
 
 
 class ModelFieldSelect(DaisieFieldSelect):
-    """Render one "Model field" select per configured context model.
+    """Render the model-field select for the active context model.
 
-    Wagtail's ``w-rules`` controller reveals and enables the select whose model
-    matches the page's ``instance_model`` field and leaves the others ``hidden``
-    and ``disabled``, so only the active model's select is submitted. Every
-    select — and its blank and ``(missing)`` options — is rendered server-side,
-    so the option list has a single source of truth.
+    Options are rendered server-side from the active model's fields. The
+    ``model_field_select.js`` controller repopulates them when the page's
+    ``instance_model`` changes, keeps a value that the new model still exposes,
+    and clears a value it no longer has. Without JavaScript only the active
+    model's fields are selectable; the submitted value is always a concrete
+    field name or blank.
     """
 
     def missing_label(self, value):
@@ -147,34 +155,27 @@ class ModelFieldSelect(DaisieFieldSelect):
         attrs = self.build_attrs(self.attrs, attrs)
         value = "" if value is None else str(value)
         active_key = get_current_model_key()
-        base_id = attrs.get("id") or f"id_{name}"
+        config = get_context_models().get(active_key)
+        fields = config.form_fields() if config is not None else []
 
-        selects = []
-        for key, config in get_context_models().items():
-            is_active = key == active_key
-            select_attrs = dict(attrs)
-            select_attrs["id"] = base_id if is_active else f"{base_id}_{key}"
-            select_attrs["data-w-rules-target"] = "show enable"
-            select_attrs["data-w-rules"] = json.dumps({"instance_model": [key]})
-            if not is_active:
-                select_attrs["hidden"] = True
-                select_attrs["disabled"] = True
-
-            widget = forms.Select(
-                choices=field_option_choices(
-                    config.form_fields(),
-                    value,
-                    self.empty_label,
-                    self.missing_label,
-                )
-            )
-            selects.append(widget.render(name, value, select_attrs, renderer))
-
-        return format_html(
-            '<div data-controller="w-rules" '
-            'data-action="change@window->w-rules#resolve">{}</div>',
-            mark_safe("".join(selects)),  # noqa: S308
+        select_attrs = dict(attrs)
+        base_id = select_attrs.get("id") or f"id_{name}"
+        select_attrs["id"] = base_id
+        controllers = select_attrs.get("data-controller", "")
+        select_attrs["data-controller"] = " ".join(
+            part for part in (controllers, "daisie-model-field-select") if part
         )
+        select_attrs["data-daisie-model-field-empty-label"] = str(self.empty_label)
+
+        widget = forms.Select(
+            choices=field_option_choices(
+                fields,
+                value,
+                self.empty_label,
+                self.missing_label,
+            )
+        )
+        return widget.render(name, value, select_attrs, renderer)
 
 
 class MultipleFileInput(forms.FileInput):
@@ -312,6 +313,15 @@ class DaisieFormField(AbstractFormField):
         verbose_name=_("Choice options"),
     )
 
+    field_layout = StreamField(
+        [("layout", FieldLayoutBlock())],
+        blank=True,
+        max_num=1,
+        use_json_field=True,
+        verbose_name=_("Field layout"),
+        help_text=_("Layout for the input, label, help and error text."),
+    )
+
     panels = [
         MultiFieldPanel(
             [
@@ -369,6 +379,7 @@ class DaisieFormField(AbstractFormField):
                     "upload_design",
                     rules={"field_type": get_upload_field_type_keys},
                 ),
+                FieldPanel("field_layout"),
             ],
             attrs={
                 "data-controller": "w-rules",
@@ -386,27 +397,19 @@ class DaisieFormField(AbstractFormField):
         return is_upload_field_type(self.field_type)
 
     def get_input_css(self) -> str:
-        return build_design_css(
-            self.input_design[0].value if self.input_design else None
-        )
+        return build_design_css(stream_value(self.input_design))
 
     def get_label_css(self) -> str:
-        return build_design_css(
-            self.label_design[0].value if self.label_design else None
-        )
+        return build_design_css(stream_value(self.label_design))
 
     def get_container_css(self) -> str:
-        return build_design_css(
-            self.container_design[0].value if self.container_design else None
-        )
+        return build_design_css(stream_value(self.container_design))
 
     def get_container_style(self) -> str:
-        return build_background_style(
-            self.container_design[0].value if self.container_design else None
-        )
+        return build_background_style(stream_value(self.container_design))
 
     def get_choice_options_css(self) -> str:
-        value = self.choice_options[0].value if self.choice_options else None
+        value = stream_value(self.choice_options)
         css = build_class(
             build_design_css(value),
             build_design_css((value or {}).get("layout_design")),
@@ -419,12 +422,23 @@ class DaisieFormField(AbstractFormField):
         return css
 
     def get_choice_options_style(self) -> str:
-        return build_background_style(
-            self.choice_options[0].value if self.choice_options else None
-        )
+        return build_background_style(stream_value(self.choice_options))
+
+    def get_field_layout_value(self):
+        return stream_value(self.field_layout, {})
+
+    def get_field_layout_context(self) -> dict:
+        return build_field_layout_context(self.get_field_layout_value())
+
+    def get_choice_options_value(self):
+        return stream_value(self.choice_options)
+
+    def get_choice_options_context(self) -> dict:
+        value = self.get_choice_options_value() or {}
+        return build_field_option_context(value.get("option_layout"))
 
     def get_widget_design(self):
-        value = self.upload_design[0].value if self.upload_design else None
+        value = stream_value(self.upload_design)
         value = value or {}
         return {
             "tray_css": build_design_css(value.get("tray")),

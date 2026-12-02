@@ -9,7 +9,7 @@
     <h1 class="mb-6 text-4xl font-bold">Search</h1>
 
     <form action="{% url 'search' %}" method="get" class="join mb-8 w-full max-w-xl">
-        <input type="search" name="query"{% if search_query %} value="{{ search_query }}"{% endif %} class="input input-bordered join-item w-full" placeholder="Search" />
+        <input type="search" name="q"{% if search_query %} value="{{ search_query }}"{% endif %} class="input input-bordered join-item w-full" placeholder="Search" />
         <button type="submit" class="btn btn-primary join-item">Search</button>
     </form>
 
@@ -27,10 +27,10 @@
 
         <div class="mt-8 flex gap-2">
             {% if search_results.has_previous %}
-                <a class="btn" href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}">Previous</a>
+                <a class="btn" href="{% url 'search' %}?q={{ search_query|urlencode }}&amp;page={{ search_results.previous_page_number }}">Previous</a>
             {% endif %}
             {% if search_results.has_next %}
-                <a class="btn" href="{% url 'search' %}?query={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}">Next</a>
+                <a class="btn" href="{% url 'search' %}?q={{ search_query|urlencode }}&amp;page={{ search_results.next_page_number }}">Next</a>
             {% endif %}
         </div>
     {% elif search_query %}

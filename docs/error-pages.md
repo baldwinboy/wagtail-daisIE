@@ -93,10 +93,12 @@ Theme selection follows this order:
 2. The first `DaisyUITheme` marked as the default.
 3. No theme, if neither a selected nor default theme is available.
 
-The standalone error template loads the bundled global stylesheet and the
-resolved theme's full CSS. It does not extend the project's base template, so
-it has no normal site header, footer, menus or page background. It also does not
-load icon-provider assets or inject page context-model bindings. See
+The standalone error template includes the JIT placeholder and the resolved
+theme's CSS. `TailwindCSSMiddleware` processes non-200 HTML responses, so error
+pages are styled like normal pages. The template does not extend the project's
+base template, so it has no normal site header, footer, menus or page
+background. It also does not load icon-provider assets or inject page
+context-model bindings. See
 [Context models and dynamic values](context-models.md) for the supported page
 and menu binding paths.
 
@@ -118,8 +120,16 @@ Pages using `StyledPageMixin` can choose how audience denial is handled under
   returns the active 403 snippet. This path also works while `DEBUG=True`.
 * **Show a 404 page** raises `Http404`, allowing the configured 404 handler to
   decide how it is rendered.
-* **Redirect to a page** redirects to the selected page. If the setting is
-  `redirect` without a target, the implementation falls back to the 403 page.
+* **Redirect to a link** redirects to a chosen link destination: a page, an
+  external URL or absolute path, a dynamic URL, a document, an email or a phone
+  number. If the setting is `redirect` without a resolvable destination, the
+  implementation falls back to the 403 page.
+
+### Breaking change
+
+`audience_denied_page` has been removed. Existing page-only redirects are **not**
+migrated automatically. After upgrading, open each audience-gated page and
+re-select the redirect target in the new **Redirect link** field.
 
 Audience-gated blocks inside an error body keep their normal block audience
 settings. They are evaluated against the request that received the error, so a

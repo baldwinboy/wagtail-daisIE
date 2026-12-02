@@ -1,11 +1,19 @@
+import re
+
 from django.utils.translation import gettext_lazy as _
 from wagtail import blocks
 
 from wagtail_daisIE.choices import FONT_WEIGHT_CHOICES
 
 from ..base_blocks import InlineMarkupBlock
-from .base import (
-    ThemedTypographyBlock,
+from .base import ThemedTypographyBlock
+
+
+_SIZE_RE = re.compile(
+    r"(?:^|\s)(?:[a-z0-9]+:)?text-(?:xs|sm|md|lg|xl|[2-9]xl|1[0-9]xl|2[0-9]xl|3[0-9]xl|40xl)(?:\s|$)"
+)
+_WEIGHT_RE = re.compile(
+    r"(?:^|\s)(?:[a-z0-9]+:)?font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)(?:\s|$)"
 )
 
 
@@ -72,6 +80,13 @@ class InlineRichTextBlock(ThemedTypographyBlock):
 
 
 class HeaderBlock(InlineTextBlock):
+    def get_context(self, value, parent_context=None):
+        context = super().get_context(value, parent_context)
+        css = context.get("block_css", "")
+        context["header_size_css"] = "" if _SIZE_RE.search(css) else "text-3xl"
+        context["header_weight_css"] = "" if _WEIGHT_RE.search(css) else "font-bold"
+        return context
+
     class Meta:
         icon = "title"
         group = _("Text")

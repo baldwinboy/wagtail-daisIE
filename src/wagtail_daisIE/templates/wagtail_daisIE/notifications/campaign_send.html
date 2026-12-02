@@ -1,0 +1,36 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% load i18n wagtailadmin_tags %}
+
+{% block content %}
+    <div class="w-form-width">
+        <h2>{{ campaign.name }}</h2>
+        <p>
+            {% blocktranslate count counter=recipient_count %}
+                This campaign will be sent to {{ counter }} recipient.
+            {% plural %}
+                This campaign will be sent to {{ counter }} recipients.
+            {% endblocktranslate %}
+        </p>
+
+        {% if already_sent %}
+            <p class="help-block help-warning">
+                {% translate "This campaign has already been sent. Sending again re-sends to every recipient; delivery records are not reused." %}
+            </p>
+        {% endif %}
+
+        {% if sample_emails %}
+            <h3>{% translate "Recipients" %}</h3>
+            <ul class="listing">
+                {% for email in sample_emails %}
+                    <li>{{ email }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="button">{% translate "Send now" %}</button>
+            <a href="{{ cancel_url }}" class="button button-secondary">{% translate "Cancel" %}</a>
+        </form>
+    </div>
+{% endblock %}

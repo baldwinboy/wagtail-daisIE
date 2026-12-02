@@ -64,8 +64,9 @@ filtering and pagination do not reload the page.
   delay).
 * **Layout toggle** re-requests with `?layout=<value>` and re-renders the body;
   the chosen layout is reflected server-side (no `localStorage`).
-* **Load more** requests the next slice with `?limit=<n>` and swaps the body;
-  with **Infinite scroll** the same request fires when the button becomes
+* **Load more** requests the next page with `?page=<n>`, appends only the new
+  items to the items container, and updates the next/previous controls out of
+  band; with **Infinite scroll** the same request fires when the button becomes
   visible.
 * The page URL is kept in sync with the active filter and layout controls so it
   can be copied or refreshed. Multiple-feed pages skip URL syncing. The
@@ -95,6 +96,18 @@ for the non-inline behaviours; in **Update in place** the redirect is ignored so
 Without htmx the form is a normal `POST`: the view adds the confirmation to
 Django messages and redirects back, and `{% daisie_messages %}` renders it.
 
+The inline and plain paths use the same configured confirmation values. With no
+confirmation, **Update in place** returns an empty status area and the plain
+path adds no message. With a confirmation but no alert colour/style/direction,
+the inline fragment uses the same `alert-<level>` fallback as
+`{% daisie_messages %}`.
+
+Each form targets its own `.daisie-action-form-status` area, so multiple forms
+on one page — including forms in separate tabs — do not share status output.
+Forms containing a **File input** automatically use `multipart/form-data` for
+both normal and htmx submissions (`enctype` and `hx-encoding`), so uploads reach
+the handler in `request.FILES`.
+
 The button-only **Action** block is not htmx-enhanced; it posts normally and
 relies on `{% daisie_messages %}`.
 
@@ -121,6 +134,22 @@ def my_view(request):
 
 `django_htmx.http` helpers used by the package: `HttpResponseClientRedirect`,
 `HttpResponseClientRefresh`.
+
+## Styles for swapped fragments
+
+`TailwindCSSMiddleware` prepares compilation for every HTML response. A full
+page fills the JSON config inside `{% daisyui_jit_placeholder %}`; an htmx
+fragment has no `<head>`, so the middleware prepends a unique config script to
+the fragment. `tailwind_jit.js` watches for inserted config scripts with a
+`MutationObserver`, fetches or compiles that fragment's CSS and appends it to
+the page's `#daisyui-jit-styles`.
+
+The fragment uses the same theme/utilities build without preflight. The base
+stylesheet is already loaded by the parent page.
+
+Classes that JavaScript applies at runtime must appear in a scanned attribute.
+The feed controller reads them from `data-daisie-selected-class`, which the
+compiler scans alongside `class`.
 
 ## CSP notes
 

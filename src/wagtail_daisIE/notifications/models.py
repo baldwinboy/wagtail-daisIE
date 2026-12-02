@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from modelcluster.fields import ParentalKey
 from modelcluster.models import ClusterableModel
-from wagtail.admin.panels import FieldPanel, MultiFieldPanel
+from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
 from wagtail.fields import StreamField
 from wagtail.models import LockableMixin, Orderable, PreviewableMixin, RevisionMixin
 
@@ -228,6 +229,7 @@ class EmailTemplate(
         request=None,
         site=None,
         from_email=None,
+        extra_context=None,
     ):
         """Render to a subject/HTML/text bundle for the given context."""
         from .rendering import render_email_template
@@ -239,6 +241,7 @@ class EmailTemplate(
             request=request,
             site=site,
             from_email=from_email,
+            extra_context=extra_context,
         )
 
 
@@ -424,11 +427,19 @@ class EmailCampaign(
         related_name="+",
         verbose_name=_("Email template"),
     )
-    audience = models.ForeignKey(
+    audiences = models.ManyToManyField(
         Audience,
-        on_delete=models.PROTECT,
         related_name="campaigns",
-        verbose_name=_("Audience"),
+        blank=True,
+        verbose_name=_("Audiences"),
+    )
+    send_to_all_users = models.BooleanField(
+        default=False,
+        verbose_name=_("Send to all users"),
+        help_text=_(
+            "Include every active user account. Combined with audiences and "
+            "direct recipients; duplicates are removed."
+        ),
     )
     status = models.CharField(
         max_length=16,
@@ -476,7 +487,9 @@ class EmailCampaign(
     panels = [
         FieldPanel("name"),
         FieldPanel("template"),
-        FieldPanel("audience"),
+        FieldPanel("audiences"),
+        InlinePanel("recipients", label=_("Direct recipients")),
+        FieldPanel("send_to_all_users"),
         FieldPanel("context"),
         MultiFieldPanel(
             [
@@ -500,6 +513,41 @@ class EmailCampaign(
 
     def __str__(self):
         return self.name
+
+    def get_recipients(self):
+        """Return the deduplicated recipients of every configured source.
+
+        Sources are the targeted audiences, the direct recipients and — when
+        ``send_to_all_users`` is set — every active user. Duplicates are removed
+        by lower-cased email address, in that order.
+        """
+        from django.contrib.auth import get_user_model
+
+        from .campaigns import recipient_email
+
+        candidates = []
+        for audience in self.audiences.filter(is_active=True):
+            candidates.extend(audience.get_recipients())
+        for recipient in self.recipients.select_related("user").all():
+            candidates.append(recipient.user if recipient.user_id else recipient.email)
+        if self.send_to_all_users:
+            candidates.extend(
+                get_user_model()
+                ._default_manager.filter(is_active=True)
+                .order_by("pk")
+                .iterator()
+            )
+
+        recipients = []
+        seen = set()
+        for recipient in candidates:
+            email = recipient_email(recipient)
+            key = email.strip().lower() if email else None
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            recipients.append(recipient)
+        return recipients
 
     def get_payload(self):
         payload = {}
@@ -532,6 +580,46 @@ class EmailCampaign(
                 )
             )
         return context
+
+
+class CampaignRecipient(Orderable):
+    """A direct recipient of one campaign: an existing user or an email."""
+
+    campaign = ParentalKey(
+        EmailCampaign,
+        related_name="recipients",
+        on_delete=models.CASCADE,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+        verbose_name=_("User"),
+    )
+    email = models.EmailField(blank=True, verbose_name=_("Email"))
+
+    panels = [
+        FieldPanel("user"),
+        FieldPanel("email"),
+    ]
+
+    class Meta(Orderable.Meta):
+        verbose_name = _("Direct recipient")
+        verbose_name_plural = _("Direct recipients")
+
+    def __str__(self):
+        return self.email or (getattr(self.user, "email", "") or str(self.user or ""))
+
+    def clean(self):
+        super().clean()
+        has_user = self.user_id is not None
+        has_email = bool(self.email and self.email.strip())
+        if has_user == has_email:
+            raise ValidationError(
+                _("Choose either a user or an email address, not both.")
+            )
 
 
 class CampaignRecipientLog(models.Model):

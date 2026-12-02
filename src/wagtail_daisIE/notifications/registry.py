@@ -154,15 +154,6 @@ def get_bridge(key):
     return get_bridges().get(key)
 
 
-def bridges_for_template(template_name):
-    """Return bridges that target ``template_name``."""
-    return [
-        bridge
-        for bridge in get_bridges().values()
-        if bridge.template and bridge.template == template_name
-    ]
-
-
 def get_bridge_placeholder_groups():
     """Placeholder groups (for the admin help panel) declared by bridges."""
     groups = []

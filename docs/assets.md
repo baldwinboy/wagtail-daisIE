@@ -1,97 +1,281 @@
-# CSS pipeline (committed Tailwind + daisyUI)
+# CSS pipeline (runtime Tailwind + daisyUI)
 
-`wagtail-daisIE` ships a **prebuilt, committed stylesheet**. There is no runtime
-compiler, no CLI, and no Node.js in production.
+`wagtail-daisIE` compiles Tailwind CSS from the classes rendered on each page.
+Python stores the compilation input in the shared cache and writes a per-page
+JSON config. The browser fetches or compiles the stylesheet and injects it into
+the placeholder. Python never writes compiled CSS into the HTML.
 
-```
-choices/*  ──►  daisie_safelist  ──►  tailwind/safelist.css
-                    │                     │
-                    │                     └─ tailwind/input.css ──► daisie.css
-                    │
-                    └──────────────►  tailwind/responsive-safelist.css
-                                          │
-                    tailwind/responsive-input.css ──► daisie-responsive.css
-                                                          │
-                              {% daisyui_styles %} ───────┘  (opt-in <link>)
-```
+```text
+Django response
+  └─ TailwindCSSMiddleware
+       ├─ extract class + data-daisie-selected-class tokens
+       ├─ build the Tailwind input
+       ├─ store input in cache under a content token
+       ├─ blocking / executor / Celery / browser plan
+       └─ inject JSON config only
 
-## How it works
-
-1. **Safelist** — the design system builds class strings at runtime
-   (`block_css`), so Tailwind cannot discover them by scanning templates.
-   `manage.py daisie_safelist` walks `choices/*` (including the dict groups),
-   the feed layout literals and the integer-driven ranges (border width,
-   table border spacing, grid columns), then writes `@source inline(...)`
-   directives to `tailwind/safelist.css`. It also writes
-   `tailwind/responsive-safelist.css` with the breakpoint-prefixed variants for
-   the utilities exposed by responsive overrides.
-2. **Build** — `tailwind/input.css` (`@import "tailwindcss"` + `@plugin
-   "daisyui"` + the shared `theme.css` typography scale + `@import
-   "./safelist.css"`) is compiled by the npm `tailwindcss` CLI into the
-   committed `src/wagtail_daisIE/static/wagtail_daisIE/css/daisie.css`.
-   `tailwind/responsive-input.css` compiles the theme scale plus
-   `responsive-safelist.css` into the opt-in `daisie-responsive.css`.
-3. **Serve** — `{% daisyui_styles %}` emits render-blocking
-   `<link rel="stylesheet" …>` tags for `daisie.css`, the small hand-written
-   `daisie-visibility.css` (block visibility defaults), and, when
-   `WAGTAIL_DAISIE_RESPONSIVE_CSS` is true, `daisie-responsive.css`.
-4. **Arbitrary colours** — `bg-[#0080ff]`, `decoration-[#…]` and their
-   `hover:`/`active:` variants are unpredictable, so
-   `wagtail_daisIE.middleware.ArbitraryCSSMiddleware` scans the rendered HTML and
-   injects the handful of rules they need, cached by token-set hash.
-
-`{% daisyui_theme_full_css theme %}` emits the theme's `--color-*`, `--radius-*`,
-`--size-*`, `--font-*` custom properties (and `.font-<role>` rules) inline.
-
-## Regenerating
-
-```bash
-just build-css   # daisie_safelist, npm run build:css, npm run build:css:responsive
+Browser
+  ├─ loads committed daisie-base.css
+  ├─ tailwind_jit.js reads the config
+  ├─ fetch/poll artifact, HTTP POST, or WebSocket
+  ├─ validates and injects into #daisyui-jit-styles
+  └─ emits document events
 ```
 
-Commit the updated `tailwind/safelist.css`,
-`tailwind/responsive-safelist.css`, `static/wagtail_daisIE/css/daisie.css` and
-`static/wagtail_daisIE/css/daisie-responsive.css` after changing any class
-choices.
-
-## Configuration
+## Installation
 
 ```python
 # settings.py
-MIDDLEWARE += [
-    "wagtail_daisIE.middleware.ArbitraryCSSMiddleware",
-]
+INSTALLED_APPS += ["django_tailwind_cli"]
+TAILWIND_CLI_USE_DAISY_UI = True
 
-# Include the opt-in responsive utilities stylesheet.
-WAGTAIL_DAISIE_RESPONSIVE_CSS = True
+MIDDLEWARE += [
+    "django_htmx.middleware.HtmxMiddleware",
+    "wagtail_daisIE.middleware.TailwindCSSMiddleware",
+]
+```
+
+```python
+# urls.py
+(path("daisie/tailwind/", include("wagtail_daisIE.tailwindcss.urls")),)
 ```
 
 ```django
 {% load wagtail_daisIE_tags %}
-{% daisyui_styles %}
-{% daisyui_theme_full_css daisyui_theme %}
+<head>
+    {% daisyui_all_themes_css daisyui_theme %}
+    {% daisyui_jit_placeholder %}
+</head>
 ```
 
-## Notes
+The tag emits:
 
-- **Storage** — `daisie.css` and `daisie-responsive.css` are normal static
-  files (collected by `collectstatic`); arbitrary-colour CSS is cached in the
-  default cache (`daisie:arbitrary:css:<sha256>`).
-- **Responsive overrides** — design blocks can store a sparse list of
-  `{breakpoint, utility}` rows. The responsive stylesheet is opt-in because it
-  adds every breakpoint variant of the available utilities; without the setting
-  the classes render but have no styles.
-- **Failure mode** — if `ArbitraryCSSMiddleware` fails it logs a warning and
-  leaves the response untouched; pages never 500.
-- **Backgrounds** — design backgrounds are `BackgroundStreamBlock` values
-  rendered as an inline `block_style`, not classes.
+1. `<link rel="stylesheet" href=".../daisie-base.css">`
+2. `<style id="daisyui-jit-styles"></style>`
+3. an empty JSON config element
+4. `tailwind_jit.js` as a module
 
-## Verifying
+## Browser JIT versus server-side compilation
 
-1. Render a page and confirm `<link rel="stylesheet" href="…/daisie.css">` is in
-   `<head>`.
-2. Use a custom colour (e.g. `bg-[#0080ff]`) and confirm the rule is injected.
-3. Change a choice in `choices/*`, run `just build-css`, and confirm the class
-   is present in the rebuilt `daisie.css`.
-4. Set `WAGTAIL_DAISIE_RESPONSIVE_CSS = True`, add a responsive override, and
-   confirm the second link and the prefixed class (e.g. `md:p-8`) are present.
+Two paths compile the same classes, and they serve different needs:
+
+| | Browser JIT (this middleware) | Server-side snapshot |
+|---|---|---|
+| Entry point | `TailwindCSSMiddleware` + `tailwind_jit.js` | `compile_css_for_html()` |
+| Output | JSON config; the browser injects a `<style>` | A complete CSS string |
+| When it runs | On every response | Once, caller-controlled |
+| Needs JavaScript | Yes | No |
+| Use for | Normal pages | Frozen pages, emails, PDFs, offline snapshots |
+
+Use the middleware for the live site. Use the server-side API when you need a
+self-contained document with CSS already inlined, for example a cached page
+served without scripts.
+
+## Server-side compilation
+
+```python
+from wagtail_daisIE.tailwindcss import compile_css_for_html
+
+css = compile_css_for_html(
+    "<html><body><button class='btn btn-primary p-4'>Save</button></body></html>",
+)
+```
+
+The call extracts the runtime classes, builds the Tailwind input, compiles it and
+prepends the theme CSS that page templates emit. Returns:
+
+- the complete stylesheet — utilities **and** theme variables, background and
+  fonts — when classes are present;
+- the theme CSS alone when the HTML has no runtime classes.
+
+Parameters:
+
+- `html` — a document or fragment containing the classes to compile.
+- `theme` — a `DaisyUITheme` instance. Omitted means every configured theme,
+  matching `{% daisyui_all_themes_css %}`.
+- `fragment` — set to `True` for HTML fragments rather than whole documents.
+
+Failure modes are explicit. The call raises `TailwindCompilationError` when:
+
+- the HTML is not a string;
+- the compiler fails, times out (`TAILWIND_CSS_TIMEOUT`) or is unavailable;
+- the result exceeds `WAGTAIL_DAISIE_TAILWIND_MAX_CSS_BYTES`;
+- the compiled CSS fails structural validation.
+
+**A partial stylesheet is never returned.** Either the full validated CSS is
+returned or an exception is raised; nothing is cached on failure.
+
+### Caching and contention
+
+- Results are cached in the project cache under a key built from
+  `SERVER_CACHE_VERSION`, the theme fingerprint (theme name + theme CSS hash) and
+  the content token of the Tailwind input.
+- Class order does not change the token, so two pages with the same classes share
+  one entry.
+- TTL is `WAGTAIL_DAISIE_TAILWIND_ARTIFACT_TTL` (default 7 days).
+- Set `WAGTAIL_DAISIE_TAILWIND_SERVER_CACHE = False` to bypass the cache.
+- The cache is content-addressed and idempotent. Concurrent callers for the same
+  input may compile more than once; the last write wins and every write is
+  complete valid CSS. There is no distributed lock by design — do **not** add a
+  second cache layer downstream; this one is the single owner.
+- `WAGTAIL_DAISIE_TAILWIND_CACHE_PREFIX` changes the key namespace.
+
+### Failure handling in callers
+
+Treat compilation failure as a normal error path, not a reason to ship unstyled
+pages silently:
+
+```python
+from wagtail_daisIE.tailwindcss import TailwindCompilationError
+
+try:
+    css = compile_css_for_html(html)
+except TailwindCompilationError:
+    logger.exception("Snapshot CSS compilation failed")
+    raise  # or fall back to the previous snapshot
+```
+
+## Base stylesheet
+
+The minimal input lives in `src/wagtail_daisIE/tailwind/input.css`:
+
+```css
+@import "tailwindcss" source(none);
+@plugin "@tailwindcss/typography";
+@plugin "daisyui" { include: button, input, menu, megamenu, navbar, footer }
+```
+
+Build it with:
+
+```bash
+just build-css
+```
+
+The output is the committed
+`src/wagtail_daisIE/static/wagtail_daisIE/css/daisie-base.css`. It includes
+preflight and the six core components, reducing the flash before JIT CSS
+arrives.
+
+The JIT stylesheet deliberately imports only theme and utilities:
+
+```css
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+```
+
+The three directives are required: theme supplies build-time theme values,
+utilities emits utilities, and the layer order keeps components below
+utilities. Preflight is omitted because the base stylesheet already contains
+it.
+
+## Compilation modes
+
+| Server | Celery | API | Mode | Execution |
+|---|---|---|---|---|
+| WSGI | no | none | `fetch` | Python blocks, compiles, stores |
+| WSGI | no | HTTP | `http` | Browser fetches input, POSTs |
+| WSGI | no | WS | `ws` | Browser streams over WebSocket |
+| WSGI | yes | none | `poll` | Celery compiles and stores |
+| WSGI | yes | HTTP/WS | same as no Celery | Browser |
+| ASGI | no | none | `poll` | bounded executor compiles |
+| ASGI | no | HTTP | `poll` | executor calls HTTP API |
+| ASGI | no | WS | `ws` | Browser WebSocket |
+| ASGI | yes | none | `poll` | Celery |
+| ASGI | yes | HTTP/WS | same as ASGI no Celery | Python HTTP / Browser WS |
+| any | any | cache hit | `fetch` | immutable artifact |
+
+API configuration:
+
+```python
+TAILWIND_CSS_API = {
+    "url": "https://css.example/compile",
+    "transport": "http",  # or "websocket"
+    "token": "",  # Python-only
+    "timeout": 30,
+}
+```
+
+A legacy URL string is accepted and its transport is inferred. The token is
+never rendered into HTML: token-protected HTTP APIs use Python paths; a
+token-protected WebSocket API requires a project proxy (W007).
+
+HTTP contract:
+
+```http
+POST /compile?nonce=<64 lowercase hex characters>
+{"stylesheet": "..."}
+```
+
+Response: `{"stylesheet": "..."}`.
+
+WebSocket contract:
+
+```text
+wss://api.example.com/compile?nonce=<64 lowercase hex characters>
+
+{"type": "compile", "stylesheet": "..."}
+{"type": "chunk", "css": "..."}
+{"type": "done"}
+{"type": "error", "message": "..."}
+```
+
+Nonces are always generated in Python (`secrets.token_hex(32)`). Python appends
+the nonce to the final HTTP/WS URL before calling the API. Browser API configs
+receive the finished URL; JavaScript never generates, appends or forwards a
+nonce. Existing query parameters are preserved exactly and any previous
+`nonce` parameter is replaced. Each config produces one request/connection, so
+no nonce is reused by the client. The API server must validate single use and
+reject replays. Query parameters can appear in access logs and proxies; redact
+the `nonce` parameter if required. It is not a secret, but must not be logged at
+INFO or placed in event details.
+
+## Browser behavior
+
+`tailwind_jit.js`:
+
+- scans config scripts at load and watches for htmx fragment configs with a
+  `MutationObserver`;
+- emits `daisie:tailwind-pending`, `daisie:tailwind-ready` and
+  `daisie:tailwind-error` on `document`;
+- fetches immutable artifacts, polls with 250 ms → 2 s backoff and a 60 s
+  timeout, or streams WebSocket chunks;
+- validates CSS before sending and after receiving;
+- buffers WebSocket chunks and flushes only complete CSS statements;
+- injects into `#daisyui-jit-styles`;
+- never reads or sends an API token.
+
+Consumers can listen for `daisie:tailwind-pending` to display plain content
+styled by `daisie-base.css` while compilation runs.
+
+## Artifact URLs
+
+- `/daisie/tailwind/input/<token>.css` — compilation input for browser HTTP/WS.
+- `/daisie/tailwind/artifact/<token>.css` — compiled CSS.
+- Tokens are SHA-256 content hashes.
+- Responses use `text/css`, `Cache-Control: public, max-age=31536000,
+  immutable` and `X-Content-Type-Options: nosniff`.
+- Pending artifacts 404; failed artifacts return a generic 500.
+
+Use a shared cache (Redis/DB) for Celery, multiple ASGI workers, or multiple
+web workers. `LocMemCache` is only safe for a single process; W009 warns.
+
+## Failure behavior
+
+- Compilation errors are logged and stored as a generic error artifact.
+- The browser emits `daisie:tailwind-error`.
+- The base stylesheet remains loaded.
+- A missing URLconf/compiler/base stylesheet produces system-check warnings
+  W003–W009.
+- Unknown response encodings are skipped; gzip/deflate are supported.
+
+## Verification
+
+1. `just build-css`.
+2. Render a page: base CSS is linked and the JSON config is present.
+3. Confirm compiled CSS is **not** in the HTML.
+4. Check the mode matches the matrix; cache hits use `fetch`.
+5. Trigger an htmx fragment and confirm the observer processes its config.
+6. Listen for the three `daisie:tailwind-*` events.
+7. `just lint && just test`.

@@ -20,7 +20,6 @@ from pathlib import Path
 
 
 BLOCK_RE = re.compile(r"\{%\s*(block|endblock)\b[^%]*%\}")
-CONTENT_OPENERS = ("{% block content %}", "{% block content %}\n")
 LOAD_LINE = "{% load allauth_ui %}\n"
 
 

@@ -404,6 +404,40 @@
     }
   }
 
+  function logicLabelFor(form, logicInput) {
+    var name = String(logicInput.name || '');
+    var labelName = name.replace(/-logic_key$/, '-logic_label');
+    if (!labelName || labelName === name) {
+      return '';
+    }
+
+    var labels = form.querySelectorAll('input[name$="-logic_label"]');
+    for (var index = 0; index < labels.length; index += 1) {
+      if (labels[index].name === labelName) {
+        return String(labels[index].value || '').trim();
+      }
+    }
+    return '';
+  }
+
+  function switchKeyOptionEntries(form, logicInputs) {
+    var entries = [];
+
+    Array.prototype.forEach.call(logicInputs, function (logicInput) {
+      var key = String(logicInput.value || '').trim();
+      if (!key) {
+        return;
+      }
+
+      entries.push({
+        value: key,
+        label: logicLabelFor(form, logicInput) || key,
+      });
+    });
+
+    return entries;
+  }
+
   /**
    * Populate a target's control-key suggestions from switch blocks in the same
    * admin form. Validation remains server-side.
@@ -426,7 +460,9 @@
       if (
         event &&
         event.target !== input &&
-        !event.target.matches('input[name$="-logic_key"]')
+        !event.target.matches(
+          'input[name$="-logic_key"], input[name$="-logic_label"]',
+        )
       ) {
         return;
       }
@@ -441,21 +477,26 @@
       list.id = input.id + '-keys';
       list.innerHTML = '';
       var form = this.element.closest('form') || document;
-      form
-        .querySelectorAll('input[name$="-logic_key"]')
-        .forEach(function (logicInput) {
-          var key = logicInput.value.trim();
-          if (!key) {
-            return;
-          }
-          var option = document.createElement('option');
-          option.value = key;
-          option.label = key;
-          list.appendChild(option);
-        });
+      var entries = switchKeyOptionEntries(
+        form,
+        form.querySelectorAll('input[name$="-logic_key"]'),
+      );
+
+      entries.forEach(function (entry) {
+        var option = document.createElement('option');
+        option.value = entry.value;
+        option.label = entry.label;
+        list.appendChild(option);
+      });
       input.setAttribute('list', list.id);
     }
   }
+
+  // Exposed for the Node test harness; harmless in the browser.
+  window.daisieBlockControllers = {
+    logicLabelFor: logicLabelFor,
+    switchKeyOptionEntries: switchKeyOptionEntries,
+  };
 
   window.wagtail.app.register('daisie-image-block', ImageBlockController);
   window.wagtail.app.register('daisie-audience', AudienceController);

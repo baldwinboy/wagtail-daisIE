@@ -23,15 +23,6 @@ def register_provider(provider, replace=True):
     _providers[provider.prefix] = provider
 
 
-def reset_providers():
-    """Clear all registered and lazily-loaded providers (used by tests)."""
-    global _builtins_loaded, _hooks_loaded, _db_loaded
-    _providers.clear()
-    _builtins_loaded = False
-    _hooks_loaded = False
-    _db_loaded = False
-
-
 def _load_builtin_providers():
     global _builtins_loaded
     if _builtins_loaded:

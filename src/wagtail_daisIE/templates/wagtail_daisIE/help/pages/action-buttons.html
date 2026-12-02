@@ -1,0 +1,78 @@
+{% load i18n %}
+<p>{% trans "An Action runs a configured action on a record. It is a button, an icon, or the whole of a clickable card, with an optional confirmation dialog and a follow-up alert." %}</p>
+
+<h2>{% trans "Before you start" %}</h2>
+<p>{% trans "Actions must be registered in your project's settings. Each action has a key, a label, a handler and optionally a list of fields:" %}</p>
+<pre><code>WAGTAIL_DAISIE_ACTIONS = {
+    "demo.approve": {
+        "label": "Approve",
+        "handler": "myapp.actions.approve",
+    },
+}</code></pre>
+<p>{% trans "The handler receives the request and the target object and returns a response. Ask your developer to register the actions your editors need." %}</p>
+
+<h2>{% trans "Add a basic action" %}</h2>
+<ol>
+    <li>{% trans "Add an Action block where the button should appear." %}</li>
+    <li>{% trans "Choose the action from the dropdown." %}</li>
+    <li>{% trans "Set the button text and the button design." %}</li>
+</ol>
+<p>{% trans "Clicking the button posts to the action. By default the page reloads with the response." %}</p>
+
+<h2>{% trans "Target expression" %}</h2>
+<p>{% trans "Most actions need to know which record they apply to. Enter a context value such as" %} <code>{{ page }}</code> {% trans "or" %} <code>{{ user }}</code> {% trans "in the Target expression field. Inside a feed or calendar item, the current record is available as the context model's key." %}</p>
+
+<h2>{% trans "Design the button" %}</h2>
+<ul>
+    <li>{% trans "Button design controls colour, style, size and shape for normal, hover and active states." %}</li>
+    <li>{% trans "Leaving the design empty uses the default button style." %}</li>
+    <li>{% trans "The button can be placed inside a card; the card's design does not leak onto the action's button." %}</li>
+</ul>
+
+<h2>{% trans "Icon-only actions" %}</h2>
+<p>{% trans "Clear the button text and choose an icon. Always set the Accessible label field so screen readers can announce the action. Without a label, an icon-only action is unusable for keyboard and screen-reader visitors." %}</p>
+
+<h2>{% trans "Confirmation dialogs" %}</h2>
+<p>{% trans "Add a Confirmation item to ask before running the action. A dialog has a header and a body, plus optional confirm and cancel labels and their own button designs." %}</p>
+<ul>
+    <li>{% trans "The dialog is only shown when at least one of its fields is filled in." %}</li>
+    <li>{% trans "Leave the confirmation item empty to run the action immediately." %}</li>
+    <li>{% trans "The dialog traps focus and closes with Escape." %}</li>
+</ul>
+
+<h2>{% trans "Post-submit alerts" %}</h2>
+<p>{% trans "A confirmation can also be an alert instead of a dialog. An alert has text, an icon, and colour and style settings. Use an alert when the action is harmless and the reader only needs to know it happened." %}</p>
+
+<h2>{% trans "Dialog and alert together" %}</h2>
+<p>{% trans "Add one dialog item and one alert item to both ask first and report afterwards." %}</p>
+
+<h2>{% trans "No confirmation" %}</h2>
+<p>{% trans "Remove the confirmation item entirely. The action runs straight away. Never use a destructive action without a dialog." %}</p>
+
+<h2>{% trans "Clickable cards" %}</h2>
+<p>{% trans "Place an Action inside a card and enable the card's clickable option. The whole card then triggers the action. Keep the button visible so the reader knows what happens, and do not put links or other buttons inside a clickable card." %}</p>
+
+<h2>{% trans "Menus, feeds and calendars" %}</h2>
+<ul>
+    <li>{% trans "In a menu, put the Action in a menu item so it appears in the navigation." %}</li>
+    <li>{% trans "In a feed or calendar item design, the target expression is not needed: the action receives the current item automatically." %}</li>
+    <li>{% trans "An action inside a repeated block runs for the item it was clicked on, not the whole page." %}</li>
+</ul>
+
+<h2>{% trans "Audience and visibility" %}</h2>
+<p>{% trans "Actions support the same Audience and Visibility settings as other blocks. Hiding an action only hides the button; the action endpoint must still check permissions on the server." %}</p>
+
+<h2>{% trans "Troubleshooting" %}</h2>
+<ul>
+    <li><strong>{% trans "The action is missing from the dropdown." %}</strong> {% trans "It is not registered in settings. Ask your developer." %}</li>
+    <li><strong>{% trans "Nothing happens when clicked." %}</strong> {% trans "Check the target expression, then confirm the handler returns a response." %}</li>
+    <li><strong>{% trans "The dialog never appears." %}</strong> {% trans "Every confirmation field is empty, so there is nothing to show." %}</li>
+    <li><strong>{% trans "The page reloads unexpectedly." %}</strong> {% trans "The action's response decided to reload. Use an Action form to update in place." %}</li>
+</ul>
+
+<h2>{% trans "Related guides" %}</h2>
+<ul>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'action-forms' %}">{% trans "Action forms" %}</a></li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'accessibility' %}">{% trans "Accessibility" %}</a></li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'form-field-layout' %}">{% trans "Form field layout" %}</a></li>
+</ul>

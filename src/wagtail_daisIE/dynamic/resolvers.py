@@ -12,10 +12,11 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from django.core.exceptions import FieldDoesNotExist, FieldError
-from django.db.models import Q
+from django.core.exceptions import FieldDoesNotExist, FieldError, ObjectDoesNotExist
+from django.urls import NoReverseMatch
 from django.utils.module_loading import import_string
 
+from .querysets import base_queryset
 from .registry import (
     ContextModel,
     get_context_model,
@@ -45,6 +46,14 @@ _NUMERIC_LOOKUP_FIELDS = frozenset(
 
 #: Longest value accepted from an untrusted URL parameter.
 MAX_LOOKUP_LENGTH = 255
+
+#: Failures that mean a configured binding could not be resolved.
+RESOLUTION_EXCEPTIONS = (
+    FieldError,
+    FieldDoesNotExist,
+    ObjectDoesNotExist,
+    ValueError,
+)
 
 
 @dataclass
@@ -152,6 +161,18 @@ def context_model_for_instance(instance):
     return None
 
 
+def object_edit_url(obj: object) -> str:
+    """Return ``obj.get_absolute_url()``, or ``""`` when it cannot be built."""
+    getter = getattr(obj, "get_absolute_url", None)
+    if not callable(getter):
+        return ""
+    try:
+        return getter() or ""
+    except (NoReverseMatch, AttributeError) as exc:
+        logger.warning("Could not build get_absolute_url() for %r: %s", obj, exc)
+        return ""
+
+
 def url_for_object(obj, config=None):
     """Derive a (sanitised) URL from a model instance or string."""
     if obj is None:
@@ -165,12 +186,10 @@ def url_for_object(obj, config=None):
     url_source = getattr(config, "url_source", "") if config else ""
     if url_source:
         if url_source == "get_absolute_url":
-            getter = getattr(obj, "get_absolute_url", None)
-            if callable(getter):
-                try:
-                    return sanitize_url(getter())
-                except Exception:
-                    logger.debug("get_absolute_url failed for %r", obj)
+            url = object_edit_url(obj)
+            if url:
+                return sanitize_url(url)
+            return sanitize_url(getattr(obj, "url", ""))
         elif hasattr(obj, url_source):
             return sanitize_url(getattr(obj, url_source))
         else:
@@ -181,15 +200,12 @@ def url_for_object(obj, config=None):
             if callable(resolver):
                 try:
                     return sanitize_url(resolver(obj))
-                except Exception:
-                    logger.debug("url_source callable failed for %r", obj)
+                except (AttributeError, NoReverseMatch) as exc:
+                    logger.warning("url_source callable failed for %r: %s", obj, exc)
 
-    getter = getattr(obj, "get_absolute_url", None)
-    if callable(getter):
-        try:
-            return sanitize_url(getter())
-        except Exception:
-            logger.debug("get_absolute_url failed for %r", obj)
+    url = object_edit_url(obj)
+    if url:
+        return sanitize_url(url)
     return sanitize_url(getattr(obj, "url", ""))
 
 
@@ -217,14 +233,8 @@ def resolve_dynamic_url(expression, context):
 # --- Context binding parsing / resolution ----------------------------------
 
 
-def _mapping_value(value):
-    if hasattr(value, "value"):
-        value = value.value
-    return value if isinstance(value, dict) else {}
-
-
 def _binding_from_value(value):
-    raw = _mapping_value(value)
+    raw = value if isinstance(value, dict) else {}
     object_id = raw.get("object_id")
     try:
         object_id = int(object_id) if object_id not in (None, "") else None
@@ -291,33 +301,18 @@ def parse_bindings(page):
     except TypeError:
         return bindings
     for child in children:
-        raw = _mapping_value(child)
+        raw = getattr(child, "value", None)
         binding = _binding_from_value(raw)
         if binding.key:
             bindings[binding.key] = binding
     return bindings
 
 
-def _base_queryset(model, config, request=None, page=None):
-    if model is None:
-        return None
-    queryset = None
-    if config is not None:
-        queryset = config.get_queryset(request, page)
-    if queryset is None:
-        queryset = model._default_manager.all()
-    if config is not None and config.select_related:
-        queryset = queryset.select_related(*config.select_related)
-    if config is not None and config.prefetch_related:
-        queryset = queryset.prefetch_related(*config.prefetch_related)
-    return queryset
-
-
 def _resolve_fixed(config, binding, request=None, page=None):
     model = config.model
     if model is None or binding is None or not binding.object_id:
         return None
-    queryset = _base_queryset(model, config, request, page)
+    queryset = base_queryset(config, request, page)
     if queryset is None:
         return None
     return queryset.filter(pk=binding.object_id).first()
@@ -359,7 +354,7 @@ def _resolve_url(config, binding, request, page=None):
                 name,
             )
             return None
-    queryset = _base_queryset(model, config, request, page)
+    queryset = base_queryset(config, request, page)
     if queryset is None:
         return None
     try:
@@ -433,8 +428,10 @@ def resolve_context_models(request, page=None, bindings=None):
     for key, config in get_context_models().items():
         try:
             data[key] = resolve_binding(config, bindings.get(key), request, page)
-        except Exception:
-            logger.exception("Failed to resolve context model %r", key)
+        except RESOLUTION_EXCEPTIONS as exc:
+            logger.warning(
+                "Failed to resolve context model %r: %s", key, exc, exc_info=True
+            )
             data[key] = None
     return data
 
@@ -442,24 +439,21 @@ def resolve_context_models(request, page=None, bindings=None):
 # --- Widget option endpoint -------------------------------------------------
 
 
-def model_options(model, *, query="", limit=50):
-    """Return ``[{id, text}]`` for ``model`` (used by the chooser widget)."""
-    if model is None:
+def model_options(config, *, request=None, page=None, query="", limit=50):
+    """Return ``[{id, text}]`` for ``config`` (used by the chooser widget)."""
+    from .querysets import base_queryset, search_queryset
+
+    queryset = base_queryset(config, request, page)
+    if queryset is None:
         return []
-    qs = model._default_manager.all()
-    if query:
-        condition = Q()
-        for field in model._meta.fields:
-            if field.get_internal_type() in (
-                "CharField",
-                "TextField",
-                "SlugField",
-                "EmailField",
-            ):
-                condition |= Q(**{f"{field.name}__icontains": query.lower()})
-        if condition:
-            qs = qs.filter(condition)
-    options = []
-    for obj in qs[:limit]:
-        options.append({"id": obj.pk, "text": str(obj)})
-    return options
+    queryset = search_queryset(queryset, config, query, limit)
+    results = []
+    for obj in queryset:
+        results.append(
+            {
+                "id": obj.pk,
+                "text": str(obj),
+                "edit_url": object_edit_url(obj),
+            }
+        )
+    return results

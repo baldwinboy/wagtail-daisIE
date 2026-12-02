@@ -1,12 +1,10 @@
-"""MJML component model used by the email builder.
+"""MJML component attribute model used by the email builder.
 
-The tables below are transcribed from the official MJML documentation
-(https://documentation.mjml.io) and drive three things:
-
-* which components may be nested where (``MJML_PARENTS`` / ``MJML_CHILDREN``),
-* which components are "ending tags" (text/HTML only, no MJML children), and
-* which attributes a component accepts, so design declarations are only ever
-  emitted as attributes the target component understands (``attr_map_for``).
+The attribute tables drive design rendering: ``base_blocks/mjml.py`` produces
+CSS declarations and ``email_rendering.py`` maps them onto the MJML attributes a
+component actually accepts (``ATTR_MAPS``). Structural nesting is enforced by
+the editor block palettes in ``email_blocks/content.py`` and
+``email_blocks/layout.py``; this module intentionally carries no hierarchy data.
 
 Everything is plain data; importing this module never touches the database.
 """
@@ -14,169 +12,9 @@ Everything is plain data; importing this module never touches the database.
 from ..base_blocks.mjml import resolve_color
 
 
-#: Components that contain text/HTML only and must not contain MJML children.
-ENDING_TAGS = frozenset(
-    {
-        "mj-accordion-text",
-        "mj-accordion-title",
-        "mj-button",
-        "mj-carousel-image",
-        "mj-navbar-link",
-        "mj-raw",
-        "mj-social-element",
-        "mj-table",
-        "mj-text",
-    }
-)
-
-#: Document/head components.
-HEAD_TAGS = frozenset(
-    {
-        "mjml",
-        "mj-head",
-        "mj-body",
-        "mj-include",
-        "mj-attributes",
-        "mj-class",
-        "mj-all",
-        "mj-breakpoint",
-        "mj-font",
-        "mj-html-attributes",
-        "mj-selector",
-        "mj-html-attribute",
-        "mj-preview",
-        "mj-style",
-        "mj-title",
-    }
-)
-
-#: Components that may be a direct child of ``mj-body``.
-BODY_LEVEL = frozenset({"mj-section", "mj-wrapper", "mj-hero", "mj-raw"})
-
-#: Components that may be a direct child of ``mj-section``.
-SECTION_LEVEL = frozenset({"mj-column", "mj-group", "mj-raw"})
-
-#: Components that may be a direct child of ``mj-column``.
-COLUMN_LEVEL = frozenset(
-    {
-        "mj-accordion",
-        "mj-button",
-        "mj-carousel",
-        "mj-divider",
-        "mj-image",
-        "mj-navbar",
-        "mj-raw",
-        "mj-social",
-        "mj-spacer",
-        "mj-table",
-        "mj-text",
-    }
-)
-
-#: Every component -> the components it may contain (empty = ending/self-closing).
-MJML_CHILDREN = {
-    "mjml": frozenset({"mj-head", "mj-body", "mj-raw"}),
-    "mj-head": frozenset(
-        {
-            "mj-attributes",
-            "mj-breakpoint",
-            "mj-font",
-            "mj-html-attributes",
-            "mj-preview",
-            "mj-style",
-            "mj-title",
-            "mj-raw",
-        }
-    ),
-    "mj-body": frozenset(
-        {"mj-section", "mj-wrapper", "mj-hero", "mj-raw", "mj-include"}
-    ),
-    "mj-attributes": frozenset({"mj-class", "mj-all"}),
-    "mj-class": frozenset(),
-    "mj-all": frozenset(),
-    "mj-breakpoint": frozenset(),
-    "mj-font": frozenset(),
-    "mj-html-attributes": frozenset({"mj-selector"}),
-    "mj-selector": frozenset({"mj-html-attribute"}),
-    "mj-html-attribute": frozenset(),
-    "mj-preview": frozenset(),
-    "mj-style": frozenset(),
-    "mj-title": frozenset(),
-    "mj-include": frozenset(),
-    "mj-wrapper": frozenset({"mj-section", "mj-hero"}),
-    "mj-section": frozenset({"mj-column", "mj-group", "mj-raw"}),
-    "mj-group": frozenset({"mj-column"}),
-    "mj-column": COLUMN_LEVEL,
-    "mj-hero": COLUMN_LEVEL,
-    "mj-accordion": frozenset({"mj-accordion-element"}),
-    "mj-accordion-element": frozenset({"mj-accordion-title", "mj-accordion-text"}),
-    "mj-carousel": frozenset({"mj-carousel-image"}),
-    "mj-navbar": frozenset({"mj-navbar-link"}),
-    "mj-social": frozenset({"mj-social-element"}),
-    "mj-button": frozenset(),
-    "mj-divider": frozenset(),
-    "mj-image": frozenset(),
-    "mj-spacer": frozenset(),
-    "mj-text": frozenset(),
-    "mj-table": frozenset(),
-    "mj-raw": frozenset(),
-    "mj-accordion-title": frozenset(),
-    "mj-accordion-text": frozenset(),
-    "mj-carousel-image": frozenset(),
-    "mj-navbar-link": frozenset(),
-    "mj-social-element": frozenset(),
-}
-
-#: Every component -> the components it may be placed in.
-MJML_PARENTS = {
-    "mjml": frozenset(),
-    "mj-head": frozenset({"mjml"}),
-    "mj-body": frozenset({"mjml"}),
-    "mj-attributes": frozenset({"mj-head"}),
-    "mj-class": frozenset({"mj-attributes"}),
-    "mj-all": frozenset({"mj-attributes"}),
-    "mj-breakpoint": frozenset({"mj-head"}),
-    "mj-font": frozenset({"mj-head"}),
-    "mj-html-attributes": frozenset({"mj-head"}),
-    "mj-selector": frozenset({"mj-html-attributes"}),
-    "mj-html-attribute": frozenset({"mj-selector"}),
-    "mj-preview": frozenset({"mj-head"}),
-    "mj-style": frozenset({"mj-head"}),
-    "mj-title": frozenset({"mj-head"}),
-    "mj-include": frozenset({"mjml", "mj-head", "mj-body"}),
-    "mj-wrapper": frozenset({"mj-body"}),
-    "mj-section": frozenset({"mj-body", "mj-wrapper"}),
-    "mj-group": frozenset({"mj-section"}),
-    "mj-column": frozenset({"mj-section", "mj-group"}),
-    "mj-hero": frozenset({"mj-body", "mj-wrapper"}),
-    "mj-accordion": frozenset({"mj-column"}),
-    "mj-accordion-element": frozenset({"mj-accordion"}),
-    "mj-accordion-title": frozenset({"mj-accordion-element"}),
-    "mj-accordion-text": frozenset({"mj-accordion-element"}),
-    "mj-carousel": frozenset({"mj-column"}),
-    "mj-carousel-image": frozenset({"mj-carousel"}),
-    "mj-navbar": frozenset({"mj-column"}),
-    "mj-navbar-link": frozenset({"mj-navbar"}),
-    "mj-social": frozenset({"mj-column"}),
-    "mj-social-element": frozenset({"mj-social"}),
-    "mj-button": frozenset({"mj-column", "mj-hero"}),
-    "mj-text": frozenset({"mj-column", "mj-hero"}),
-    "mj-image": frozenset({"mj-column"}),
-    "mj-divider": frozenset({"mj-column"}),
-    "mj-spacer": frozenset({"mj-column"}),
-    "mj-table": frozenset({"mj-column"}),
-    "mj-raw": frozenset(
-        {"mjml", "mj-head", "mj-body", "mj-section", "mj-column", "mj-hero"}
-    ),
-}
-
-# An ``mj-hero`` behaves like a section with a single column, so it accepts the
-# same leaf components directly.
-for _tag, _parents in list(MJML_PARENTS.items()):
-    if "mj-column" in _parents:
-        MJML_PARENTS[_tag] = _parents | {"mj-hero"}
-
-#: Every component -> the attributes it accepts (documented set).
+#: Component -> accepted MJML attributes. The renderer reads this table to map
+#: design declarations onto component-specific attributes; nesting is enforced
+#: by EMAIL_BODY_BLOCKS / EMAIL_COLUMN_BLOCKS, so no hierarchy data lives here.
 MJML_ATTRS = {
     "mjml": frozenset({"owa", "lang", "dir"}),
     "mj-head": frozenset(),
@@ -813,13 +651,3 @@ def build_background_attrs(value, tag, theme=None):
                     "repeat" if image_layer.get("repeat") else "no-repeat"
                 )
     return out
-
-
-def can_contain(parent, child):
-    """Return whether ``child`` is a valid MJML child of ``parent``."""
-    return child in MJML_CHILDREN.get(parent, frozenset())
-
-
-def is_ending(tag):
-    """Return whether ``tag`` is an MJML ending tag (text/HTML only)."""
-    return tag in ENDING_TAGS

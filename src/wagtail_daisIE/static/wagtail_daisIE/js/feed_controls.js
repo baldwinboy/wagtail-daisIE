@@ -50,17 +50,8 @@
     }
   });
 
-  function updateUrl(form) {
-    if (
-      !window.history ||
-      !window.history.replaceState ||
-      !window.URLSearchParams ||
-      !window.FormData
-    ) {
-      return;
-    }
-
-    var params = new URLSearchParams(window.location.search);
+  function buildQuery(search, entries, requestedPage) {
+    var params = new URLSearchParams(search);
     Array.from(params.keys()).forEach(function (key) {
       if (
         key.indexOf('filter_') === 0 ||
@@ -71,17 +62,15 @@
       }
     });
 
-    ['limit', 'offset', 'block', 'layout_token', 'page'].forEach(
-      function (key) {
-        params.delete(key);
-      },
-    );
+    ['block', 'layout_token', 'page', 'fragment'].forEach(function (key) {
+      params.delete(key);
+    });
 
-    new FormData(form).forEach(function (value, key) {
+    entries.forEach(function (entry) {
+      var key = entry[0];
+      var value = entry[1];
       if (
         key === 'block' ||
-        key === 'offset' ||
-        key === 'limit' ||
         key === 'layout_token' ||
         key === 'page' ||
         value === ''
@@ -91,7 +80,27 @@
       params.append(key, value);
     });
 
-    var query = params.toString();
+    if (requestedPage) {
+      params.set('page', requestedPage);
+    }
+    return params.toString();
+  }
+
+  function updateUrl(form, requestedPage) {
+    if (
+      !window.history ||
+      !window.history.replaceState ||
+      !window.URLSearchParams ||
+      !window.FormData
+    ) {
+      return;
+    }
+
+    var entries = [];
+    new FormData(form).forEach(function (value, key) {
+      entries.push([key, value]);
+    });
+    var query = buildQuery(window.location.search, entries, requestedPage);
     try {
       window.history.replaceState(
         null,
@@ -120,7 +129,11 @@
     }
     var forms = root.querySelectorAll('[data-daisie-feed-form]');
     if (forms.length === 1) {
-      updateUrl(forms[0]);
+      var requestedPage = '';
+      if (trigger.matches('[data-daisie-feed-more]')) {
+        requestedPage = trigger.getAttribute('data-daisie-feed-page') || '';
+      }
+      updateUrl(forms[0], requestedPage);
     }
   });
 
@@ -134,4 +147,6 @@
     ready();
   }
   window.addEventListener('pageshow', ready);
+
+  window.daisieFeedControls = { buildQuery: buildQuery };
 })();

@@ -52,6 +52,10 @@ The **Action** block is a struct of:
 - **Confirmation** — an optional DaisyUI **alert** (text, icon, colour, style,
   direction) added to Django messages when the action runs.
 
+The button's pre-submit dialog and the action's post-submit alert are optional
+one-item streams. With no item, no modal is rendered, no hidden message fields
+are emitted, and no message is added.
+
 Action buttons post with CSRF protection to the configured endpoint. Include the
 Daisie URLs in your project:
 
@@ -60,9 +64,11 @@ Daisie URLs in your project:
 (path("daisie/", include("wagtail_daisIE.dynamic.urls")),)
 ```
 
-The button-only action is a plain form; the action view adds its confirmation to
-Django messages and redirects back. See the htmx-enhanced **Action form** below
-for data-collecting forms.
+The action `<form>` is a layout wrapper only: it ignores the surrounding card or
+section design, while the button keeps its own design (and menu item defaults in
+a menu). The button-only action is a plain form; the action view adds its
+confirmation to Django messages and redirects back. See the htmx-enhanced
+**Action form** below for data-collecting forms.
 
 ### Confirmation alerts
 
@@ -88,6 +94,21 @@ that covers the card (the card gets `relative overflow-hidden cursor-pointer`),
 so the whole card is the click target while the rest of the content still
 renders. Outside a card the option is ignored and the button renders normally.
 
+### Confirmation dialog
+
+A configured pre-submit dialog renders in both normal and clickable-card modes.
+In clickable-card mode the card overlay opens the dialog instead of submitting;
+confirming submits the action and cancelling closes the dialog without
+submitting.
+
+**Header** is a **Header** block and **Body** is an **Inline text** block, so
+both support their own typography/design and audience settings. Existing
+`title`/`text` values are adapted automatically.
+
+**Dialog panel design** styles the modal panel, while **Confirm button** and
+**Cancel button** appearance settings style the dialog actions. The dialog uses
+`role="dialog"`, `aria-modal="true"`, a labelled header and a described body.
+
 ## Action forms
 
 The **Action form** block collects inputs and posts them to a configured action
@@ -98,24 +119,104 @@ It is a struct of:
 
 - **Action** — a key from `WAGTAIL_DAISIE_ACTIONS`.
 - **Target expression** — an optional expression sent as `target`.
-- **Fields** — any of the data-input blocks (input, textarea, select, checkbox,
-  toggle, radio, range, rating, file, fieldset). Each field's **Field name**
-  becomes the key the handler reads from `data`.
+- **Fields** — any of the action field types: input, textarea, select, checkbox,
+  toggle, radio, range, rating, file and autocomplete. Each field's **Field
+  name** becomes the key the handler reads from `data`. A Fieldset is not an
+  action field type: declare its checkboxes as separate checkbox fields and
+  arrange them with **Field list layout**.
 - **Button** — the themed submit button.
+- **Form design** — optional container design (padding, background, border,
+  spacing) applied to the `<form>` element only. Fields keep their own design
+  and fall back to the page's container defaults.
+- **Field list layout** — arranges the wrapper around all fields: column, row,
+  wrapping layouts, grid, gap, alignment, size, overflow and responsive overrides.
+  The default is a full-width column.
+- **Preset fields** — may include `field_layout`, and radio presets may include
+  `group_layout` and `option_layout`. Preset checkboxes are declared as
+  separate checkbox fields and arranged through **Field list layout**; no
+  separate checkbox-group preset type is used.
+- **Field wrapper layout** — treats each field's wrapper as a layout item:
+  width, grow/shrink/basis, margin, order, align-self and grid spans. Grid spans
+  apply when the field list is a grid.
 - **After submit** — `Update in place` (default), `Reload the page`, or
   `Follow the response`.
 - **Confirmation** — an optional DaisyUI alert shown after the action runs.
 
+Action fields can also be declared in settings, so editors do not need to
+recreate them:
+
+```python
+WAGTAIL_DAISIE_ACTIONS = {
+    "profile.update": {
+        "label": "Update profile",
+        "handler": "myapp.actions.update_profile",
+        "fields": [
+            {
+                "type": "input",
+                "name": "display_name",
+                "label": "Display name",
+                "required": True,
+            },
+            {
+                "type": "select",
+                "name": "diet",
+                "label": "Diet",
+                "options": ["Omnivore", "Vegetarian"],
+            },
+            {
+                "type": "checkbox",
+                "name": "newsletter",
+                "label": "Newsletter",
+            },
+        ],
+    },
+}
+```
+
+`fields` is optional, and declaration order is preserved. Every field needs
+`type`, `name` and `label`; `required` is optional. Supported types and their
+additional keys:
+
+- `input` — `input_type`, `placeholder`, `value`, `helper_text`, `error_text`
+- `textarea` — `placeholder`, `rows`, `helper_text`, `error_text`
+- `select` — `options`, `placeholder`, `helper_text`, `error_text`
+- `checkbox` / `toggle` — `checked`, `helper_text`
+- `radio` — `options`
+- `range` — `minimum`, `maximum`, `step`, `value`
+- `rating` — `maximum`, `value`
+- `file` — `accept`, `multiple`, `helper_text`
+- `autocomplete` — `options` or `options_source`, `selected`, `value_field`,
+  `label_field`, `placeholder`, `helper_text`, `error_text`
+
+Malformed field presets are reported by the `wagtail_daisIE.E002` system check.
+
+Configured presets render automatically in declaration order. An editor field
+with the same **Field name** overrides the preset’s label, help text and
+design; presets without an editor override still render. Fields are stacked
+vertically and full width, with preset checkbox fields kept in separate
+wrappers.
+
+When an action declares fields, editor fields are overrides only: each one needs
+a unique **Field name** that matches a configured field and the same block type.
+The configured `name` and `type` are authoritative, and a declared `required`
+value overrides the editor’s setting. Invalid overrides are rejected with an
+admin validation message. With no configured fields, editor fields define the
+form on their own, but each still needs a unique, non-empty name.
+
 The form posts to the same action endpoint as the button action. On htmx
 requests the endpoint returns a small alert fragment (the **After submit**
 behaviour above); without JavaScript it is a normal `POST` that redirects back
-with the confirmation in `{% daisie_messages %}`. The confirmation fields are
-treated as untrusted (escaped text, validated icon, allowlisted alert classes).
+with the confirmation in `{% daisie_messages %}`. Both paths use the same
+configured values; an unconfigured confirmation produces no message or fragment.
+The confirmation fields are treated as untrusted (escaped text, validated icon,
+allowlisted alert classes).
 
 Unlike `DaisieFormPage`, an **Action form** is not bound to a model and does not
 create an instance automatically — the handler decides what to do with the
-posted data (`request.POST` / `request.FILES`). It can be placed inside a
-**Tab** block so several independent forms share one page.
+posted data (`request.POST` / `request.FILES`). A form containing a **File
+input** automatically uses `multipart/form-data`, so uploads arrive in
+`request.FILES`. It can be placed inside a **Tab** block so several independent
+forms share one page; each form keeps its own status area.
 
 ## Feeds
 
@@ -126,13 +227,19 @@ blocks.
 
 Feed fields:
 
+* **Title** — a friendly display name shown in the CMS and snippet chooser.
+  Defaults to the internal name when blank.
+* **Internal name** — a unique identifier used in templates and feed blocks;
+  not shown to visitors. The admin fills it from the title as you type, until you
+  edit it manually.
 * **Model** — a key from `WAGTAIL_DAISIE_CONTEXT_MODELS`.
 * **Order by**, **Items per page**, **Empty message**.
 * **Infinite scroll** — load more on scroll; otherwise a **Load more** button.
 * **Filters** — select and order the filters declared on the model (below).
-* The public slice is bounded by `WAGTAIL_DAISIE_FEED_MAX_LIMIT` (default
-  `1000`) and `WAGTAIL_DAISIE_FEED_MAX_OFFSET` (default `1000000`). Raise these
-  settings for feeds that legitimately need larger windows.
+* Each page is bounded by `WAGTAIL_DAISIE_FEED_MAX_LIMIT` (default `1000`, the
+  page size cap) and the highest page start by `WAGTAIL_DAISIE_FEED_MAX_OFFSET`
+  (default `1000000`). Raise these settings for feeds that legitimately need
+  larger pages or deeper pagination.
 * **Item design** — the blocks used for each item. This is the **same set as a
   page body** (sections, grids, cards, accordions, images, feedback, inputs,
   newsletter…) plus **Action** blocks, so items can use any Daisie block.
@@ -151,25 +258,37 @@ mode), `{{ bread.url }}` and an action button with target `bread.pk`. Eager
 loading (`select_related` / `prefetch_related`) and the model's `queryset` are
 applied automatically.
 
+#### Query budget
+
+A feed render makes one page query plus one query for each configured
+`select_related` or `prefetch_related` relation on the item's context model, and
+one query for each many-to-many relation reached through a prefetch. The count
+does **not** grow with the number of items on the page: rendering eight items
+costs the same as rendering four. The test suite asserts these exact counts (not
+upper bounds), so adding a per-item query fails the suite.
+
 A **Feed block** in a page or menu references a Feed snippet.
 
 ### Showing the total count
 
-The feed body no longer renders a hard-coded item count. The total number of
-matched items is still computed by `render_feed()` and is available in the feed
-body template context as `{{ total }}`; it is also exposed on the body container
-as `data-daisie-feed-total="{{ total }}"` (alongside `data-daisie-feed-body`)
-for client-side use. The empty status element
+The feed uses a countless paginator by default, so no total is computed and no
+count query is made. `{{ total }}` is empty and `data-daisie-feed-total` is
+absent unless the stock ``Paginator`` fallback is used (only when the countless
+page subclass is rejected), in which case the total is computed with one count
+query per request. The empty status element
 `<div data-daisie-feed-status aria-live="polite"></div>` is kept for HTMX
 accessibility and is left unpopulated by the package.
 
-If a visible count is needed, do not edit `feed_body.html` to embed one. Instead:
+If a visible count is needed, the default paginator does not provide one. Use
+one of these supported approaches:
 
-* Use a text/header block whose text contains `{{ total }}` — `{{ ... }}`
-  expressions are resolved by `{% daisie_markup %}` wherever `total` is in
-  context.
-* Override `wagtail_daisIE/blocks/data/feed_body.html` in your project.
-* Or add a dedicated `FeedCountBlock` / template tag in a later change.
+* Override `wagtail_daisIE/blocks/data/feed_body.html` and compute the count in
+  your own view/template tag.
+* Add a dedicated project block or template tag that counts the same filtered
+  queryset.
+* The stock `Paginator` fallback exposes `total`, but it is only used when the
+  countless page subclass is rejected and should not be relied on for normal
+  rendering.
 
 ### Item visibility
 
@@ -202,6 +321,9 @@ When **Let visitors switch layout** is off, `?layout=` is ignored: the setting
 is authoritative.
 
 ### Filtering
+
+Feed filters are parsed and validated with django-filter (FilterSet). The package owns the filter definitions and UI; standard parameter parsing is upstream.
+
 
 Filters are declared per context model (developers) and selected/ordered on the
 Feed (admins):
@@ -267,12 +389,27 @@ Three extras cover the rest:
 * **`autocomplete: true`** (on a `multi` choice filter) renders the searchable
   multi-select control instead of checkbox buttons — the same widget used by the
   `tags`/`languages` form-field types. It works with or without JavaScript.
+  `type: "autocomplete"` is accepted as a shorthand for `type: "choice"` with
+  `autocomplete: true`.
+* **`choice_limit`** — caps how many choices are rendered for that filter.
+  Defaults to `100` for choice filters and `20` for autocomplete filters, and
+  is capped by `WAGTAIL_DAISIE_FEED_MAX_LIMIT`. Selected values outside the
+  limit are always retained with their label. When an autocomplete filter has
+  more choices than its limit, the control searches the remaining choices through
+  the public `feed_filter_choices` endpoint instead of rendering every option.
+
 * **`query`** — a callable `(queryset, params, key) -> queryset` (or dotted path)
   for filters that need annotations or custom lookups, e.g. “at capacity”
   (`queryset.annotate(...).filter(...)`). It takes precedence over `field`.
 * **`sort`** — a `choice`-style filter whose option values are `order_by`
   expressions; the visitor's selection overrides the Feed's **Order by** when
   that filter is placed on the feed.
+
+Filter declarations are validated by a system check (unknown types, missing
+fields, invalid search fields, non-positive `choice_limit`, and unresolvable
+`query` callables). An invalid declaration is skipped with a warning when the
+filterset is built, so one bad filter never disables the others; invalid user
+input skips only the affected filter.
 
 Each selected filter can be styled individually, and the controls offered
 depend on the filter type:
@@ -305,10 +442,12 @@ styling the filter form’s Apply button and the Load more button.
 Filtering, layout and pagination request the feed body fragment from
 `wagtail_daisIE_dynamic:feed_items` and swap it in place with
 [htmx](htmx.md), so the page does not reload. Filters fire a request on change
-(and after a short typing delay for the search input); **Load more** requests the
-next slice with `?limit=<n>` (a cumulative window, so no duplicate items). With
-**Infinite scroll** enabled the same request fires when the button scrolls into
-view; otherwise a **Load more** button is shown.
+(and after a short typing delay for the search input). **Load more** requests the
+next page with `?page=N` and appends only the new items to the items container,
+while updating the next/previous controls out of band; the previous control is
+hidden during this append but a real previous link remains in the DOM for
+no-JavaScript. With **Infinite scroll** enabled the same request fires when the
+button scrolls into view; otherwise a **Load more** button is shown.
 
 The page URL is updated with the active filter and layout state so a copied or
 refreshed URL restores the same feed. Pages containing more than one feed do not
@@ -316,9 +455,13 @@ synchronise the URL, to avoid one feed overwriting another. The per-placement
 layout override and page context are carried internally on feed requests, not
 in the visible URL.
 
+Legacy `limit` and `offset` query parameters are still parsed by the feed and
+are preserved when the URL is rewritten after a filter change. New pagination
+links use `page`; the legacy parameters remain for old or bookmarked URLs.
+
 Every control is a real `GET` form field or link, so the feed still works
 without JavaScript — the page reloads and the server renders the same state
-(the block reads `?limit=`/`?layout=` from the request).
+(the block reads `?page=`/`?layout=` from the request).
 
 ### Example: a blog feed
 
@@ -413,5 +556,5 @@ components:
 * **Bread calendar** — breads grouped by `added_on`, with an add-to basket
   action per event card.
 
-See `demo/blog/actions.py`, `demo/blog/filters.py`, `demo/blog/models.py` and
-`demo/blog/management/commands/load_initial_data.py`.
+See `demo/breads/actions.py`, `demo/blog/filters.py`, `demo/breads/models.py`
+and `demo/base/management/commands/load_initial_data.py`.

@@ -1,0 +1,39 @@
+{% load i18n %}
+<p>{% trans "A Swap is a pair of labels that lets the reader switch between two views of the same content, for example Grid and List, or Dark and Light. Only one view is shown at a time." %}</p>
+
+<h2>{% trans "Toggle or Swap?" %}</h2>
+<ul>
+    <li>{% trans "Use a Toggle when the choice is on or off and only one side has content." %}</li>
+    <li>{% trans "Use a Swap when both choices show content, such as two layouts of the same items." %}</li>
+</ul>
+
+<h2>{% trans "Add a swap" %}</h2>
+<ol>
+    <li>{% trans "Add a Swap block and set a Logic key." %}</li>
+    <li>{% trans "Set the two labels. They should name the views, not say « on » and « off »." %}</li>
+    <li>{% trans "Give each view's blocks the same key in their Visibility settings, using one key per view." %}</li>
+</ol>
+
+<h2>{% trans "Keys and views" %}</h2>
+<p>{% trans "Each view needs its own key, for example" %} <code>view-grid</code> {% trans "and" %} <code>view-list</code>. {% trans "The swap itself uses a separate key that both views share." %}</p>
+
+<h2>{% trans "Feeds and calendars" %}</h2>
+<p>{% trans "A swap inside a feed item or calendar event is scoped to that item; it does not change other items." %}</p>
+
+<h2>{% trans "Accessibility" %}</h2>
+<ul>
+    <li>{% trans "Label both sides with real words, not icons alone, or add accessible labels." %}</li>
+    <li>{% trans "Keep both views semantically equivalent; the reader should not lose information by switching." %}</li>
+</ul>
+
+<h2>{% trans "Troubleshooting" %}</h2>
+<ul>
+    <li><strong>{% trans "Both views show at once." %}</strong> {% trans "The two views are using the same key. Give each view its own key." %}</li>
+    <li><strong>{% trans "Switching does nothing." %}</strong> {% trans "No block uses either view key." %}</li>
+</ul>
+
+<h2>{% trans "Related guides" %}</h2>
+<ul>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'toggles' %}">{% trans "Toggles" %}</a></li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'form-field-layout' %}">{% trans "Form field layout" %}</a></li>
+</ul>

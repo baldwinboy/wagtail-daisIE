@@ -28,11 +28,66 @@ Controllers have a friendly **Logic label** and a default state:
 - Swap: **On by default**.
 
 Blocks that should react to a switch select the same **Control key** and choose
-whether they appear when the switch is **on** or **off**.
+whether they appear when the switch is **on** or **off**. The **Control key**
+suggestions show the controller's **Logic label** when one is set and fall back
+to the key when it is empty.
 
 Switch keys are case-sensitive. Missing keys keep the target hidden in browsers
 that support `:has()`; browsers without `:has()` keep content visible as a
 progressive-enhancement fallback.
+
+## Toggle and Swap controls
+
+`Toggle` and `Swap` are the switch controllers. Both expose a **Logic key**
+and a default state.
+
+### Toggle
+
+A `Toggle` is a styled checkbox with `role="switch"`. It can be used in two
+ways:
+
+- as an ordinary form field, by setting **Field name**;
+- as a visibility controller, by setting **Logic key**.
+
+It has **Helper text** and **Helper design**, reused from the shared helper
+partial, and **Field layout** like other data-input blocks. Its default state
+is controlled by **On by default**.
+
+When no logic key is set, the toggle renders only as a form field and emits no
+switch CSS.
+
+### Swap
+
+A `Swap` swaps two pieces of content (`On` / `Off`) with a checkbox. It has
+**On**, **Off**, **Effect**, **Logic key**, **On by default** and the usual
+design controls. Its checkbox carries `role="switch"`.
+
+When no logic key is set, the swap renders only as a visual toggle and emits no
+switch CSS.
+
+### Helper text and design
+
+Toggle helper text uses the shared helper partial, so its markup and
+`aria-describedby` link are consistent with checkboxes. `helper_design`
+applies the same typography, spacing, border and background controls as other
+input blocks.
+
+Swap has no helper text; its on/off text is the visible control label. Design
+classes and background styles render on the `swap` label.
+
+### Keys and scopes
+
+Logic keys must be valid slugs and are case-sensitive. Duplicate controller
+keys within the same rendered scope are rejected when the page, menu, feed or
+calendar is saved. A target may reference a key that is not present; it stays
+hidden in browsers that support `:has()`.
+
+Controllers are scoped to the current render context:
+
+- page, detail page, form page, error page, allauth page: page-wide;
+- feed item: within that feed item;
+- calendar event: within that event;
+- menu: within that menu.
 
 ## Context conditions
 
@@ -105,7 +160,9 @@ Controllers emit per-key CSS:
 - menus use `[data-daisie-menu]:has(...)`.
 
 The CSS is only active under `@supports selector(:has(*))`. Without `:has()`
-support, targets stay visible.
+support, targets stay visible. The structural rules live in
+`static/wagtail_daisIE/css/tailwind/visibility.css`, which the runtime compiler
+bundles into every page.
 
 ## Validation
 
@@ -121,3 +178,55 @@ support, targets stay visible.
 Alternate feed item designs (`Feed.item_variants` and the public
 `FeedItemVariantBlock`) were removed. Existing feeds keep their single item
 design; visibility conditions replace the old variant conditions.
+
+## Page audience denial
+
+A page (or form page) can be limited to audiences. When a visitor is denied,
+the **Audience** settings choose what happens:
+
+- **403** — render the site's forbidden error page (default).
+- **404** — raise `Http404`.
+- **Redirect** — send the visitor to a destination.
+
+For **Redirect**, the destination is resolved in this order:
+
+1. `WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK`, when configured;
+2. the page's static **Redirect link** (`audience_denied_destination`);
+3. otherwise the forbidden error page.
+
+### Conditional denial hook
+
+Set the hook to decide the destination per visitor. It receives the request and
+the page, and returns a URL string or `None`:
+
+```python
+# settings.py
+WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK = "myapp.audience.denied_url"
+```
+
+```python
+# myapp/audience.py
+def denied_url(request, page):
+    """Anonymous -> login, approved peer -> dashboard, others -> apply."""
+    user = getattr(request, "user", None)
+    if not user or not user.is_authenticated:
+        return f"{reverse('account_login')}?next={request.path}"
+    if is_approved_peer(user):
+        return reverse("peer-dashboard")
+    return reverse("peer-apply")
+```
+
+Behaviour:
+
+- Returning `None` or `""` falls through to the page's static redirect link.
+- An exception inside the hook is logged with the page pk and ignored; the
+  request falls back to the static destination or the 403 page. It never
+  raises a 500.
+- Only `http`, `https`, `ftp`, `ftps`, `mailto` and `tel` destinations redirect.
+  Any other scheme is refused and falls back to the 403 page.
+- Audience mode **404** wins before any redirect resolution.
+- `manage.py check` reports `wagtail_daisIE.E004` when the dotted path cannot be
+  imported or is not callable.
+
+The hook applies to every page that composes `PageAudienceMixin`
+(`StyledPageMixin`, form pages and detail pages).

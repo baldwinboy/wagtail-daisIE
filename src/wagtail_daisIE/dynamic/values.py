@@ -49,4 +49,40 @@ def normalize_text_value(value):
     return ", ".join(str(item) for item in values)
 
 
-__all__ = ["iter_values", "normalize_text_value"]
+def stream_value(value, default=None):
+    """Return the first item's mapping from a StreamValue, else ``default``.
+
+    Only bound stream values are accepted; a plain dict or a raw
+    ``(type, value)`` pair is not a documented shape.
+    """
+    if not value:
+        return default
+    try:
+        first = value[0]
+    except (IndexError, KeyError, TypeError):
+        return default
+    first = getattr(first, "value", first)
+    return first if isinstance(first, dict) else default
+
+
+def normalize_options(raw):
+    """Return ``[{"value", "label"}]`` from scalars, pairs or mappings."""
+    options = []
+    for item in raw or []:
+        if isinstance(item, dict):
+            value = item.get("value")
+            label = item.get("label", value)
+        elif isinstance(item, (list, tuple)) and len(item) == 2:
+            value, label = item
+        else:
+            value = label = item
+        options.append({"value": value, "label": label})
+    return options
+
+
+__all__ = [
+    "iter_values",
+    "normalize_options",
+    "normalize_text_value",
+    "stream_value",
+]

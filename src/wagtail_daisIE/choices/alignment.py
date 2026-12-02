@@ -17,6 +17,7 @@ ALIGNMENT_CHOICES = ChoiceList(
 JUSTIFY_CHOICES = ChoiceList(
     [
         *ALIGNMENT_CHOICES,
+        ("justify-center", _("Center")),
         ("justify-between", _("Space between")),
         ("justify-around", _("Space around")),
         ("justify-evenly", _("Space evenly")),

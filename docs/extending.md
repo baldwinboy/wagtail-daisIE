@@ -87,6 +87,11 @@ Use `inline` for an inline counterpart, `inline_layout` for a specialized
 container, and `layout` only for a full common layout. Never put a full layout
 inside `layout`.
 
+For tab content, use the tab-safe palettes (`tab_layout`,
+`tab_layout_container_content`, `tab_content`) and their dedicated block classes
+(`TabLayoutItemBlock`, `TabRowBlock`, `TabColumnBlock`, `TabGridBlock`). Never
+add a full `TabsBlock` to a tab palette; use `tabs_inline` for nested tabs.
+
 `PaletteStreamBlock` rejects constructor arguments on purpose; put the label and
 `required` flag in the subclass `Meta` so the block stays declarative and
 compact in migrations. If the containing `StructBlock` has no explicit
@@ -162,6 +167,14 @@ real Django form, returning a fragment for htmx and a normal redirect with
 `{% daisie_messages %}` without it. This is how a single page can host several
 independent, app-owned mini-forms inside a **Tab** block — see
 [htmx.md](htmx.md) and [forms.md](forms.md#form-pages-vs-the-action-form-block).
+
+## Runtime Tailwind placeholder IDs
+
+`tailwindcss/placeholder.py` owns two IDs that `tailwind_jit.js` must match:
+`JIT_PLACEHOLDER_ID = "daisyui-jit-styles"` and
+`JIT_CONFIG_ID = "daisyui-jit-config"`. They are internal (not exported from
+`tailwindcss/__init__.py`); change the Python constants and the JS constants
+together.
 
 ## Test settings
 

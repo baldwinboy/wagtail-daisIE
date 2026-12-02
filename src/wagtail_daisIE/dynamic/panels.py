@@ -50,20 +50,21 @@ def _bound_model_fields(feed):
     Each entry carries ``active`` so the saved model's block renders visible and
     ``w-rules`` reveals another when the admin changes **context model**.
     """
-    active_key = getattr(feed, "context_model", "") or ""
+    active_key = feed.context_model or ""
     models = []
     for key, config in get_context_models().items():
-        model = config.model if config is not None else None
+        active = key == active_key
+        model = config.model
         models.append(
             {
                 "key": key,
-                "label": str(config.label) if config else key,
-                "model_label": model._meta.label if model is not None else "",
-                "summary": str(config.source_summary) if config else "",
-                "examples": config.examples(limit=100) if config else [],
-                "fields": config.help_fields(limit=None) if config else [],
-                "filters": sorted(config.get_filters().keys()) if config else [],
-                "active": key == active_key,
+                "label": str(config.label),
+                "model_label": model._meta.label if model else config.model_path,
+                "summary": str(config.source_summary),
+                "examples": config.examples() if active else [],
+                "fields": config.help_fields() if active else [],
+                "filters": sorted(config.get_filters().keys()),
+                "active": active,
             }
         )
     return {"key": active_key, "models": models}

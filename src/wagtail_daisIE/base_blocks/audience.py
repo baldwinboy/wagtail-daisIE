@@ -1,9 +1,10 @@
 import logging
 
+from urllib.parse import urlsplit
+
 from django import forms
 from django.conf import settings
-from django.http import Http404
-from django.shortcuts import redirect
+from django.http import Http404, HttpResponseRedirect
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext_lazy as _
 from wagtail import blocks
@@ -12,6 +13,33 @@ from .compact import DaisieStructBlock
 
 
 logger = logging.getLogger(__name__)
+
+#: Schemes accepted by link destinations and their redirect responses.
+AUDIENCE_DENIED_REDIRECT_SCHEMES = (
+    "http",
+    "https",
+    "ftp",
+    "ftps",
+    "mailto",
+    "tel",
+)
+
+
+class _AudienceDeniedRedirect(HttpResponseRedirect):
+    allowed_schemes = list(AUDIENCE_DENIED_REDIRECT_SCHEMES)
+
+
+def _audience_denied_redirect(url: str) -> HttpResponseRedirect | None:
+    """Return a redirect for ``url``, or ``None`` when its scheme is rejected."""
+    scheme = urlsplit(url).scheme.lower()
+    if scheme and scheme not in AUDIENCE_DENIED_REDIRECT_SCHEMES:
+        logger.warning(
+            "Refusing audience-denied redirect with unsupported scheme %r: %r",
+            scheme,
+            url,
+        )
+        return None
+    return _AudienceDeniedRedirect(url)
 
 
 def get_audience_choices():
@@ -125,11 +153,67 @@ class PageAudienceMixin:
     """Page-level audience gating.
 
     Composed by ``StyledPageMixin`` (and form pages). Concrete classes supply
-    the ``audience`` StreamField and the ``audience_denied``/``audience_denied_page``
-    fields.
+    the ``audience`` StreamField and the ``audience_denied``/
+    ``audience_denied_destination`` fields.
+
+    When ``audience_denied`` is ``"redirect"``, the destination comes from the
+    dotted-path callable in ``WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK`` first, then
+    from the page's static ``audience_denied_destination`` link.
     """
 
     audience_denied = "403"
+
+    def get_audience_denied_hook_url(self, request):
+        """Return a per-request denial URL from the configured hook.
+
+        The hook is ``callable(request, page) -> str | None``. It lets a project
+        choose a different destination per visitor (for example login for
+        anonymous visitors, a dashboard for approved peers and an application
+        section for everyone else). A ``None`` or empty result falls through to
+        the page's static destination. An exception is logged with page and
+        request context and is treated as no hook result, never a 500.
+        """
+        hook_path = getattr(settings, "WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK", "")
+        if not hook_path:
+            return ""
+        try:
+            hook = import_string(hook_path)
+        except ImportError:
+            logger.error(
+                "WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK %r cannot be imported; "
+                "falling back to the page destination.",
+                hook_path,
+            )
+            return ""
+        try:
+            url = hook(request, self)
+        except Exception:
+            logger.exception(
+                "Audience-denied hook %r failed for page %s; falling back to "
+                "the page destination.",
+                hook_path,
+                getattr(self, "pk", None),
+            )
+            return ""
+        return str(url or "")
+
+    def get_audience_denied_url(self, request):
+        url = self.get_audience_denied_hook_url(request)
+        if url:
+            return url
+        destination = getattr(self, "audience_denied_destination", None)
+        if not destination:
+            return ""
+        context = {}
+        get_context = getattr(self, "get_daisie_context", None)
+        if callable(get_context):
+            context.update(get_context(request) or {})
+        context.setdefault("request", request)
+        context.setdefault("page", self)
+        context.setdefault("self", self)
+        from ..base_blocks.link import link_url
+
+        return link_url(destination, context=context) or ""
 
     def get_audience_keys(self):
         stream = getattr(self, "audience", None)
@@ -142,10 +226,12 @@ class PageAudienceMixin:
         return evaluate_audience(self.get_audience_keys(), request)
 
     def audience_denied_response(self, request):
-        if self.audience_denied == "redirect" and getattr(
-            self, "audience_denied_page_id", None
-        ):
-            return redirect(self.audience_denied_page.url)
+        if self.audience_denied == "redirect":
+            url = self.get_audience_denied_url(request)
+            if url:
+                response = _audience_denied_redirect(url)
+                if response is not None:
+                    return response
         if self.audience_denied == "404":
             raise Http404
         from ..errors.handlers import render_error_page

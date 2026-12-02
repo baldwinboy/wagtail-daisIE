@@ -24,6 +24,28 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
 }
 ```
 
+## Searchable fields
+
+Context models can declare `search_fields` for the admin binding chooser:
+
+```python
+WAGTAIL_DAISIE_CONTEXT_MODELS = {
+    "member": {
+        "label": "Member",
+        "model": "auth.User",
+        "search_fields": ["username", "first_name", "last_name", "email"],
+    },
+}
+```
+
+When `search_fields` is omitted, the safe fallback fields `title`, `name`,
+`slug` and `label` are used only when present on the model. Password-like
+fields are never searched, even when explicitly listed.
+
+Feed filters declared on the same model can also set `choice_limit` to bound how
+many choices each filter renders; see
+[data-components.md](data-components.md#filtering).
+
 Each entry supports:
 
 | Key | Description |
@@ -38,7 +60,10 @@ Each entry supports:
 | `select_related` / `prefetch_related` | Eager loading for url-sourced lookups. |
 | `queryset` | Optional dotted callable (or callable) `(request, page) -> QuerySet` used by data blocks to scope/filter rows (e.g. live posts for the blog feed). |
 | `filters` | Optional typed filters for feeds (choice — optionally `multi`/`autocomplete` — boolean, date, date range, number range, search, sort; plus a `query` callable for custom lookups) — see [data-components.md](data-components.md#filtering). |
-| `fields` | Optional allow-list used by the help panel. |
+| `fields` | Optional allow-list for `field_docs()` and `help_fields()`. Use `"url"` to keep the synthetic URL expression for URL-sourced models. Unknown field names are logged and ignored. |
+
+An empty `fields` list keeps the current full-field behaviour. A non-empty list
+restricts both the model-field documentation and the help-panel field list.
 
 The configured values are resolved at render time and injected into the page
 context. Blocks render with their own context, so `wagtail_daisIE` copies the
@@ -165,6 +190,15 @@ The instance picker is a searchable chooser: type to filter, use **Show all**
 to browse (up to 500 results), and use the arrow keys and Enter to select. It is
 a labelled combobox and works with the keyboard alone.
 
+The admin binding-search endpoint caps every response at 20 results; the
+requested `limit` is clamped to that same maximum and the chooser requests it.
+
+### Saved bindings
+
+Specific-instance bindings render their currently selected value server-side.
+The editor does not make a background request to resolve an already saved
+binding, and the inline chooser remains searchable when changing it.
+
 ### Blog feed example
 
 The demo's blog index uses a **Model list** bound to the `blog_post` context
@@ -189,7 +223,7 @@ and whole pages:
 
 * Blocks: the **Audience** setting in the block's settings panel.
 * Pages: the page-level **Audience** field, plus **When access is denied**
-  (show a 403, show a 404, or redirect to a chosen page). See
+  (show a 403, show a 404, or redirect to a chosen link). See
   [Audience-gated pages](error-pages.md#audience-gated-pages).
 
 When empty, content is visible to everyone. Multiple selected audiences are a

@@ -21,9 +21,12 @@ def has_newsletter(request):
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated:
         email = user.email
-    return bool(email) and AudienceMember.objects.filter(
-        audience__name="Newsletter", email__iexact=email
-    ).exists()
+    return (
+        bool(email)
+        and AudienceMember.objects.filter(
+            audience__name="Newsletter", email__iexact=email
+        ).exists()
+    )
 
 
 def staff_users():

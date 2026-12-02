@@ -30,7 +30,7 @@ returns a space-separated string, e.g. `build_typography_css` returns
 
 `TypographyDesignBlock.max_lines` adds `line-clamp-<n>` through
 `build_line_clamp_css`. Values are 1–6; an empty value leaves text
-untruncated. The class is safelisted as `line-clamp-{1..6}` and clamps text with
+untruncated. The class is compiled at render time and clamps text with
 CSS rather than slicing HTML, so rich-text markup stays intact.
 
 Font families store the theme role (or custom name) and render as
@@ -80,7 +80,7 @@ to all blocks that use the container channel. Use it deliberately.
 
 Inheritance is per element category and strictly isolated. Each `ThemedBlock`
 declares a `default_css_key` (`container`, `text`, `button` or `media`) and
-reads/writes the matching `<category>_css` context channel:
+reads the matching `<category>_css` context channel:
 
 ```python
 key = f"{self.default_css_key}_css"
@@ -89,15 +89,25 @@ own = build_design_css(value.get("design"))
 context["block_css"] = build_class(
     channel, parent_context.get("menu_default_css", ""), own
 )
-context[key] = build_class(channel, own)
+# Descendants keep the page channel but not this block's design.
+context["menu_default_css"] = ""
+context["menu_default_style"] = ""
 ```
 
 - `block_css` is render-only; templates write it into `class`.
-- A category's classes only ever reach descendants of the same category, so a
-  container's styles cannot bleed into text, buttons or media.
+- The page category channel stays in the context, so page defaults reach every
+  block of that category, including nested blocks.
+- A block's own design is not written back into `<category>_css`. It styles
+  the current element only, so a container's own padding, background or border
+  cannot bleed into text, buttons or media inside it.
 - `MenuItemDesignBlock` is the exception: menu templates set the
-  `menu_default_css` channel, which every category inherits, so
-  `DaisyUIMenu.item_design` still applies to every menu item.
+  `menu_default_css`/`menu_default_style` channels, which the top-level item of
+  any category inherits. `ThemedBlock` clears both channels before rendering
+  descendants, so `DaisyUIMenu.item_design` does not cascade into nested
+  content.
+- Tabs, reusable blocks and calendar event cards follow the same boundary:
+  `panel_design`, the reusable wrapper design and the calendar wrapper design
+  style their own elements and are not visible to the content they render.
 
 `StyledPageMixin.get_context` seeds the four channels from
 `PageDesignBlock` (see [architecture.md](architecture.md#page-rendering)), so
@@ -127,19 +137,19 @@ without duplicating templates. The generated `manifest.json`,
 `favicon/urls.py`, so they can be referenced by absolute URL from the manifest
 and from `browserconfig.xml`.
 
-## CSS production (committed Tailwind + DaisyUI)
+## CSS production (runtime Tailwind + DaisyUI)
 
-The base stylesheet is prebuilt and committed
-(`static/wagtail_daisIE/css/daisie.css`) and linked with `{% daisyui_styles %}`.
-It contains Tailwind, daisyUI and every class enumerated in `choices/*` (via the
-generated `tailwind/safelist.css`). The opt-in responsive stylesheet
-(`daisie-responsive.css`) adds breakpoint variants. Arbitrary colour utilities
-are generated at request time by `ArbitraryCSSMiddleware`. See
-[assets.md](assets.md).
+Templates include `{% daisyui_jit_placeholder %}`. It links the committed
+minimal `daisie-base.css`, then `TailwindCSSMiddleware` prepares the page's
+classes and `tailwind_jit.js` fills the JIT stylesheet. The compiler scans
+`class` and `data-daisie-selected-class` attributes, so runtime-built class
+strings (button hover/active variants, feed layouts, responsive overrides and
+menu item defaults) are covered automatically. Rebuild the base stylesheet
+with `just build-css`. See [assets.md](assets.md).
 
-Because the safelist is generated from `choices/*`, runtime-built class strings
-(for example the button hover/active variants and the feed layout containers in
-`dynamic/feeds.py`) are covered automatically.
+There is no responsive stylesheet to enable: breakpoint utilities are compiled
+when an editor renders them. Arbitrary colour utilities such as
+`bg-[#0080ff]` are compiled by the same pipeline.
 
 ### Responsive design
 
@@ -149,9 +159,8 @@ reusing the design panel's slider plus native selects for text alignment and
 layout properties. Side is shown only for padding, margin and gap (Wagtail's
 `w-rules`); the matching control is switched with `w-zone`.
 Entries render as prefixed classes (`md:p-8 lg:text-2xl`) and are stored only
-when an editor adds one. The breakpoint variants live in the opt-in
-`daisie-responsive.css`, enabled with `WAGTAIL_DAISIE_RESPONSIVE_CSS = True`.
-See [assets.md](assets.md).
+when an editor adds one. Those classes are compiled by the runtime pipeline
+when the page renders. See [assets.md](assets.md).
 
 ### Backgrounds
 
@@ -213,9 +222,10 @@ available in pages, form pages and allauth bodies.
 `--radius-*`, `--size-*`, `--font-*` custom properties as inline CSS, plus a
 `.font-<role>` rule and the theme-scoped body/heading/subheading/code defaults
 for each font family. A page renders with its theme by overriding those
-variables; the shared structural CSS comes from the committed `daisie.css`.
+variables; the shared structural CSS comes from the runtime-compiled
+stylesheet.
 
-Base templates also render `{% daisyui_all_themes_css %}`, which emits those
+Base templates also render `{% daisyui_all_themes_css daisyui_theme %}`, which emits those
 variables for **every** configured theme. Without it, a `data-theme` (or the
 theme toggle) naming another theme has no variables and daisyUI's built-in
 `@media (prefers-color-scheme: dark) { :root:not([data-theme]) }` fallback can

@@ -2,35 +2,13 @@ from django import template
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.templatetags.static import static
-from django.utils.html import format_html, format_html_join
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+
+from wagtail_daisIE.tailwindcss import placeholder_html
 
 
 register = template.Library()
-
-
-@register.simple_tag
-def daisyui_styles():
-    """Render the stylesheet link(s) for the committed DaisyUI CSS.
-
-    The responsive stylesheet is opt-in through
-    ``WAGTAIL_DAISIE_RESPONSIVE_CSS`` and must be loaded after the base
-    stylesheet so its media-query utilities win.
-
-    Usage::
-
-        {% load wagtail_daisIE_tags %}
-        {% daisyui_styles %}
-    """
-    links = [
-        static("wagtail_daisIE/css/daisie.css"),
-        static("wagtail_daisIE/css/daisie-visibility.css"),
-    ]
-    if getattr(settings, "WAGTAIL_DAISIE_RESPONSIVE_CSS", False):
-        links.append(static("wagtail_daisIE/css/daisie-responsive.css"))
-    return format_html_join(
-        "\n", '<link rel="stylesheet" href="{}">', ((link,) for link in links)
-    )
 
 
 @register.simple_tag(takes_context=True)
@@ -86,60 +64,9 @@ def daisyui_theme_css(theme):
 
 @register.simple_tag
 def daisyui_theme_inline_css(theme):
-    colors = theme.colors.first()
-    radii = theme.radii.first()
-    sizes = theme.sizes.first()
-    effects = theme.effects.first()
+    from ..theme_css import theme_variable_css
 
-    lines = [f'[data-theme="{theme.name}"] {{']
-    lines.append(f"  color-scheme: {theme.color_scheme};")
-
-    if colors:
-        lines.append("")
-        for var_name, value in (
-            ("--color-primary", colors.primary),
-            ("--color-primary-content", colors.primary_content),
-            ("--color-secondary", colors.secondary),
-            ("--color-secondary-content", colors.secondary_content),
-            ("--color-accent", colors.accent),
-            ("--color-accent-content", colors.accent_content),
-            ("--color-neutral", colors.neutral),
-            ("--color-neutral-content", colors.neutral_content),
-            ("--color-base-100", colors.base_100),
-            ("--color-base-200", colors.base_200),
-            ("--color-base-300", colors.base_300),
-            ("--color-base-content", colors.base_content),
-            ("--color-info", colors.info),
-            ("--color-info-content", colors.info_content),
-            ("--color-success", colors.success),
-            ("--color-success-content", colors.success_content),
-            ("--color-warning", colors.warning),
-            ("--color-warning-content", colors.warning_content),
-            ("--color-error", colors.error),
-            ("--color-error-content", colors.error_content),
-        ):
-            lines.append(f"  {var_name}: {value};")
-
-    if radii:
-        lines.append("")
-        lines.append(f"  --radius-selector: {radii.selector};")
-        lines.append(f"  --radius-field: {radii.field};")
-        lines.append(f"  --radius-box: {radii.box};")
-
-    if sizes:
-        lines.append("")
-        lines.append(f"  --size-selector: {sizes.selector};")
-        lines.append(f"  --size-field: {sizes.field};")
-        lines.append(f"  --border: {sizes.border};")
-
-    if effects:
-        lines.append("")
-        lines.append(f"  --depth: {1 if effects.depth else 0};")
-        lines.append(f"  --noise: {1 if effects.noise else 0};")
-
-    lines.append("}")
-
-    return mark_safe("\n".join(lines))  # noqa: S308
+    return mark_safe(theme_variable_css(theme))  # noqa: S308
 
 
 # ---------------------------------------------------------------------------
@@ -176,6 +103,10 @@ def daisyui_menu(context, menu_name, css_class=""):
             "menu_item_style": "",
             "menu_design_css": "",
             "menu_design_style": "",
+            "main_container_design_css": "",
+            "main_container_design_style": "",
+            "end_container_design_css": "",
+            "end_container_design_style": "",
             **values,
         }
 
@@ -191,11 +122,17 @@ def daisyui_menu(context, menu_name, css_class=""):
         "menu_css": css_class,
         "request": request,
         "daisyui_theme": context.get("daisyui_theme"),
-        "menu_theme": menu.get_theme(),
+        # The menu follows the active page/cookie theme; a stored menu theme is
+        # only a fallback for contexts without a themed page (e.g. previews).
+        "menu_theme": context.get("daisyui_theme") or menu.get_theme(),
         "menu_item_css": menu.get_item_css(),
         "menu_item_style": menu.get_item_style(),
         "menu_design_css": menu.get_menu_design_css(),
         "menu_design_style": menu.get_menu_design_style(),
+        "main_container_design_css": menu.get_main_container_design_css(),
+        "main_container_design_style": menu.get_main_container_design_style(),
+        "end_container_design_css": menu.get_end_container_design_css(),
+        "end_container_design_style": menu.get_end_container_design_style(),
         **values,
         "daisie_visibility_scope": "menu",
     }
@@ -215,25 +152,11 @@ def daisyui_theme_background_css(theme):
 
 @register.simple_tag
 def daisyui_theme_background_inline_css(theme):
-    """Return background CSS string for a theme.
+    """Return background CSS string for a theme."""
+    from ..theme_css import theme_background_css
 
-    Supports multiple layers: solid colours, gradients with stops, and
-    images with positioning, size, and repeat.
-    """
-    bg = theme.background.first()
-    if not bg:
-        return ""
-
-    css_value = bg.get_effective_background()
-    if not css_value:
-        return ""
-
-    lines = [
-        f'[data-theme="{theme.name}"], :root:has(.theme-controller[value="{theme.name}"]:checked) {{',
-        f"  background: {css_value};",
-        "}",
-    ]
-    return mark_safe("\n".join(lines))  # noqa: S308
+    css = theme_background_css(theme)
+    return mark_safe(css) if css else ""  # noqa: S308
 
 
 @register.inclusion_tag("wagtail_daisIE/tags/font_cdns.html")
@@ -246,18 +169,6 @@ def daisyui_theme_font_cdns(theme):
         {% daisyui_theme_font_cdns daisyui_theme %}
     """
     return {"theme": theme}
-
-
-@register.simple_tag
-def daisyui_theme_font_inline_cdns(theme):
-    """Return font CDNs string for a theme."""
-    font_cdns = theme.font_cdns.all()
-    if not font_cdns:
-        return ""
-
-    lines = [f'<link rel="stylesheet" href="{cdn.url}">' for cdn in font_cdns]
-
-    return mark_safe("\n".join(lines))  # noqa: S308
 
 
 @register.inclusion_tag("wagtail_daisIE/tags/font_css.html")
@@ -275,11 +186,10 @@ def daisyui_theme_font_css(theme):
 @register.simple_tag
 def daisyui_theme_font_inline_css(theme):
     """Return font CSS string for a theme."""
-    html = render_to_string("wagtail_daisIE/tags/font_css.html", {"theme": theme})
-    if "<style>" not in html:
-        return ""
-    css = html.split("<style>", 1)[1].split("</style>", 1)[0]
-    return mark_safe(css.strip())  # noqa: S308
+    from ..theme_css import theme_font_css
+
+    css = theme_font_css(theme)
+    return mark_safe(css) if css else ""  # noqa: S308
 
 
 @register.inclusion_tag("wagtail_daisIE/tags/full_css.html")
@@ -295,13 +205,17 @@ def daisyui_theme_full_css(theme):
 
 
 @register.inclusion_tag("wagtail_daisIE/tags/all_themes_css.html")
-def daisyui_all_themes_css():
+def daisyui_all_themes_css(theme=None):
     """Render the CSS variables for every configured theme.
 
     With only the active theme's variables in the document, any ``data-theme``
     (or the theme toggle) that names another theme has no variables and daisyUI's
     built-in ``prefers-color-scheme: dark`` fallback can leak in. Emitting them
     all keeps every page and the toggle consistent.
+
+    ``theme`` is included even when the database query fails (for example on an
+    error page with the database down), so callers do not need a second
+    single-theme inclusion.
     """
     from ..models import DaisyUITheme
 
@@ -309,6 +223,11 @@ def daisyui_all_themes_css():
         themes = list(DaisyUITheme.objects.all())
     except Exception:  # pragma: no cover - e.g. error pages with the DB down
         themes = []
+
+    if theme:
+        theme_pk = getattr(theme, "pk", None)
+        if theme_pk is None or not any(item.pk == theme_pk for item in themes):
+            themes.append(theme)
     return {"themes": themes}
 
 
@@ -462,6 +381,27 @@ def daisie_block_css(context, value):
     )
 
 
+@register.simple_tag
+def daisie_design_css(value):
+    """Return a block value's own design and responsive classes."""
+    from ..base_blocks.css import build_class, build_design_css
+    from ..base_blocks.responsive import build_responsive_css
+
+    value = value or {}
+    return build_class(
+        build_design_css(value.get("design")),
+        build_responsive_css(value.get("responsive")),
+    )
+
+
+@register.simple_tag
+def daisie_design_style(value):
+    """Return a block value's own background style."""
+    from ..base_blocks.css import build_background_style
+
+    return build_background_style((value or {}).get("design"))
+
+
 @register.simple_tag(takes_context=True)
 def daisyui_main_attrs(context, theme=None):
     """Render ``class``/``style`` attributes for the main container."""
@@ -481,3 +421,15 @@ def daisyui_main_attrs(context, theme=None):
     if style:
         parts.append(format_html(' style="{}"', style))
     return mark_safe("".join(parts))  # noqa: S308
+
+
+@register.simple_tag
+def daisyui_jit_placeholder():
+    """Return the base stylesheet, JIT placeholder, config and client script.
+
+    Put it in ``<head>``, enable ``TailwindCSSMiddleware`` and include
+    ``wagtail_daisIE.tailwindcss.urls``. The middleware fills the JSON config;
+    ``tailwind_jit.js`` fetches or compiles the stylesheet and fills the
+    placeholder.
+    """
+    return placeholder_html()

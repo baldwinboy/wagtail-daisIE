@@ -57,6 +57,7 @@ def render_email_template(
     request=None,
     site=None,
     from_email=None,
+    extra_context=None,
 ):
     """Render ``template`` into a :class:`RenderedEmail`.
 
@@ -68,6 +69,8 @@ def render_email_template(
         recipient=recipient,
         payload=payload,
     )
+    if extra_context:
+        context.update(extra_context)
     mjml_source = template.get_mjml(context=context)
     html = mjml2html(mjml_source)
     subject = render_placeholders(

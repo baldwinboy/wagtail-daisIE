@@ -1,0 +1,40 @@
+{% load i18n %}
+<p>{% trans "A Toggle is a switch that shows or hides other blocks. It looks like a checkbox, but instead of submitting a value it controls content elsewhere on the page." %}</p>
+
+<h2>{% trans "Add a toggle and give it a key" %}</h2>
+<ol>
+    <li>{% trans "Add a Toggle block." %}</li>
+    <li>{% trans "Set a Logic key, for example" %} <code>advanced</code>. {% trans "Keys must be unique on the page." %}</li>
+    <li>{% trans "Add a label so the reader knows what it controls." %}</li>
+</ol>
+
+<h2>{% trans "Point content at the toggle" %}</h2>
+<p>{% trans "Open any block's Visibility settings and enter the same key under Controlled by a switch. That block is now hidden unless the toggle is on." %}</p>
+<ul>
+    <li>{% trans "Several blocks can share one toggle." %}</li>
+    <li>{% trans "A block can also require a data condition; the condition is checked first." %}</li>
+    <li>{% trans "Hiding is done with CSS, so hidden content is still in the page source. Never hide secrets with a toggle." %}</li>
+</ul>
+
+<h2>{% trans "Default state" %}</h2>
+<p>{% trans "Set the toggle to start off or on. A toggle that starts on is a good way to hide optional detail without pushing it out of reach." %}</p>
+
+<h2>{% trans "Accessibility" %}</h2>
+<ul>
+    <li>{% trans "Always give the toggle a label; a bare switch is confusing." %}</li>
+    <li>{% trans "The label should describe the content it reveals, not the mechanism." %}</li>
+    <li>{% trans "Keyboard users can turn the toggle on and off with the space bar." %}</li>
+</ul>
+
+<h2>{% trans "Troubleshooting" %}</h2>
+<ul>
+    <li><strong>{% trans "Nothing appears when toggled." %}</strong> {% trans "No block uses that key. Check the spelling in both places." %}</li>
+    <li><strong>{% trans "Two toggles fight each other." %}</strong> {% trans "They share a key. Give each its own key." %}</li>
+    <li><strong>{% trans "Content is hidden on older browsers." %}</strong> {% trans "The behaviour needs CSS :has(). Without it, targets stay visible." %}</li>
+</ul>
+
+<h2>{% trans "Related guides" %}</h2>
+<ul>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'switches' %}">{% trans "Switches" %}</a></li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'form-field-layout' %}">{% trans "Form field layout" %}</a></li>
+</ul>

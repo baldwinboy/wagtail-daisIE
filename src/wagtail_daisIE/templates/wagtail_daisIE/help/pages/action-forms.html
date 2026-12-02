@@ -1,0 +1,57 @@
+{% load i18n %}
+<p>{% trans "An Action form collects one or more inputs and posts them to a configured action in a single request. Use it for small settings forms, approval notes and any action that needs more than a button." %}</p>
+
+<h2>{% trans "Action, button and results" %}</h2>
+<p>{% trans "Choose the action, then design the submit button. You can choose what happens after submission:" %}</p>
+<ul>
+    <li><strong>{% trans "Inline" %}</strong> — {% trans "the response replaces the form in place, without a reload." %}</li>
+    <li><strong>{% trans "Reload" %}</strong> — {% trans "the page reloads and shows the response." %}</li>
+    <li><strong>{% trans "Follow the response" %}</strong> — {% trans "the reader is sent wherever the action's response points." %}</li>
+</ul>
+
+<h2>{% trans "Action fields and presets" %}</h2>
+<p>{% trans "Each action in settings may declare its fields. When you choose an action, add a matching field for each one it expects. The field name must match: a mismatch is reported as a validation error on save." %}</p>
+<p>{% trans "An action preset can also set a field's label, required state and options. The action's configuration wins over the values in the block, so an optional preset field stays optional even if you tick Required here." %}</p>
+
+<h2>{% trans "Editor overrides" %}</h2>
+<p>{% trans "You can override a preset field's label and design. You cannot change its name or type. The form refuses to save when a field is configured with a name the action does not declare, or with the wrong type." %}</p>
+
+<h2>{% trans "Optional fields" %}</h2>
+<p>{% trans "Uncheck Required for fields the reader may leave blank. A checkbox is always optional; the checked state is the value." %}</p>
+
+<h2>{% trans "Design" %}</h2>
+<ul>
+    <li>{% trans "Form design styles the whole form: background, border, padding and typography." %}</li>
+    <li>{% trans "Field layout styles each field independently; see" %} <a href="{% url 'wagtail_daisIE:guide-page' 'form-field-layout' %}">{% trans "Form field layout" %}</a>.</li>
+    <li>{% trans "Layout controls how fields are arranged: in a block, in a grid, or in columns." %}</li>
+</ul>
+
+<h2>{% trans "Single and multiple checkboxes" %}</h2>
+<p>{% trans "For one yes/no answer use a checkbox. For several related answers use a Fieldset of checkboxes, or Radio blocks when exactly one answer is allowed. The Fieldset groups them and lets you style the group and each option." %}</p>
+
+<h2>{% trans "Dialog and alert" %}</h2>
+<p>{% trans "Add a confirmation item to ask before submitting, to report after submitting, or both. A dialog is best before a destructive submission; an alert is best afterwards." %}</p>
+
+<h2>{% trans "Behaviours" %}</h2>
+<ul>
+    <li>{% trans "Inline suits tabbed pages with several small forms." %}</li>
+    <li>{% trans "Reload is the simplest option and works without JavaScript." %}</li>
+    <li>{% trans "Follow the response lets the action decide; use it for redirects after success." %}</li>
+</ul>
+
+<h2>{% trans "Audience and visibility" %}</h2>
+<p>{% trans "Action forms support Audience and Visibility. Hiding the form does not secure the action: the handler must check permissions itself." %}</p>
+
+<h2>{% trans "Troubleshooting" %}</h2>
+<ul>
+    <li><strong>{% trans "The form will not save." %}</strong> {% trans "A field name, type or duplicate name does not match the action. Check the error message." %}</li>
+    <li><strong>{% trans "The form is empty." %}</strong> {% trans "No fields were added. Choose the action first, then add the fields it declares." %}</li>
+    <li><strong>{% trans "The form updates the whole page." %}</strong> {% trans "Switch the behaviour to Inline." %}</li>
+</ul>
+
+<h2>{% trans "Related guides" %}</h2>
+<ul>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'action-buttons' %}">{% trans "Action buttons" %}</a></li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'form-field-layout' %}">{% trans "Form field layout" %}</a></li>
+    <li><a href="{% url 'wagtail_daisIE:guide-page' 'feedback-and-input-blocks' %}">{% trans "Feedback and inputs" %}</a></li>
+</ul>

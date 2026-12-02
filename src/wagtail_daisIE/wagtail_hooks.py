@@ -14,9 +14,7 @@ from wagtail.admin.menu import MenuItem
 from wagtail.snippets.models import register_snippet
 
 from .context import (
-    set_current_context_model_key,
     set_current_form_fields,
-    set_current_model_fields,
     set_current_model_key,
     set_current_theme,
     theme_from_instance,
@@ -93,6 +91,20 @@ def register_email_campaign_viewset():
     return EmailCampaignViewSet()
 
 
+@hooks.register("register_snippet_action_menu_item")
+def register_send_campaign_action(model):
+    """Offer a one-off "Send now" action on email campaigns."""
+    if not apps.is_installed("wagtail_daisIE.notifications"):
+        return None
+    from .notifications.models import EmailCampaign
+
+    if model is not EmailCampaign:
+        return None
+    from .notifications.admin import SendCampaignMenuItem
+
+    return SendCampaignMenuItem()
+
+
 @hooks.register("register_admin_viewset")
 def register_allauth_email_viewset():
     if not apps.is_installed("wagtail_daisIE.allauth_emails"):
@@ -166,17 +178,6 @@ def _form_page_fields(page):
     ]
 
 
-def _form_page_model_fields(page):
-    from .dynamic.registry import get_context_model
-    from .forms.models import DaisieFormPage
-
-    if not isinstance(page, DaisieFormPage):
-        return []
-    key = getattr(page, "instance_model", "") or ""
-    config = get_context_model(key) if key else None
-    return config.form_fields() if config is not None else []
-
-
 def _form_page_model_key(page):
     from .forms.models import DaisieFormPage
 
@@ -188,39 +189,13 @@ def _form_page_model_key(page):
 @hooks.register("before_create_page")
 def _set_form_fields_before_create_page(request, parent_page, page_class):
     set_current_form_fields(())
-    set_current_model_fields(())
     set_current_model_key("")
 
 
 @hooks.register("before_edit_page")
 def _set_form_fields_before_edit_page(request, page):
     set_current_form_fields(_form_page_fields(page))
-    set_current_model_fields(_form_page_model_fields(page))
     set_current_model_key(_form_page_model_key(page))
-
-
-# -- END --
-
-
-# Set the context model key on the feed being edited (or "").
-# -- START --
-def _feed_context_model_key(instance):
-    from .feeds.models import Feed
-
-    if not isinstance(instance, Feed):
-        return ""
-
-    return getattr(instance, "context_model", "") or ""
-
-
-@hooks.register("before_create_snippet")
-def _set_context_model_before_create_feed(request, model):
-    set_current_context_model_key("")
-
-
-@hooks.register("before_edit_snippet")
-def _set_context_model_before_edit_feed(request, instance):
-    set_current_context_model_key(_feed_context_model_key(instance))
 
 
 # -- END --
@@ -308,6 +283,24 @@ def register_block_controllers_js():
     return format_html(
         '<script src="{}"></script>',
         static("wagtail_daisIE/js/block_controllers.js"),
+    )
+
+
+# Repopulate a form field's model-field selector when the page's model changes.
+@hooks.register("insert_global_admin_js")
+def register_model_field_select_js():
+    return format_html(
+        '<script src="{}"></script>',
+        static("wagtail_daisIE/js/model_field_select.js"),
+    )
+
+
+# Keep a Feed's internal name in sync with its display title.
+@hooks.register("insert_global_admin_js")
+def register_feed_title_slug_js():
+    return format_html(
+        '<script src="{}"></script>',
+        static("wagtail_daisIE/js/feed_title_slug.js"),
     )
 
 

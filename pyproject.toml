@@ -22,6 +22,7 @@ dependencies = [
     "cssutils>=2.15.0,<3",
     "Django>=6.0,<6.1",
     "django-colorfield>=0.14.0,<0.15",
+    "django-filter>=26.2,<27",
     "django-htmx>=1.29.0",
     "lxml>=6.1.3",
     "markdown-it-py>=4.0,<5",
@@ -39,6 +40,7 @@ allauth_emails = [
 ]
 notifications = []
 blocks = [
+    "django-tailwind-cli>=4.8.2",
     "draftail-text-utils>=3.0.4,<4",
 ]
 
@@ -53,6 +55,7 @@ Issues = "https://github.com/baldwinboy/wagtail-daisIE/issues"
 dev = [
     "dj-database-url==3.1.2",
     "django-allauth>=65.20.0,<66",
+    "django-tailwind-cli>=4.8.2",
     "draftail-text-utils>=3.0.4,<4",
     "pre-commit==4.7.0",
     "prek==0.5.7",
@@ -60,7 +63,9 @@ dev = [
     "pytest-cov==7.1.0",
     "pytest-django==4.14.0",
     "ruff==0.17.2",
+    "wagtail-font-awesome-svg==2.0",
 ]
+
 [build-system]
 requires = ["uv_build>=0.12.23,<0.13"]
 build-backend = "uv_build"
@@ -77,5 +82,6 @@ source-exclude = [
 ]
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
 DJANGO_SETTINGS_MODULE = "wagtail_daisIE.test.settings"
 addopts = "--no-migrations"

@@ -21,6 +21,8 @@ from .stream import (
     InlineStreamBlock,
     LayoutStreamBlock,
     RowContentStreamBlock,
+    TabLayoutContainerContentStreamBlock,
+    TabLayoutStreamBlock,
 )
 
 
@@ -45,7 +47,7 @@ class LayoutItemBlock(VisibilityMixin, DaisieStructBlock):
             block_value.get("design"),
             grid=bool(block_parent_context.get("layout_item_grid")),
         )
-        audience_keys = block_value.get("audience") or []
+        audience_keys = (block_value.get("audience") or {}).get("audience") or []
         request = block_parent_context.get("request")
         context["audience_allowed"] = evaluate_audience(audience_keys, request)
         return context
@@ -171,3 +173,31 @@ class GridInlineBlock(GridBlock):
 
     class Meta:
         label = _("Grid (inline)")
+
+
+class TabLayoutItemBlock(LayoutItemBlock):
+    content = TabLayoutStreamBlock()
+
+    class Meta:
+        label = _("Layout item (tab)")
+
+
+class TabRowBlock(RowBlock):
+    content = TabLayoutContainerContentStreamBlock()
+
+    class Meta:
+        label = _("Row (tab)")
+
+
+class TabColumnBlock(ColumnBlock):
+    content = TabLayoutContainerContentStreamBlock()
+
+    class Meta:
+        label = _("Column (tab)")
+
+
+class TabGridBlock(GridBlock):
+    content = TabLayoutContainerContentStreamBlock()
+
+    class Meta:
+        label = _("Grid (tab)")

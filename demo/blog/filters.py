@@ -1,6 +1,6 @@
 """Filter option callables for the demo blog feed."""
 
-from blog.models import Person
+from base.models import Author
 from taggit.models import Tag
 
 
@@ -23,6 +23,6 @@ def tag_choices(field=None, context=None):
 
 def authors(request=None, page=None):
     return [
-        {"value": person.pk, "label": str(person)}
-        for person in Person.objects.all().order_by("last_name", "first_name")
+        {"value": author.pk, "label": str(author)}
+        for author in Author.objects.all().order_by("last_name", "first_name")
     ]

@@ -138,13 +138,31 @@ WAGTAIL_DAISIE_AUDIENCE_RULES = {
 
 ## Campaigns
 
-An **Email campaign** sends an `EmailTemplate` to an audience. Fields:
+An **Email campaign** sends an `EmailTemplate` to its recipients. Fields:
 
-* **Template** and **Audience**.
+* **Template** and **Audiences** (multiple).
+* **Direct recipients** — an inline list of one-off users or email addresses.
+* **Send to all users** — include every active user account.
 * **Send mode** — `manual` or `scheduled`.
 * **Scheduled at** and **Repeat** (`one-off`, `daily`, `weekly`, `monthly`).
 * **Variables** — extra key/value pairs exposed as `{{ payload.<name> }}`.
 * **Status** — `draft`, `scheduled`, `sending`, `sent`, `failed`, `cancelled`.
+
+### Recipient modes
+
+`EmailCampaign.get_recipients()` unions three sources, in this order, and removes
+duplicates by lower-cased email address:
+
+| Requirement | Configure |
+|---|---|
+| One user | A **Direct recipient** with that user, or a manual audience with that user |
+| Many users | Several **Direct recipients**, or one manual audience with those users |
+| One audience | One entry in **Audiences** |
+| Many audiences | Several entries in **Audiences** |
+| All users | Enable **Send to all users** (active accounts only) |
+
+The sources combine, so you can address an audience and add one extra address
+without creating a new audience.
 
 ### Sending
 
@@ -167,6 +185,17 @@ Delivery is idempotent: a `CampaignRecipientLog` row exists for every
 recipient, so re-running does not resend to addresses already sent (unless
 `--force`). Recurring campaigns advance `scheduled_at` after a successful send.
 
+If sending raises unexpectedly, the campaign is marked **failed** rather than
+left in **sending**, so it can be retried.
+
+### Sending one campaign from the CMS
+
+Open a campaign and choose **Send now**. The confirmation page shows the
+resolved recipient count and a sample of addresses, then sends with the same
+idempotent delivery as `send_campaigns --force`. The action requires the
+Wagtail permission to change campaigns; sending is logged with the acting user
+and the delivery stats.
+
 ### Celery
 
 If Celery is installed, a task is available:
@@ -179,9 +208,17 @@ run_scheduled_campaigns.delay()
 
 Schedule it with django-celery-beat or your preferred scheduler.
 
-> Compliance (double opt-in, unsubscribe links) is intentionally left to the
-> project. `AudienceMember.is_active` is the opt-out lever; set it to `False`
-> to stop sending to an address.
+> Unsubscribe links are provided automatically for manual audience members:
+> `{{ unsubscribe_url }}` renders a signed link that deactivates the member.
+> Rule-based audiences have no member to deactivate, so `unsubscribe_url` is
+> empty for those recipients. `AudienceMember.is_active` remains the opt-out
+> lever.
+>
+> A custom per-recipient provider can override or extend this via
+> `WAGTAIL_DAISIE_UNSUBSCRIBE_URL_PROVIDER` (dotted path to a callable). It
+> receives the recipient (and `campaign`/`bridge`/`source` where available) and
+> returns a string or mapping; a string becomes `unsubscribe_url`, a mapping is
+> merged into the template context. Missing or failing providers are ignored.
 
 ## Newsletter signup
 
@@ -200,5 +237,9 @@ Include the subscribe URLs in your project:
 
 The endpoint (`wagtail_daisIE_notifications:subscribe`) is rate-limited and
 accepts `email`, `audience` and optional `name`. It responds with JSON to AJAX
-requests and redirects otherwise. Projects that need consent/unsubscribe flows
-should point the blocks at their own endpoint instead.
+requests and redirects otherwise.
+
+The matching unsubscribe endpoint is
+`wagtail_daisIE_notifications:unsubscribe` (`newsletter/unsubscribe/<token>/`).
+Tokens are signed and expire after 30 days; following a valid link sets the
+member's `is_active` to `False`.

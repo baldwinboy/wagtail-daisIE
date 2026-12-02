@@ -5,16 +5,15 @@ from __future__ import annotations
 import logging
 import re
 
-from urllib.parse import urlencode
-
 from django.contrib import messages
-from django.http import Http404, HttpResponse, HttpResponseBadRequest
+from django.http import Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.html import escape, format_html
 from django.views.decorators.http import require_GET, require_POST
 from django_htmx.http import HttpResponseClientRedirect, HttpResponseClientRefresh
+from wagtail.admin.auth import require_admin_access
 
 from ..icons import render_icon, validate_icon
 from ..icons.value import IconValueError
@@ -24,8 +23,9 @@ from .feeds import (
     decode_layout_override,
     encode_layout_override,
     render_feed,
+    resolve_choice_options,
 )
-from .registry import get_context_models, resolve_model
+from .registry import get_context_model, get_context_models, resolve_model
 from .resolvers import model_options
 
 
@@ -39,6 +39,9 @@ _MESSAGE_LEVELS = {
     "error": messages.ERROR,
     "info": messages.INFO,
 }
+
+#: Django messages level constant -> alert class suffix.
+_MESSAGE_LEVEL_TAGS = {level: name for name, level in _MESSAGE_LEVELS.items()}
 
 
 def _safe_icon_html(icon):
@@ -88,33 +91,34 @@ def _add_confirmation(request):
 #: ``target``/``panel`` must be simple id selectors, e.g. ``#form_fields-0-object_id``.
 _TARGET_SELECTOR = re.compile(r"#[A-Za-z0-9_-]+")
 
+#: Maximum number of binding-search results, shared by the client and server.
+BINDING_RESULTS_LIMIT = 20
 
-def _configured_models():
-    """Return the set of models configured as context models."""
-    models = set()
+
+def _config_for_model(model):
     for config in get_context_models().values():
-        model = config.model
-        if model is not None:
-            models.add(model)
-    return models
+        if config.model is model:
+            return config
+    return None
 
 
 @require_GET
 def binding_results(request):
-    """Return an HTML fragment of instance options for a configured model.
+    """Return an HTML fragment of instance options for a configured model."""
+    query = (request.GET.get("q") or "").strip()
+    if len(query) < 2:
+        return HttpResponse("")
 
-    Backs the ``w-swap`` search in the context-binding block. The request
-    carries ``model`` (the configured model path), the search ``q``, a ``limit``,
-    ``target`` (the hidden input the chosen value is written to) and ``panel``
-    (the results container that is swapped). With ``selected`` it returns the
-    chosen item's display fragment; with ``clear`` it returns an empty body.
-    """
-    user = getattr(request, "user", None)
-    if not (user and user.is_staff):
-        raise Http404
+    return _binding_results(request)
 
+
+@require_GET
+@require_admin_access
+def _binding_results(request):
+    """Authenticated search path for context binding instances."""
     model = resolve_model(request.GET.get("model", ""))
-    if model is None or model not in _configured_models():
+    config = _config_for_model(model) if model is not None else None
+    if config is None:
         raise Http404
 
     target = request.GET.get("target", "")
@@ -122,54 +126,15 @@ def binding_results(request):
     if not (_TARGET_SELECTOR.fullmatch(target) and _TARGET_SELECTOR.fullmatch(panel)):
         return HttpResponseBadRequest("Invalid selector")
 
-    base = {"model": request.GET.get("model", ""), "target": target, "panel": panel}
-    endpoint = reverse("wagtail_daisIE:binding_results")
-    clear_url = endpoint + "?" + urlencode({**base, "clear": "1"})
-
-    def render_selected(obj):
-        return render(
-            request,
-            "wagtail_daisIE/admin/binding_results.html",
-            {
-                "selected": {"id": obj.pk, "text": str(obj)},
-                "target": target,
-                "panel": panel,
-                "clear_url": clear_url,
-            },
-        )
-
-    if request.GET.get("clear"):
-        return HttpResponse("")
-
-    selected = (request.GET.get("selected") or "").strip()
-    if selected:
-        try:
-            obj = model._default_manager.get(pk=selected)
-        except (model.DoesNotExist, TypeError, ValueError):
-            raise Http404 from None
-        return render_selected(obj)
-
-    if not request.GET.get("q", "").strip():
-        current = (request.GET.get("current") or "").strip()
-        if not current:
-            return HttpResponse("")
-        try:
-            obj = model._default_manager.get(pk=current)
-        except (model.DoesNotExist, TypeError, ValueError):
-            return HttpResponse("")
-        return render_selected(obj)
+    query = (request.GET.get("q") or "").strip()
 
     try:
-        limit = int(request.GET.get("limit", 50) or 50)
+        limit = int(request.GET.get("limit", BINDING_RESULTS_LIMIT))
     except (TypeError, ValueError):
-        limit = 50
-    limit = max(1, min(limit, 500))
+        limit = BINDING_RESULTS_LIMIT
+    limit = max(1, min(limit, BINDING_RESULTS_LIMIT))
 
-    results = model_options(model, query=request.GET.get("q", ""), limit=limit)
-    for item in results:
-        item["selected_url"] = (
-            endpoint + "?" + urlencode({**base, "selected": item["id"]})
-        )
+    results = model_options(config, request=request, query=query, limit=limit)
 
     return render(
         request,
@@ -178,7 +143,6 @@ def binding_results(request):
             "results": results,
             "target": target,
             "panel": panel,
-            "clear_url": clear_url,
         },
     )
 
@@ -198,13 +162,14 @@ def action(request, action_key):
         if behaviour == "inline":
             # Update the status area in place; ignore any handler redirect so
             # "save on change" does not navigate away.
-            text, icon, tags, _level = _confirmation_values(request)
+            text, icon, tags, level = _confirmation_values(request)
             fragment = render_to_string(
                 "wagtail_daisIE/blocks/data/action_form_status.html",
                 {
                     "message_text": text,
                     "message_icon": icon,
                     "message_tags": " ".join(tags),
+                    "message_level": _MESSAGE_LEVEL_TAGS.get(level, "info"),
                 },
                 request=request,
             )
@@ -219,6 +184,26 @@ def action(request, action_key):
     return response
 
 
+def _resolve_source_page(request):
+    source_page = None
+    raw_source_page = request.GET.get("source_page")
+    if raw_source_page:
+        from wagtail.models import Page
+
+        try:
+            page_pk = int(raw_source_page)
+            if not (0 < page_pk < 2**31):
+                raise ValueError
+            source_page = Page.objects.filter(pk=page_pk).first()
+            if source_page is not None:
+                source_page = source_page.specific
+        except (TypeError, ValueError, OverflowError):
+            logger.warning(
+                "Ignoring invalid feed source_page parameter %r", raw_source_page
+            )
+    return source_page
+
+
 @require_GET
 def feed_items(request, pk):
     """Render a feed body fragment for htmx filter, layout and load-more swaps."""
@@ -229,33 +214,7 @@ def feed_items(request, pk):
     except Feed.DoesNotExist as exc:
         raise Http404 from exc
 
-    try:
-        offset = int(request.GET.get("offset", 0) or 0)
-    except (TypeError, ValueError):
-        offset = 0
-    raw_limit = request.GET.get("limit")
-    if raw_limit in (None, ""):
-        limit = None
-    else:
-        try:
-            limit = int(raw_limit)
-        except (TypeError, ValueError):
-            limit = None
-
-    page = None
-    raw_page = request.GET.get("page")
-    if raw_page:
-        from wagtail.models import Page
-
-        try:
-            page_pk = int(raw_page)
-            if not (0 < page_pk < 2**31):
-                raise ValueError
-            page = Page.objects.filter(pk=page_pk).first()
-            if page is not None:
-                page = page.specific
-        except (TypeError, ValueError, OverflowError, Page.DoesNotExist):
-            logger.warning("Ignoring invalid feed page parameter %r", raw_page)
+    source_page = _resolve_source_page(request)
 
     layout_token = request.GET.get("layout_token", "")
     override = decode_layout_override(layout_token)
@@ -264,9 +223,7 @@ def feed_items(request, pk):
     data = render_feed(
         feed,
         request,
-        offset=offset,
-        limit=limit,
-        page=page,
+        source_page=source_page,
         override=override,
         layout_token=layout_token,
     )
@@ -277,4 +234,32 @@ def feed_items(request, pk):
             "feed_url": reverse("wagtail_daisIE_dynamic:feed_items", args=[feed.pk]),
         }
     )
-    return render(request, "wagtail_daisIE/blocks/data/feed_body.html", data)
+    template = (
+        "wagtail_daisIE/blocks/data/feed_items.html"
+        if request.GET.get("fragment") == "items"
+        else "wagtail_daisIE/blocks/data/feed_body.html"
+    )
+    return render(request, template, data)
+
+
+@require_GET
+def feed_filter_choices(request, pk, key):
+    """Return bounded, searchable choices for a feed filter."""
+    from ..feeds.models import Feed
+
+    try:
+        feed = Feed.objects.get(pk=pk)
+    except Feed.DoesNotExist as exc:
+        raise Http404 from exc
+
+    config = get_context_model(feed.context_model)
+    if config is None:
+        raise Http404
+    spec = config.get_filters().get(key)
+    if not spec or spec.get("type") not in ("choice", "autocomplete", "sort"):
+        raise Http404
+
+    query = (request.GET.get("q") or "").strip()[:200]
+    source_page = _resolve_source_page(request)
+    options, _ = resolve_choice_options(spec, request, source_page, query=query)
+    return JsonResponse({"results": options})

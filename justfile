@@ -48,9 +48,18 @@ format-client:
 # Run all formatters.
 format: format-server format-client
 
-# Run tests with pytest.
+# Run Python and JavaScript tests.
 test:
     uv run pytest
+    node --test tests/js/*.test.mjs
+
+# Run the demo project's own tests against demo settings.
+test-demo:
+    uv run ./demo/manage.py test base
+
+# Run JavaScript tests.
+test-js:
+    node --test tests/js/*.test.mjs
 
 test-lowest-deps:
     #!/usr/bin/env bash
@@ -72,11 +81,9 @@ migrate:
     uv run ./demo/manage.py makemigrations
     uv run ./demo/manage.py migrate
 
-# Regenerate the Tailwind safelists and compile the committed stylesheets.
+# Build the committed minimal Tailwind base stylesheet.
 build-css:
-    uv run ./demo/manage.py daisie_safelist
-    npm run build:css
-    npm run build:css:responsive
+    uv run ./demo/manage.py daisie_build_css
 
 # Collect static assets for development server
 collectstatic:

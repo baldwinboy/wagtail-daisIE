@@ -1,5 +1,3 @@
-from fractions import Fraction
-
 from django.utils.translation import gettext_lazy as _
 
 from ..choicelist import ChoiceList, get_choice_list  # noqa: F401
@@ -119,20 +117,6 @@ def normalize_auto_class(value, prefix, *, allow_auto=True):
     if value == "auto" or value == f"{prefix}auto":
         return f"{prefix}auto" if allow_auto else ""
     return value
-
-
-def generate_tailwind_fractions(prefix, denominators=(2, 3, 4, 5, 6, 12)):
-    """Generate Tailwind fraction utility classes for a given prefix."""
-    fractions = []
-    for denom in denominators:
-        for num in range(1, denom):
-            # Skip fractions that are reducible to a simpler form (e.g., 2/4 = 1/2)
-            # Tailwind includes them anyway, so we keep them.
-            frac = Fraction(num, denom)
-            class_name = f"{prefix}{num}/{denom}"
-            percentage = f"{float(frac) * 100:.6f}%".rstrip("0").rstrip(".")
-            fractions.append((class_name, percentage))
-    return fractions
 
 
 def kebab_to_sentence(str: str) -> str:

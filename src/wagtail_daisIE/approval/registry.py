@@ -5,9 +5,9 @@ Projects declare, in settings, which models convert once approved::
     WAGTAIL_DAISIE_APPROVAL_WORKFLOWS = {
         "bread_suggestion": {
             "label": _("Bread suggestion"),
-            "model": "blog.BreadSuggestion",
+            "model": "breads.BreadSuggestion",
             "approval_field": "is_approved",
-            "handler": "blog.workflows.approve_bread_suggestion",
+            "handler": "breads.workflows.approve_bread_suggestion",
             "converted_field": "bread",
         },
     }

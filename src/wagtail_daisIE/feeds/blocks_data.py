@@ -8,8 +8,6 @@ from datetime import date
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.urls import NoReverseMatch, reverse
-from django.utils.html import format_html
-from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from wagtail import blocks
 from wagtail.snippets.blocks import SnippetChooserBlock
@@ -35,7 +33,7 @@ from ..dynamic.feeds import (
     base_queryset as _base_queryset,
 )
 from ..dynamic.feeds import (
-    render_stream as _render_stream,
+    render_items as _render_items,
 )
 from ..dynamic.feeds import (
     request_and_page as _request_and_page,
@@ -149,8 +147,7 @@ class FeedBlock(ThemedBlock):
             {
                 "items_html": "",
                 "has_more": False,
-                "next_offset": 0,
-                "total": 0,
+                "total": None,
                 "page_size": 0,
                 "filters": [],
                 "feed_url": "",
@@ -163,11 +160,6 @@ class FeedBlock(ThemedBlock):
         page = None
         if parent_context is not None and hasattr(parent_context, "get"):
             page = parent_context.get("page") or parent_context.get("self")
-        try:
-            offset = int((request.GET.get("offset") if request else 0) or 0)
-        except (TypeError, ValueError):
-            offset = 0
-        limit = request.GET.get("limit") if request else None
 
         override = (value or {}).get("layout") or {}
         layout_token = encode_layout_override(override)
@@ -178,9 +170,7 @@ class FeedBlock(ThemedBlock):
                 render_feed(
                     feed,
                     request,
-                    offset=offset,
-                    limit=limit,
-                    page=page,
+                    source_page=page,
                     override=override,
                     layout_token=layout_token,
                 )
@@ -196,7 +186,7 @@ class FeedBlock(ThemedBlock):
     def clean(self, value):
         value = super().clean(value)
         feed = value.get("feed")
-        pk = getattr(feed, "pk", None)
+        pk = feed.pk if feed is not None else None
         if pk is not None:
             for block_type, child in iter_nested_stream_blocks(feed.item):
                 if block_type != "feed":
@@ -278,7 +268,6 @@ class CalendarBlock(ThemedBlock):
 
             base = _base_context(parent_context)
             stream = value.get("event")
-            event_block = self.child_blocks["event"]
             grouped = OrderedDict()
             for obj in objects:
                 raw = getattr(obj, date_field)
@@ -286,21 +275,16 @@ class CalendarBlock(ThemedBlock):
                 if day is None:
                     continue
                 iso = day.isoformat()
-                ctx = dict(base)
-                ctx[key] = obj
-                rendered = _render_stream(
-                    stream,
-                    ctx,
-                    event_block,
+                rendered = _render_items(
+                    [obj],
+                    context_key=key,
+                    stream=stream,
+                    base_context=base,
                     scope="calendar-event",
+                    wrapper_class="daisie-calendar-event",
+                    wrapper_attribute="data-daisie-calendar-event",
                 )
-                grouped.setdefault(iso, []).append(
-                    format_html(
-                        '<div class="daisie-calendar-event" '
-                        "data-daisie-calendar-event>{}</div>",
-                        mark_safe(rendered),  # noqa: S308 - block output
-                    )
-                )
+                grouped.setdefault(iso, []).append(rendered)
 
             context["days"] = [
                 {"iso": iso, "events": events} for iso, events in grouped.items()

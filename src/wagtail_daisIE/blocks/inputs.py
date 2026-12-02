@@ -7,8 +7,10 @@ form and a form page stay visually consistent.
 
 from __future__ import annotations
 
+import logging
 import re
 
+from django.core.exceptions import FieldDoesNotExist
 from django.core.validators import validate_slug
 from django.utils.translation import gettext_lazy as _
 from wagtail import blocks
@@ -18,14 +20,20 @@ from ..base_blocks import (
     RENDER_CHOICES,
     UPLOAD_DISPLAY_CHOICES,
     ColorChoiceBlock,
+    FieldGroupLayoutMixin,
+    FieldLayoutMixin,
+    FieldOptionLayoutMixin,
     InlineMarkupBlock,
     ItemDesignBlock,
     LayoutBlock,
     ThemedBlock,
     TrayDesignBlock,
+    TypographyDesignBlock,
 )
 from ..base_blocks.compact import DaisieStreamBlock
-from ..base_blocks.css import build_class, build_design_css
+from ..base_blocks.css import build_background_style, build_class, build_design_css
+from ..base_blocks.field_layout import layout_form_group
+from ..choicelist import ChoiceList
 from ..choices import (
     AUTOCOMPLETE_ARRANGEMENT_CHOICES,
     DAISYUI_BG_COLOR_CHOICES,
@@ -53,6 +61,9 @@ from ..choices.inputs import (
     TOGGLE_SIZE_CHOICES,
 )
 from ..widgets import DaisyUISwatchWidget
+
+
+logger = logging.getLogger(__name__)
 
 
 def _split_options(value):
@@ -88,31 +99,109 @@ def _expand_option_ranges(value):
     return options
 
 
-def _model_autocomplete_options(key, request, page, value_field, label_field):
-    """Return ``[{value,label}]`` for a configured context model's queryset."""
+def _model_autocomplete_field(model: object, raw: str, default: str) -> str:
+    """Resolve a configured field name, falling back to ``default``."""
+    name = (raw or "").strip() or default
+    if name in ("pk", "__str__"):
+        return name
+    try:
+        model._meta.get_field(name)
+    except FieldDoesNotExist:
+        logger.warning(
+            "Autocomplete block references unknown field %r on %s; using %r.",
+            name,
+            model._meta.label,
+            default,
+        )
+        return default
+    return name
+
+
+def _model_autocomplete_options(
+    key: str, request, page, value_field: str, label_field: str
+) -> list[dict]:
+    """Return bounded, deterministically ordered options for a context model.
+
+    The configured queryset (including its eager loading) is used, ordered by
+    ``pk`` unless it already defines an order, and capped at the feed's default
+    ``choice_limit`` so large tables never render unbounded option lists.
+    """
+    from ..dynamic.feeds import DEFAULT_CHOICE_LIMIT
+    from ..dynamic.querysets import base_queryset
     from ..dynamic.registry import get_context_model
 
     config = get_context_model(key)
     if config is None or config.model is None:
         return []
-    queryset = config.get_queryset(request, page)
+    queryset = base_queryset(config, request, page)
     if queryset is None:
-        queryset = config.model._default_manager.all()
-    label_field = (label_field or "").strip()
-    value_field = (value_field or "pk").strip() or "pk"
+        return []
+
+    model = config.model
+    value_field = _model_autocomplete_field(model, value_field, "pk")
+    label_field = _model_autocomplete_field(model, label_field, "__str__")
+    if not queryset.ordered:
+        queryset = queryset.order_by("pk")
+
     options = []
-    for obj in queryset:
+    for obj in queryset[:DEFAULT_CHOICE_LIMIT]:
         value = obj.pk if value_field == "pk" else getattr(obj, value_field, "")
-        label = (
-            str(obj)
-            if label_field in ("", "__str__")
-            else getattr(obj, label_field, "")
-        )
+        label = str(obj) if label_field == "__str__" else getattr(obj, label_field, "")
         options.append({"value": value, "label": label})
     return options
 
 
-class InputBlock(ThemedBlock):
+HELPER_POSITION_CHOICES = ChoiceList(
+    [
+        ("below", _("Below label")),
+        ("above", _("Above label")),
+        ("inline", _("Inline with label")),
+    ],
+    "HELPER_POSITION_CHOICES",
+)
+
+
+class HelperTextMixin:
+    """Resolve helper placement and design for a checkbox-like field."""
+
+    injected_blocks = (
+        (
+            "helper_text",
+            InlineMarkupBlock,
+            {"max_length": 255, "required": False, "blank": True},
+        ),
+        (
+            "helper_position",
+            blocks.ChoiceBlock,
+            {
+                "choices": HELPER_POSITION_CHOICES,
+                "default": "below",
+                "required": False,
+                "label": _("Helper position"),
+            },
+        ),
+        (
+            "helper_design",
+            TypographyDesignBlock,
+            {"required": False, "label": _("Helper design")},
+        ),
+    )
+
+    def get_context(self, value, parent_context=None):
+        context = super().get_context(value, parent_context)
+        value = value or {}
+        design = value.get("helper_design") or {}
+        position = value.get("helper_position") or "below"
+        context["helper_position"] = position
+        context["helper_above"] = position == "above"
+        context["helper_below"] = position == "below"
+        context["helper_inline"] = position == "inline"
+        context["helper_css"] = build_design_css(design)
+        context["helper_style"] = build_background_style(design)
+        return context
+
+
+class InputBlock(FieldLayoutMixin, ThemedBlock):
     label = InlineMarkupBlock(max_length=255)
     name = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Field name")
@@ -165,12 +254,13 @@ class InputBlock(ThemedBlock):
                     ],
                     classname="collapsed",
                 ),
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
 
 
-class TextareaBlock(ThemedBlock):
+class TextareaBlock(FieldLayoutMixin, ThemedBlock):
     label = InlineMarkupBlock(max_length=255)
     name = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Field name")
@@ -203,12 +293,13 @@ class TextareaBlock(ThemedBlock):
                 "error_text",
                 "color",
                 "size",
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
 
 
-class SelectBlock(ThemedBlock):
+class SelectBlock(FieldLayoutMixin, ThemedBlock):
     label = InlineMarkupBlock(max_length=255)
     name = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Field name")
@@ -220,6 +311,7 @@ class SelectBlock(ThemedBlock):
     color = blocks.ChoiceBlock(
         choices=SELECT_COLOR_CHOICES, required=False, label=_("Colour")
     )
+    required = blocks.BooleanBlock(default=False, required=False)
     size = blocks.ChoiceBlock(choices=SELECT_SIZE_CHOICES, required=False)
     helper_text = InlineMarkupBlock(max_length=255, required=False, blank=True)
     error_text = InlineMarkupBlock(
@@ -246,12 +338,13 @@ class SelectBlock(ThemedBlock):
                 "error_text",
                 "color",
                 "size",
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
 
 
-class CheckboxBlock(ThemedBlock):
+class CheckboxBlock(FieldLayoutMixin, HelperTextMixin, ThemedBlock):
     label = InlineMarkupBlock(max_length=255)
     name = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Field name")
@@ -263,7 +356,6 @@ class CheckboxBlock(ThemedBlock):
         choices=CHOICE_COLOR_CHOICES, required=False, label=_("Colour")
     )
     size = blocks.ChoiceBlock(choices=CHOICE_SIZE_CHOICES, required=False)
-    helper_text = InlineMarkupBlock(max_length=255, required=False, blank=True)
 
     class Meta:
         icon = "tick-inverse"
@@ -271,13 +363,28 @@ class CheckboxBlock(ThemedBlock):
         collapsed = True
         template = "wagtail_daisIE/blocks/inputs/checkbox.html"
         form_layout = blocks.BlockGroup(
-            children=["label", "name", "checked", "helper_text", "color", "size"],
-            settings=["design", "audience"],
+            children=[
+                "label",
+                "name",
+                "checked",
+                "helper_text",
+                "helper_position",
+                "color",
+                "size",
+                layout_form_group(),
+            ],
+            settings=["helper_design", "design", "audience"],
         )
 
 
-class ToggleBlock(ThemedBlock):
-    label = InlineMarkupBlock(max_length=255)
+class ToggleBlock(FieldLayoutMixin, HelperTextMixin, ThemedBlock):
+    label = InlineMarkupBlock(
+        max_length=255,
+        help_text=_(
+            "The visible label. Also used as the form field label when this "
+            "toggle is used as an input."
+        ),
+    )
     name = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Field name")
     )
@@ -294,16 +401,21 @@ class ToggleBlock(ThemedBlock):
         blank=True,
         validators=[validate_slug],
         label=_("Logic key"),
-        help_text=_("Unique key used by blocks that this switch controls."),
+        help_text=_(
+            "Unique key used by blocks that this switch controls. Leave empty "
+            "to use the toggle only as a form field."
+        ),
     )
     checked = blocks.BooleanBlock(
-        default=False, required=False, label=_("On by default")
+        default=False,
+        required=False,
+        label=_("On by default"),
+        help_text=_("The switch starts on when the page loads."),
     )
     color = blocks.ChoiceBlock(
         choices=TOGGLE_COLOR_CHOICES, required=False, label=_("Colour")
     )
     size = blocks.ChoiceBlock(choices=TOGGLE_SIZE_CHOICES, required=False)
-    helper_text = InlineMarkupBlock(max_length=255, required=False, blank=True)
 
     class Meta:
         icon = "cog"
@@ -311,12 +423,27 @@ class ToggleBlock(ThemedBlock):
         collapsed = True
         template = "wagtail_daisIE/blocks/inputs/toggle.html"
         form_layout = blocks.BlockGroup(
-            children=["label", "name", "helper_text", "color", "size"],
-            settings=["logic_label", "logic_key", "checked", "design", "audience"],
+            children=[
+                "label",
+                "name",
+                "helper_text",
+                "helper_position",
+                "color",
+                "size",
+                layout_form_group(),
+            ],
+            settings=[
+                "logic_label",
+                "logic_key",
+                "checked",
+                "helper_design",
+                "design",
+                "audience",
+            ],
         )
 
 
-class RadioBlock(ThemedBlock):
+class RadioBlock(FieldGroupLayoutMixin, FieldOptionLayoutMixin, ThemedBlock):
     label = InlineMarkupBlock(max_length=255)
     name = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Group name")
@@ -340,12 +467,20 @@ class RadioBlock(ThemedBlock):
         collapsed = True
         template = "wagtail_daisIE/blocks/inputs/radio.html"
         form_layout = blocks.BlockGroup(
-            children=["label", "name", "options", "color", "size"],
+            children=[
+                "label",
+                "name",
+                "options",
+                "color",
+                "size",
+                layout_form_group("group_layout", _("Choice layout")),
+                layout_form_group("option_layout", _("Choice layout")),
+            ],
             settings=["design", "audience"],
         )
 
 
-class RangeBlock(ThemedBlock):
+class RangeBlock(FieldLayoutMixin, ThemedBlock):
     label = InlineMarkupBlock(max_length=255)
     name = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Field name")
@@ -374,12 +509,13 @@ class RangeBlock(ThemedBlock):
                 "value",
                 "color",
                 "size",
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
 
 
-class RatingBlock(ThemedBlock):
+class RatingBlock(FieldLayoutMixin, ThemedBlock):
     label = InlineMarkupBlock(max_length=255, required=False)
     name = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Group name")
@@ -452,12 +588,13 @@ class RatingBlock(ThemedBlock):
                 "shape",
                 "color",
                 "star_colors",
+                layout_form_group(),
             ],
             settings=["design", "audience"],
         )
 
 
-class FileInputBlock(ThemedBlock):
+class FileInputBlock(FieldLayoutMixin, ThemedBlock):
     label = InlineMarkupBlock(max_length=255)
     name = blocks.CharBlock(
         max_length=64, required=False, blank=True, label=_("Field name")
@@ -528,6 +665,7 @@ class FileInputBlock(ThemedBlock):
                 "helper_text",
                 "color",
                 "size",
+                layout_form_group(),
             ],
             settings=["design", "tray_design", "item_design", "audience"],
         )
@@ -539,7 +677,7 @@ def _context_model_choices():
     return get_context_model_choices()
 
 
-class AutocompleteSelectMultipleBlock(ThemedBlock):
+class AutocompleteSelectMultipleBlock(FieldLayoutMixin, ThemedBlock):
     """A searchable multi-select, with static or model-backed options."""
 
     label = InlineMarkupBlock(max_length=255)
@@ -660,6 +798,7 @@ class AutocompleteSelectMultipleBlock(ThemedBlock):
                 "error_text",
                 "arrangement",
                 "options_position",
+                layout_form_group(),
             ],
             settings=[
                 "design",
@@ -690,7 +829,7 @@ FIELD_BLOCKS = [
 AUTOCOMPLETE_BLOCKS = [("autocomplete", AutocompleteSelectMultipleBlock())]
 
 
-class FieldsetBlock(ThemedBlock):
+class FieldsetBlock(FieldGroupLayoutMixin, ThemedBlock):
     legend = InlineMarkupBlock(max_length=255)
     description = InlineMarkupBlock(max_length=255, required=False, blank=True)
     content = DaisieStreamBlock(
@@ -703,7 +842,12 @@ class FieldsetBlock(ThemedBlock):
         collapsed = True
         template = "wagtail_daisIE/blocks/inputs/fieldset.html"
         form_layout = blocks.BlockGroup(
-            children=["legend", "description", "content"],
+            children=[
+                "legend",
+                "description",
+                "content",
+                layout_form_group("group_layout", _("Choice layout")),
+            ],
             settings=["design", "audience"],
         )
 

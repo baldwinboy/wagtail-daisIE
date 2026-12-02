@@ -74,12 +74,15 @@ INSTALLED_APPS = [
     "django_htmx",  # htmx integration (feeds/action forms/newsletter)
     # ...
     "colorfield",
+    # ...
+    "django_tailwind_cli",  # For unsafe TailwindCSS compilation in middleware
 ]
 ```
 
 Extras: `notifications` (emails, audiences, campaigns), `allauth`
-(django-allauth pages/emails) and `blocks` (`draftail-text-utils`).
-`allauth_emails` pulls in both `notifications` and `allauth`.
+(django-allauth pages/emails) and `blocks` (`draftail-text-utils` and the local
+Tailwind compiler). `allauth_emails` pulls in both `notifications` and
+`allauth`.
 
 ### 2. Run migrations
 
@@ -95,40 +98,82 @@ you add blocks to a page model, regenerate migrations as usual
 [docs/migrations.md](docs/migrations.md) for the key/rename contract, the
 upgrade procedure and data guarantees.
 
-### 3. Serve the DaisyUI stylesheet
+### 3. Compile Tailwind CSS at request time
 
-The package ships a committed, precompiled Tailwind + daisyUI stylesheet; no
-Node.js or CLI is required in production.
+The stylesheet is compiled from the classes rendered into each page. Add the
+middleware, the artifact URLs and the single stylesheet tag:
 
 ```python
 # settings.py
 MIDDLEWARE += [
-    # Lets views detect htmx requests (feeds, action forms, newsletter).
     "django_htmx.middleware.HtmxMiddleware",
-    # Covers arbitrary colour utilities (bg-[#0080ff] and friends).
-    "wagtail_daisIE.middleware.ArbitraryCSSMiddleware",
+    "wagtail_daisIE.middleware.TailwindCSSMiddleware",
+]
+
+INSTALLED_APPS += ["django_tailwind_cli"]
+TAILWIND_CLI_USE_DAISY_UI = True
+
+# urls.py
+urlpatterns += [
+    path("daisie/tailwind/", include("wagtail_daisIE.tailwindcss.urls")),
 ]
 ```
 
-The htmx script itself is opt-out: `{% daisie_htmx %}` (default on) renders it,
-and `WAGTAIL_DAISIE_HTMX = False` disables the integration. See
-[docs/htmx.md](docs/htmx.md).
-
-Add the render-blocking link to your base template's `<head>`:
-
 ```django
 {% load wagtail_daisIE_tags %}
-{% daisyui_styles %}
+<head>
+    {% daisyui_all_themes_css daisyui_theme %}
+    {% daisyui_jit_placeholder %}
+</head>
 ```
 
-Regenerate `wagtail_daisIE/static/wagtail_daisIE/css/daisie.css` after changing
-any class choices:
+`{% daisyui_jit_placeholder %}` emits the committed
+`daisie-base.css` link, the JIT placeholder, a per-page JSON config and the
+`tailwind_jit.js` module. The middleware stores the page input in the shared
+cache and fills the config; the browser fetches or compiles the stylesheet and
+injects it into `#daisyui-jit-styles`. CSS is never written into the HTML by
+Python.
+
+The base stylesheet is built with the minimal input in
+`src/wagtail_daisIE/tailwind/input.css`:
 
 ```bash
-just build-css   # regenerates the safelist, then runs the Tailwind CLI
+just build-css
 ```
 
-See [docs/assets.md](docs/assets.md) for the full pipeline and production notes.
+Compilation modes:
+
+- local `django_tailwind_cli` (blocking on WSGI, background executor on ASGI);
+- Celery when installed and a broker is configured;
+- HTTP or WebSocket compiler via `TAILWIND_CSS_API`;
+- browser-side HTTP/WS when the API has no token.
+
+```python
+TAILWIND_CSS_API = {
+    "url": "https://css.example/compile",
+    "transport": "http",  # or "websocket"
+    "token": "",  # Python-only; never rendered into HTML
+    "timeout": 30,
+}
+```
+
+Every compiler API URL carries a Python-generated `nonce` query parameter.
+Python appends it before the final request; browser API configs receive the
+finished URL and never generate or append a nonce. A fresh nonce is generated
+for every Python request and every browser API config. Existing query
+parameters are preserved and any previous `nonce` is replaced. The API must
+validate single use.
+
+The browser dispatches `daisie:tailwind-pending`,
+`daisie:tailwind-ready` and `daisie:tailwind-error` on `document`. Artifact
+URLs are content-addressed and immutable. Use a shared cache (Redis/DB) in
+multi-process deployments. Remote APIs need the appropriate CORS and
+`connect-src` policy. See [docs/assets.md](docs/assets.md) for the full mode
+matrix, Celery/ASGI behavior, validation and failure handling.
+
+The htmx script is opt-out: `{% daisie_htmx %}` (default on) renders it, and
+`WAGTAIL_DAISIE_HTMX = False` disables the integration. See
+[docs/htmx.md](docs/htmx.md).
 
 ## Quick start
 
@@ -179,10 +224,11 @@ This mixin adds:
 <!DOCTYPE html>
 <html{% if daisyui_theme %} data-theme="{{ daisyui_theme.name }}"{% endif %}>
     <head>
-        {% daisyui_theme_full_css daisyui_theme %}
+        {% daisyui_all_themes_css daisyui_theme %}
         {% daisyui_theme_script %}
         {% daisie_htmx %}
         {% daisyui_icon_assets %}
+        {% daisyui_jit_placeholder %}
     </head>
     <body{% if daisyui_page_background_css %} style="background: {{ daisyui_page_background_css }}"{% endif %}>
         {% daisie_messages %}
@@ -191,11 +237,11 @@ This mixin adds:
 </html>
 ```
 
-The Tailwind/DaisyUI stylesheet is a committed static file; add
-`{% daisyui_styles %}` to `<head>` (render-blocking, no FOUC).
-`{% daisyui_theme_full_css theme %}` emits the
-theme's color, radius, size, effect, background, font, and font-CDN CSS, and
-`{% daisyui_theme_script %}` persists the visitor's theme choice.
+`{% daisyui_all_themes_css theme %}` emits the active theme plus every other
+configured theme, so theme toggles always have variables. The JIT placeholder
+is filled by `tailwind_jit.js`; `TailwindCSSMiddleware` only injects the
+per-page config. This is the only stylesheet hook needed.
+`{% daisyui_theme_script %}` persists the visitor's theme choice and
 `{% daisie_messages %}` renders action confirmations as DaisyUI alerts.
 
 ## Menus
@@ -220,8 +266,8 @@ Each menu has:
 - **Theme** — a `menu_theme` (falls back to the default theme) plus an optional
   light/dark toggle.
 - **Item defaults** (`item_design`) — default typography, background, spacing,
-  size, border and box styles applied to every item. Each item's own settings
-  are appended on top, so per-block design still wins.
+  size, border and box styles applied to every top-level item. Each item's own
+  settings are appended on top, so per-block design still wins.
 - **Menu items** — links, buttons, search boxes, inline cards, accordions, link
   lists, headers, text, and newsletters.
 
@@ -239,9 +285,10 @@ components. See [docs/reusable-blocks.md](docs/reusable-blocks.md).
 
 Design primitives live in `wagtail_daisIE.base_blocks` and are composed into the
 public blocks in `wagtail_daisIE.blocks`. Every themed block resolves a
-`block_css` class string from its design settings, merging any inherited
-`block_css` from its parent context. This is what lets menu-level `item_design`
-defaults cascade into items without any menu-specific block code.
+`block_css` class string from the page's category defaults, any menu item
+defaults and its own design. Only the page defaults reach descendants; a
+block's own design styles that block, and menu item defaults stop at the
+top-level item.
 
 Any block with a `typography` group (a `TypographyBlock`) exposes a **Font
 family** picker populated from the current theme's font-family roles. The stored
@@ -297,8 +344,9 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
 
 Then use `{{ user.first_name }}`, `{{ meeting.url }}` in text, rich text,
 **Image** blocks (dynamic source) and **link** destinations. Pages can pin a
-value to a specific instance or resolve it from the URL. Full guide:
-[docs/context-models.md](docs/context-models.md).
+value to a specific instance or resolve it from the URL; saved bindings render
+without background requests. `search_fields` controls the admin chooser's
+search. Full guide: [docs/context-models.md](docs/context-models.md).
 
 ## Data components
 
@@ -306,10 +354,11 @@ Render project data and trigger actions with reusable components:
 
 - **Feeds** — a snippet (Design → Feeds) that lists a context model with
   admin-designed item cards, typed filters (choice/multi, boolean, date, date
-  range, price range, search), AJAX filtering and optional infinite scroll.
-  Block **visibility** lets editors control content with a switch or a
-  model-context condition, including per feed item and calendar event. See
-  [docs/visibility.md](docs/visibility.md).
+  range, price range, search), AJAX filtering and optional infinite scroll. Feeds use page-based URLs: Load more appends the next page, a real Previous link works without JavaScript, and changing filters or layout resets to page 1. Each filter can bound its rendered choices with `choice_limit` (default 100; autocomplete default 20).
+  Each feed has a friendly **Title** for the CMS and a unique **Internal name**
+  that is filled in from the title until edited. Block **visibility** lets
+  editors control content with a switch or a model-context condition, including
+  per feed item and calendar event. See [docs/visibility.md](docs/visibility.md).
 - **Action** — a struct of a themed button and an optional confirmation alert
   that posts to a developer-defined action (`WAGTAIL_DAISIE_ACTIONS`), e.g.
   *Add to basket*. Inside a card it can make the whole card clickable.
@@ -369,8 +418,12 @@ bodies and a success redirect). See [docs/forms.md](docs/forms.md).
 
 `ErrorPage` snippets provide themed bodies for supported HTTP statuses. Wire
 Django's handlers in the root URL configuration; audience-gated pages can also
-render the 403 snippet directly. See
-[docs/error-pages.md](docs/error-pages.md).
+render the 403 snippet directly and redirect denied visitors to any link
+destination. See [docs/error-pages.md](docs/error-pages.md).
+
+**Breaking change:** the legacy `audience_denied_page` field has been removed.
+Existing page-only redirects are not migrated automatically; re-select the
+target in the new **Redirect link** field after upgrading.
 
 ## Icons
 
@@ -409,6 +462,8 @@ def register_icon_providers(providers):
 | `{% daisyui_theme_font_cdns theme %}` | Inclusion | `<link>` tags for font CDNs |
 | `{% daisyui_theme_full_css theme %}` | Inclusion | Font CDNs + colors + background + fonts |
 | `{% daisyui_theme_full_inline_css theme %}` | Simple | Raw combined CSS string |
+| `{% daisyui_all_themes_css theme %}` | Inclusion | Inline CSS for every theme, including the active one |
+| `{% daisyui_jit_placeholder %}` | Simple | Base CSS link, JIT placeholder, JSON config and client script |
 | `{% daisyui_theme_script %}` | Simple | Script tag that persists the theme choice |
 | `{% daisie_htmx %}` | Simple | Script tag for htmx (when `WAGTAIL_DAISIE_HTMX` is on) |
 | `{% daisie_messages %}` | Inclusion | Renders Django messages as DaisyUI alerts |
@@ -420,9 +475,10 @@ def register_icon_providers(providers):
 
 ## Settings
 
-Styling needs only `{% daisyui_styles %}` plus the default
-`ArbitraryCSSMiddleware` (see [Installation](#3-serve-the-daisyui-stylesheet)).
-Everything else is optional:
+Styling needs `{% daisyui_jit_placeholder %}` plus
+`wagtail_daisIE.middleware.TailwindCSSMiddleware` (see
+[Installation](#3-compile-tailwind-css-at-request-time)). Everything else is
+optional:
 
 ```python
 # settings.py
@@ -464,12 +520,31 @@ WAGTAIL_DAISIE_ACTIONS = {
 WAGTAIL_DAISIE_HTMX = True
 WAGTAIL_DAISIE_HTMX_VERSION = 2
 
-# Public feed slice bounds (defaults shown).
+# Feed page bounds (defaults shown).
 WAGTAIL_DAISIE_FEED_MAX_LIMIT = 1000
 WAGTAIL_DAISIE_FEED_MAX_OFFSET = 1_000_000
 
-# Opt-in responsive utilities stylesheet (breakpoint overrides; default off).
-WAGTAIL_DAISIE_RESPONSIVE_CSS = True
+# Optional: remote CSS compiler. When unset, django_tailwind_cli is used.
+TAILWIND_CSS_API = {
+    "url": "https://css.example/compile",
+    "transport": "http",  # or "websocket"
+    "token": "",  # Python-only; never sent to the browser
+    "timeout": 30,
+}
+
+# Fallback compiler timeout in seconds (default 30).
+TAILWIND_CSS_TIMEOUT = 30
+
+# Background/artifact settings (defaults shown).
+WAGTAIL_DAISIE_TAILWIND_ARTIFACT_TTL = 604800
+WAGTAIL_DAISIE_TAILWIND_ERROR_TTL = 300
+WAGTAIL_DAISIE_TAILWIND_EXECUTOR_WORKERS = 2
+WAGTAIL_DAISIE_TAILWIND_CELERY_TASK = (
+    "wagtail_daisIE.tailwindcss.tasks.compile_tailwind_css"
+)
+WAGTAIL_DAISIE_TAILWIND_POLL_INTERVAL = 250
+WAGTAIL_DAISIE_TAILWIND_POLL_MAX_INTERVAL = 2000
+WAGTAIL_DAISIE_TAILWIND_POLL_TIMEOUT = 60000
 
 # Optional: self-hosted Cally for the calendar block.
 WAGTAIL_DAISIE_CALLY_URL = "https://unpkg.com/cally@0.9.2"

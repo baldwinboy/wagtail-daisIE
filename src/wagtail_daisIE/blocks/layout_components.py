@@ -14,7 +14,7 @@ from ..base_blocks import (
 )
 from ..base_blocks.audience import AudienceBlock, evaluate_audience
 from ..base_blocks.compact import DaisieStructBlock
-from ..base_blocks.css import build_design_css
+from ..base_blocks.css import build_button_appearance_css, build_design_css
 from ..base_blocks.link import LinkDestinationBlock, link_url
 from ..choicelist import ChoiceList
 from ..choices import (
@@ -153,9 +153,22 @@ class DropdownBlock(ThemedBlock):
 
 
 class SwapBlock(ThemedBlock):
-    on_text = InlineMarkupBlock(max_length=64, label=_("On"))
-    off_text = InlineMarkupBlock(max_length=64, label=_("Off"))
-    effect = blocks.ChoiceBlock(choices=SWAP_EFFECT_CHOICES, default="", required=False)
+    on_text = InlineMarkupBlock(
+        max_length=64,
+        label=_("On"),
+        help_text=_("Text shown when the swap is on."),
+    )
+    off_text = InlineMarkupBlock(
+        max_length=64,
+        label=_("Off"),
+        help_text=_("Text shown when the swap is off."),
+    )
+    effect = blocks.ChoiceBlock(
+        choices=SWAP_EFFECT_CHOICES,
+        default="",
+        required=False,
+        help_text=_("Animation used when swapping."),
+    )
     logic_label = blocks.CharBlock(
         max_length=255,
         required=False,
@@ -169,12 +182,16 @@ class SwapBlock(ThemedBlock):
         blank=True,
         validators=[validate_slug],
         label=_("Logic key"),
-        help_text=_("Unique key used by blocks that this switch controls."),
+        help_text=_(
+            "Unique key used by blocks that this switch controls. Leave empty "
+            "to use the swap only as a visual toggle."
+        ),
     )
     default_state = blocks.BooleanBlock(
         default=False,
         required=False,
         label=_("On by default"),
+        help_text=_("The switch starts on when the page loads."),
     )
 
     class Meta:
@@ -388,8 +405,8 @@ class FabBlock(ThemedBlock):
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
         value = value or {}
-        context["fab_trigger_css"] = build_design_css(
-            {"button_appearance": value.get("trigger_appearance")}
+        context["fab_trigger_css"] = build_button_appearance_css(
+            value.get("trigger_appearance")
         )
         context["items"] = [
             {

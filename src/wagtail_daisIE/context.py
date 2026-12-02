@@ -38,25 +38,6 @@ def get_current_form_fields():
     return list(_current_form_fields.get())
 
 
-_current_model_fields: contextvars.ContextVar = contextvars.ContextVar(
-    "wagtail_daisIE_current_model_fields", default=()
-)
-
-
-def set_current_model_fields(fields):
-    """
-    Set the editable model-field choices offered by a form field's "Model field"
-    dropdown for the current admin request. Each entry is a ``{"name", "label"}``
-    mapping.
-    """
-    return _current_model_fields.set(tuple(fields or ()))
-
-
-def get_current_model_fields():
-    """Return the model-field choices active for the current admin request."""
-    return list(_current_model_fields.get())
-
-
 _current_model_key: contextvars.ContextVar = contextvars.ContextVar(
     "wagtail_daisIE_current_model_key", default=""
 )
@@ -70,21 +51,6 @@ def set_current_model_key(key):
 def get_current_model_key():
     """Return the context model key active for the current admin request."""
     return _current_model_key.get() or ""
-
-
-_current_context_model_key: contextvars.ContextVar = contextvars.ContextVar(
-    "wagtail_daisIE_current_context_model_key", default=""
-)
-
-
-def set_current_context_model_key(key):
-    """Set the context model key chosen on the snippet being edited (or "")."""
-    return _current_context_model_key.set(key or "")
-
-
-def get_current_context_model_key():
-    """Return the context model key active for the current admin request."""
-    return _current_context_model_key.get() or ""
 
 
 _current_form_context: contextvars.ContextVar = contextvars.ContextVar(
@@ -109,6 +75,25 @@ def get_current_form_context():
 
 def reset_current_form_context(token):
     _current_form_context.reset(token)
+
+
+_binding_label_cache: contextvars.ContextVar = contextvars.ContextVar(
+    "wagtail_daisIE_binding_label_cache", default=None
+)
+
+
+def get_binding_label_cache():
+    """Return this request's ``(model, pk) -> object state`` cache."""
+    cache = _binding_label_cache.get()
+    if cache is None:
+        cache = {}
+        _binding_label_cache.set(cache)
+    return cache
+
+
+def reset_binding_label_cache():
+    """Start a fresh per-request binding label cache."""
+    _binding_label_cache.set({})
 
 
 def theme_from_instance(instance):

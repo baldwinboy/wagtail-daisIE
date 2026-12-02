@@ -131,14 +131,3 @@ def get_draftail_font_urls(theme=None):
         except Exception:
             return []
     return list(theme.font_cdns.values_list("url", flat=True))
-
-
-def get_draftail_font_sizes():
-    """
-    Return a draftail_text_utils-compatible font sizes configuration
-    derived from the default DaisyUI theme.
-
-    Returns a dict with "MIN", "MAX", "STEP", and "PRESETS" keys,
-    or None to let draftail_text_utils use its defaults.
-    """
-    return None

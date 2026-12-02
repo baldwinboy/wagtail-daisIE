@@ -42,6 +42,15 @@ from .design import (
     ThemedTypographyBlock,
     TypographyDesignBlock,
 )
+from .field_layout import (
+    FieldGroupLayoutBlock,
+    FieldGroupLayoutMixin,
+    FieldLayoutBlock,
+    FieldLayoutMixin,
+    FieldOptionLayoutBlock,
+    FieldOptionLayoutMixin,
+    FieldPartLayoutBlock,
+)
 from .fields import ColorChoiceBlock
 from .form_layout import collapsed_group
 from .input_widget import (
@@ -87,6 +96,13 @@ __all__ = [
     "DaisieStreamBlock",
     "DaisieStructBlock",
     "DesignBlock",
+    "FieldGroupLayoutBlock",
+    "FieldGroupLayoutMixin",
+    "FieldLayoutBlock",
+    "FieldLayoutMixin",
+    "FieldOptionLayoutBlock",
+    "FieldOptionLayoutMixin",
+    "FieldPartLayoutBlock",
     "FALLBACK_CHOICES",
     "GradientStopBlock",
     "InputWidgetDesignBlock",

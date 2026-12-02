@@ -1,0 +1,10 @@
+{% extends "wagtail_daisIE/pages/detail_page.html" %}
+{% load wagtailcore_tags %}
+{% block detail_extra %}
+  {% with recipe=page.source %}
+    <article class="prose mx-auto max-w-3xl">
+      {% for block in recipe.backstory %}{% include_block block %}{% endfor %}
+      {% for block in recipe.body %}{% include_block block %}{% endfor %}
+    </article>
+  {% endwith %}
+{% endblock %}

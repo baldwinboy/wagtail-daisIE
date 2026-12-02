@@ -21,9 +21,6 @@ logger = logging.getLogger(__name__)
 
 ERROR_TEMPLATE = "wagtail_daisIE/errors/error_page.html"
 
-#: Status codes that Django calls with an ``exception`` argument.
-EXCEPTION_STATUS_HANDLERS = {400, 401, 403, 404, 429}
-
 
 def get_error_page(status_code):
     """Return the active :class:`ErrorPage` for ``status_code``, if any."""

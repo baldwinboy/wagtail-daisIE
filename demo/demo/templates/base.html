@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags wagtailuserbar wagtail_daisIE_tags draftail_text_utils_tags %}
+{% load static wagtailcore_tags wagtailimages_tags wagtailuserbar wagtail_daisIE_tags draftail_text_utils_tags %}
 <!DOCTYPE html>
 <html lang="en"{% if daisyui_theme %} data-theme="{{ daisyui_theme.name }}"{% endif %}>
     <head>
@@ -13,24 +13,34 @@
             {% endblock %}
             {% block title_suffix %}
                 {% wagtail_site as current_site %}
-                {% if current_site and current_site.site_name %}| {{ current_site.site_name }}{% endif %}
+                {% if current_site %}| {{ current_site.site_name }}{% endif %}
             {% endblock %}
         </title>
         <meta name="description" content="{% block search_description %}{% if page.search_description %}{{ page.search_description }}{% endif %}{% endblock %}" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+        {% wagtail_site as current_site %}
+        {% if page %}
+            <link rel="canonical" href="{{ page.full_url }}" />
+            <meta property="og:type" content="website" />
+            <meta property="og:url" content="{{ page.full_url }}" />
+            <meta property="og:title" content="{{ page.seo_title|default:page.title }}" />
+            {% if page.search_description %}<meta property="og:description" content="{{ page.search_description }}" />{% endif %}
+            <meta property="og:site_name" content="{{ current_site.site_name }}" />
+            {% if page.image %}{% image page.image fill-1200x630 as og_image %}<meta property="og:image" content="{{ og_image.url }}" />{% endif %}
+        {% endif %}
+
         {% if request.in_preview_panel %}
             <base target="_blank" />
         {% endif %}
 
-        {% daisyui_styles %}
-        {% daisyui_theme_full_css daisyui_theme %}
-        {% daisyui_all_themes_css %}
+        {% daisyui_all_themes_css daisyui_theme %}
         {% daisyui_theme_script %}
         {% daisie_htmx %}
         {% daisyui_icon_assets %}
         {% daisyui_favicon %}
         {% draftail_text_assets %}
+        {% daisyui_jit_placeholder %}
         {% block extra_head %}{% endblock %}
     </head>
 
@@ -51,6 +61,8 @@
             {% block content %}
             {% endblock content %}
         </main>
+
+        <hr />
 
         {% include "includes/footer.html" %}
 

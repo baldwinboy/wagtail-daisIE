@@ -1,0 +1,29 @@
+{% extends "wagtail_daisIE/pages/detail_page.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block detail_extra %}
+  {% with bread=page.source %}
+    <article class="prose mx-auto max-w-3xl">
+      {% if bread.image %}
+        {% image bread.image width-1200 as bread_image %}
+        <img src="{{ bread_image.url }}" alt="{{ bread.name }}">
+      {% endif %}
+
+      <h2>{{ bread.name }}</h2>
+      <p>{{ bread.introduction }}</p>
+
+      {% if bread.ordered_ingredients %}
+        <h3>{% trans "Ingredients" %}</h3>
+        <ul>
+          {% for ingredient in bread.ordered_ingredients %}
+            <li>{{ ingredient.name }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% for block in bread.body %}
+        {% include_block block %}
+      {% endfor %}
+    </article>
+  {% endwith %}
+{% endblock %}
