@@ -207,12 +207,11 @@ class TestPageAudience:
             == ""
         )
 
-    def test_legacy_field_is_removed(self):
+    def test_page_exposes_audience_denied_destination(self):
         from wagtail_daisIE.pages import StyledPageMixin
 
         field_names = {field.name for field in StyledPageMixin._meta.get_fields()}
         assert "audience_denied_destination" in field_names
-        assert "audience_denied_page" not in field_names
 
     def test_form_page_serve_uses_audience_denial(self):
         from wagtail_daisIE.forms.models import DaisieFormPage

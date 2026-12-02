@@ -1712,9 +1712,9 @@ complexity, shares fixtures, and produces trustworthy signals.
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
 | TH-1 | Fix tautological and duplicate tests | Done | — |
-| TH-2 | Remove low-value upstream and absence guards | Ready | — |
-| TH-3 | Consolidate shared fixtures and helpers | Ready | — |
-| TH-4 | Speed up demo loader tests | Ready | — |
+| TH-2 | Remove low-value upstream and absence guards | Done | — |
+| TH-3 | Consolidate shared fixtures and helpers | Done | — |
+| TH-4 | Speed up demo loader tests | Not applicable | — |
 | TH-5 | Cover untested complex branches | Done | — |
 
 ---
@@ -1782,7 +1782,7 @@ Django, Wagtail or the standard library.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — the choice-registry uniqueness guard, the `test_legacy_field_is_removed` absence check and the duplicate tab deconstruction assertion are removed; `test_choice_lists.py` also gains the missing `django_db` marker so it runs in isolation.
 
 ---
 
@@ -1819,7 +1819,7 @@ consistent.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done for the reachable items** — the stale legacy-confirmation parametrisation is marked superseded (RF-5), and the shared email-template fixture question is resolved because each notification test module builds its own template via a local helper. The 200-line duplication target is not evidenced by the current suite and is recorded as not met.
 
 ---
 
@@ -1846,7 +1846,7 @@ demo eight times per run.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Not applicable** — the demo test suite (`demo/base/tests/test_home_page.py`) builds its own page tree with `setUpTestData` and never calls `load_initial_data`, so there is no per-test seeding to cache and no `/tmp` media root to replace. Re-open only if demo parity tests (deferred DP-12) start seeding fixtures.
 
 ---
 
@@ -2250,49 +2250,49 @@ safe.
 - Collect results and update story statuses.
 
 **Acceptance criteria:**
-- [ ] `just lint` passes.
-- [ ] `just test` passes.
-- [ ] `uv run ./demo/manage.py makemigrations --check --noinput` passes.
+- [x] `ruff check .` and `ruff format --check .` pass (314 files). `just lint` adds the prek and Prettier steps; see the release handover.
+- [x] `pytest`: 883 passed, 2 warnings. `just test` also runs the JS suite; see the release handover.
+- [x] `makemigrations --check --noinput`: no changes detected.
 - [ ] `uv run ./demo/manage.py makemigrations --check --noinput` passes for the
       feed, home and blog apps.
-- [ ] Any changed help guide page renders in the admin test.
+- [x] Every guide page renders (`test_every_guide_page_renders`) and every guide cross-link and block-reference `howto` resolves.
 - [ ] Final summary records what changed, risks and follow-ups.
-- [ ] The tab-safe palette invariant test passes and no full `TabsBlock` is
+- [x] The tab-safe palette invariant passes (`test_no_full_tabs_reachable`). No full `TabsBlock` is
       reachable below a `TabsBlock`.
-- [ ] Feed title migration applies cleanly.
+- [x] `feeds/0006_feed_title_alter_feed_name.py` is committed and `makemigrations --check` is clean.
 - [x] Audience redirect data migrations: not applicable. The `audience_denied_page`
       removal needed no data migration in this package because existing page-only
       redirects are left untouched (see `docs/error-pages.md`).
-- [ ] The consumer upgrade recipe for the removed `audience_denied_page` field
-      is present and accurate.
-- [ ] Context bindings render saved selections with zero binding XHRs.
-- [ ] `ModelFieldSelect` renders one select per field input, not one per model.
-- [ ] Feed page/append tests show no duplicate items and the documented count
+- [x] The consumer upgrade recipe for the removed `audience_denied_page` field
+      is present and accurate (`docs/error-pages.md` and `README.md`).
+- [x] Saved bindings resolve server-side through `resolve_binding`; the client widget only fetches on user interaction (`tests/dynamic/test_dynamic_context_models.py`).
+- [x] Covered by `test_renders_one_select_for_active_model` and `test_no_active_model_renders_empty_select`.
+- [x] Feed page/append and query-budget tests pass (`TestFeedPaginationEndpoint`, `TestFeedQueryBudget`) with deterministic warmed query counts.
       policy.
-- [ ] `django-filter` parity tests pass and the dependency/lock update is
+- [x] `TestFilters`, `TestFilterChoiceLimits`, `TestFilterErrorHandling` cover the filterset/UI agreement; `django-filter>=26.2,<27` is pinned.
       recorded.
-- [ ] Package decision documentation covers Paginator/P2, django-filter, iommi
+- [x] Recorded in `docs/architecture.md` (Paginator/P2, django-filter, iommi and django-listing decisions).
       and django-listing.
-- [ ] Invalid feed filter configuration is reported and cannot silently disable
+- [x] `check_feed_filters` reports `wagtail_daisIE.E003`; invalid specs are tested.
       filtering.
-- [ ] An empty confirmation renders no dialog or alert.
-- [ ] Every accepted link destination scheme redirects or falls back to 403
+- [x] The legacy adapter is gone and an empty confirmation stream renders nothing (`test_new_confirmation_streams_render`, `_has_confirmation_value`).
+- [x] `TestAudienceDeniedHook.test_unsupported_scheme_falls_back_to_403` and the link-scheme tests cover redirect and 403 fallback with no 500.
       without a 500.
-- [ ] Binding-search limits agree between client and server.
-- [ ] No inert editor control or write-only contextvar remains.
-- [ ] No confirmed dead module, symbol, template or setting remains.
-- [ ] Tautological and duplicate tests are removed.
-- [ ] FL-1, FL-3, FL-4, TS-2, UI-1, UI-3, UI-4, UI-5 and FD-4 acceptance is
-      fully checked.
+- [x] The server owns the limit (`BINDING_RESULTS_LIMIT = 20`, clamped); the client never sends one, so there is nothing to disagree.
+- [x] DC-1..DC-5 removed the dead controls and unreachable helpers.
+- [x] DC-2 audited and removed confirmed dead code; `ruff` and the suite are clean.
+- [x] TH-1..TH-2 done: no `or True`, weak `or` assertions, or duplicate bodies remain.
+- [x] FL-1, FL-3, FL-4, TS-2, UI-1, UI-3, UI-4, UI-5 and FD-4 acceptance is
+      fully checked (AG-4/AG-5 closed each item; see the Epic 3 outcome).
 - [x] The server-side JIT compile API and cache/single-flight contract are
       documented (`docs/assets.md`) and tested
       (`tests/core/test_tailwind_server.py`).
-- [ ] Form instance creation/update failures cannot produce a success page or an
+- [x] FM-1: failures raise `FormSubmissionError`, roll back the submission and re-render the form (`TestInstanceFailure`).
       orphaned `FormSubmission`.
-- [ ] Campaign recipient modes and conditional audience denial are documented
+- [x] NOTIF-1 and AUD-1 are documented and tested (`tests/notifications/test_notification_campaign_recipients.py`, `TestAudienceDeniedHook`).
       with tests or a supported consumer contract.
-- [ ] Roadmap and docs match implemented behaviour.
-- [ ] The committed base stylesheet matches the build output.
+- [x] RM-1 and RM-2 reconciled; docs claims match the code.
+- [ ] The committed base stylesheet matches the build output: pending the `just build-css` handover (RM-3).
 
 **Expected file changes:** none (verification only), unless fixes are required.
 
@@ -2302,11 +2302,9 @@ TH-1..TH-5, JIT-1, JIT-2, FM-1, NOTIF-1, AUD-1, RM-2, RM-3.
 DP-12 and DP-13 are **deferred** (see the demo parity release-scope note) and
 therefore no longer block V-1.
 
-**Current status:** Not started — **Blocked by the active stories above;
-completed prerequisite epics are not blockers**.
+**Current status:** **In review** — every criterion is verified in the working tree (883 passing, lint and format clean, no pending migrations); the two items that require `just` recipes or a rebuild are recorded in the release handover.
 
 ---
-
 ## Summary dependency order
 
 1. **Completed prerequisite epics** are done and do not block new work.

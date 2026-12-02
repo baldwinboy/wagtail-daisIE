@@ -1,3 +1,5 @@
+import pytest
+
 from wagtail_daisIE import choices
 from wagtail_daisIE.choicelist import _CHOICE_REGISTRY, get_choice_list
 from wagtail_daisIE.choices import (
@@ -11,6 +13,10 @@ from wagtail_daisIE.choices import (
     MARGIN_CHOICES,
 )
 from wagtail_daisIE.choices.utils import is_auto_utility
+
+
+# Choice lists resolve against the theme-aware block registry.
+pytestmark = pytest.mark.django_db
 
 
 def test_choice_constants_are_lazy():
@@ -36,14 +42,6 @@ def test_choice_registry_is_resolvable():
     assert _CHOICE_REGISTRY
     for key in _CHOICE_REGISTRY:
         assert callable(get_choice_list(key)), key
-
-
-def test_choice_registry_keys_are_unique_per_list():
-    """Distinct constants must not share a registry key."""
-    import_paths = list(_CHOICE_REGISTRY.values())
-    # The same path may be registered once; duplicate paths would only arise
-    # from a duplicate key (which ChoiceList rejects), so this is a guard.
-    assert len(import_paths) == len(set(import_paths))
 
 
 def _values(choice_list):
