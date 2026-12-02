@@ -1715,7 +1715,7 @@ complexity, shares fixtures, and produces trustworthy signals.
 | TH-2 | Remove low-value upstream and absence guards | Ready | — |
 | TH-3 | Consolidate shared fixtures and helpers | Ready | — |
 | TH-4 | Speed up demo loader tests | Ready | — |
-| TH-5 | Cover untested complex branches | Ready | — |
+| TH-5 | Cover untested complex branches | Done | — |
 
 ---
 
@@ -1878,7 +1878,7 @@ tested.
 
 **Blocking stories:** AG-1. CH-1 and CH-6 are complete.
 
-**Current status:** **Blocked by AG-1**.
+**Current status:** **Done** — `tests/dynamic/test_feed_branches.py` covers `_resolve_source_page` (absent, invalid, overflow, valid), `_choice_limit` (default, invalid, negative, capped), `_filter_choices_url` (`NoReverseMatch`, source-page query), `search_queryset` (`None`, blank, no-fields logging, floored limit) and `model_options` (unknown config, id/text/edit_url).
 
 ---
 
@@ -1997,7 +1997,7 @@ intentional, not an accidental working-tree change.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready** — requires a build/handover step.
+**Current status:** **Blocked** — the committed `daisie-base.css` is clean in the working tree (last changed in `e9fee91`), but the final acceptance item requires the `just build-css` handover output to confirm no drift. That handover is recorded in the release handover block.
 
 ---
 
