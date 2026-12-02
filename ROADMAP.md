@@ -2256,7 +2256,7 @@ safe.
 - [ ] `uv run ./demo/manage.py makemigrations --check --noinput` passes for the
       feed, home and blog apps.
 - [x] Every guide page renders (`test_every_guide_page_renders`) and every guide cross-link and block-reference `howto` resolves.
-- [ ] Final summary records what changed, risks and follow-ups.
+- [x] Final summary records what changed, risks and follow-ups (below).
 - [x] The tab-safe palette invariant passes (`test_no_full_tabs_reachable`). No full `TabsBlock` is
       reachable below a `TabsBlock`.
 - [x] `feeds/0006_feed_title_alter_feed_name.py` is committed and `makemigrations --check` is clean.
@@ -2301,6 +2301,44 @@ TH-1..TH-5, JIT-1, JIT-2, FM-1, NOTIF-1, AUD-1, RM-2, RM-3.
 
 DP-12 and DP-13 are **deferred** (see the demo parity release-scope note) and
 therefore no longer block V-1.
+
+
+### Final summary: what changed, risks and follow-ups
+
+**Changed (release scope)**
+
+- **FM-1** — form instance create/update failures raise `FormSubmissionError`,
+  roll back the submission and re-render the form instead of showing success.
+- **AUD-1** — `WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK` resolves a per-visitor denial
+  destination, with guarded failures and the `wagtail_daisIE.E004` check.
+- **NOTIF-1** — `CampaignRecipient` inline, `send_to_all_users`, unified
+  deduplicated recipients and a permission-checked **Send now** action
+  (migration `notifications/0004`).
+- **JIT-1/JIT-2** — public `compile_css_for_html()`, shared `theme_css.py`,
+  content-addressed caching and a documented contention contract.
+- **HG-1..HG-4, HG-7** — five new guide pages; **HG-5/HG-6/HG-8/RM-2** — guide
+  cross-links, block-reference links and doc corrections.
+- **TH-1..TH-3, TH-5** — removed tautologies, weak assertions, duplicate and
+  upstream-only tests; added missing failure-branch coverage.
+
+**Risks**
+
+- Treating demo parity as deferred: DP-12/DP-13 no longer gate this release, so
+  demo regressions are possible until they land.
+- The `CampaignRecipient` and `send_to_all_users` migration is additive and
+  reversible, but "send to all users" is a high-blast-radius control; it is
+  permission-checked and audited by the edit-view action only.
+- `compile_css_for_html()` returns complete CSS or raises; callers must handle
+  `TailwindCompilationError` rather than ship unstyled pages.
+- TH-3's 200-line duplication target is not evidenced; the consolidation landed
+  only where the current suite actually duplicated setup.
+
+**Follow-ups**
+
+- Re-open DP-12, then DP-13, as the first work of the next release.
+- Rebuild and verify `daisie-base.css` through `just build-css` (RM-3).
+- Add a CI drift check for the generated stylesheet if drift recurs.
+- `neuromancers_network` pins the released version and removes the local path.
 
 **Current status:** **In review** — every criterion is verified in the working tree (883 passing, lint and format clean, no pending migrations); the two items that require `just` recipes or a rebuild are recorded in the release handover.
 
