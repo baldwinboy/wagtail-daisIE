@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import logging
 
-from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.core.exceptions import (
+    FieldDoesNotExist,
+    ImproperlyConfigured,
+    ValidationError,
+)
 from django.core.files.uploadedfile import UploadedFile
 from django.db import models, transaction
 from django.shortcuts import redirect
@@ -43,7 +47,7 @@ class FormSubmissionError(Exception):
 def _model_field(model, name):
     try:
         return model._meta.get_field(name)
-    except Exception:
+    except FieldDoesNotExist:
         return None
 
 
@@ -400,19 +404,27 @@ class DaisieFormPage(StyledPageMixin, AbstractForm):
         )
 
     def create_instance_from_submission(self, form, submission=None):
-        """Create and save an instance of ``instance_model`` from ``form``."""
+        """Create and save an instance of ``instance_model`` from ``form``.
+
+        Raises :class:`FormSubmissionError` when the instance cannot be saved,
+        so ``process_form_submission`` rolls back the submission row and the
+        visitor sees a validation error instead of a success page.
+        """
         if not self.instance_model:
             return None
 
         config = get_context_model(self.instance_model)
         model = config.model if config is not None else None
         if model is None:
-            logger.warning(
-                "Form page %s references unknown model %r",
+            logger.error(
+                "Form page %s references unknown model %r; refusing to record "
+                "a successful submission.",
                 getattr(self, "pk", None),
                 self.instance_model,
             )
-            return None
+            raise FormSubmissionError(
+                _("This form is not configured correctly. Please contact the site.")
+            )
 
         mapping = self.get_model_field_map()
         kwargs = {}
@@ -434,7 +446,7 @@ class DaisieFormPage(StyledPageMixin, AbstractForm):
             approval_field = self.approval_field or "is_approved"
             try:
                 model._meta.get_field(approval_field)
-            except Exception:
+            except FieldDoesNotExist:
                 logger.warning(
                     "Approval field %r does not exist on %s",
                     approval_field,
@@ -446,19 +458,28 @@ class DaisieFormPage(StyledPageMixin, AbstractForm):
         try:
             instance = model(**kwargs)
             instance.save()
-        except Exception:
-            logger.exception("Failed to create %s from form submission", model)
-            return None
-
-        for name, value in many.items():
-            manager = getattr(instance, name, None)
-            if hasattr(manager, "set"):
-                manager.set(value)
+            for name, value in many.items():
+                manager = getattr(instance, name, None)
+                if hasattr(manager, "set"):
+                    manager.set(value)
+        except Exception as exc:
+            logger.exception(
+                "Failed to create %s from form submission on page %s",
+                model._meta.label,
+                getattr(self, "pk", None),
+            )
+            raise FormSubmissionError(
+                _("We could not save your submission. Please try again later.")
+            ) from exc
 
         return instance
 
     def update_instance_from_submission(self, form, instance, submission=None):
-        """Apply ``form`` to an existing instance (edit mode)."""
+        """Apply ``form`` to an existing instance (edit mode).
+
+        Raises :class:`FormSubmissionError` when the instance cannot be saved,
+        with the same rollback guarantee as instance creation.
+        """
         model = type(instance)
         mapping = self.get_model_field_map()
         values = {}
@@ -480,14 +501,19 @@ class DaisieFormPage(StyledPageMixin, AbstractForm):
             setattr(instance, name, value)
         try:
             instance.save()
-        except Exception:
-            logger.exception("Failed to update %s from form submission", model)
-            return None
-
-        for name, value in many.items():
-            manager = getattr(instance, name, None)
-            if hasattr(manager, "set"):
-                manager.set(value)
+            for name, value in many.items():
+                manager = getattr(instance, name, None)
+                if hasattr(manager, "set"):
+                    manager.set(value)
+        except Exception as exc:
+            logger.exception(
+                "Failed to update %s from form submission on page %s",
+                model._meta.label,
+                getattr(self, "pk", None),
+            )
+            raise FormSubmissionError(
+                _("We could not save your changes. Please try again later.")
+            ) from exc
         return instance
 
     def serve(self, request, *args, **kwargs):

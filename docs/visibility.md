@@ -178,3 +178,55 @@ bundles into every page.
 Alternate feed item designs (`Feed.item_variants` and the public
 `FeedItemVariantBlock`) were removed. Existing feeds keep their single item
 design; visibility conditions replace the old variant conditions.
+
+## Page audience denial
+
+A page (or form page) can be limited to audiences. When a visitor is denied,
+the **Audience** settings choose what happens:
+
+- **403** — render the site's forbidden error page (default).
+- **404** — raise `Http404`.
+- **Redirect** — send the visitor to a destination.
+
+For **Redirect**, the destination is resolved in this order:
+
+1. `WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK`, when configured;
+2. the page's static **Redirect link** (`audience_denied_destination`);
+3. otherwise the forbidden error page.
+
+### Conditional denial hook
+
+Set the hook to decide the destination per visitor. It receives the request and
+the page, and returns a URL string or `None`:
+
+```python
+# settings.py
+WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK = "myapp.audience.denied_url"
+```
+
+```python
+# myapp/audience.py
+def denied_url(request, page):
+    """Anonymous -> login, approved peer -> dashboard, others -> apply."""
+    user = getattr(request, "user", None)
+    if not user or not user.is_authenticated:
+        return f"{reverse('account_login')}?next={request.path}"
+    if is_approved_peer(user):
+        return reverse("peer-dashboard")
+    return reverse("peer-apply")
+```
+
+Behaviour:
+
+- Returning `None` or `""` falls through to the page's static redirect link.
+- An exception inside the hook is logged with the page pk and ignored; the
+  request falls back to the static destination or the 403 page. It never
+  raises a 500.
+- Only `http`, `https`, `ftp`, `ftps`, `mailto` and `tel` destinations redirect.
+  Any other scheme is refused and falls back to the 403 page.
+- Audience mode **404** wins before any redirect resolution.
+- `manage.py check` reports `wagtail_daisIE.E004` when the dotted path cannot be
+  imported or is not callable.
+
+The hook applies to every page that composes `PageAudienceMixin`
+(`StyledPageMixin`, form pages and detail pages).

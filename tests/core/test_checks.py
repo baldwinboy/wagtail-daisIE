@@ -1,8 +1,18 @@
+import pytest
+
 from django.test import override_settings
 
-from wagtail_daisIE.checks import check_action_fields, check_feed_filters
+from wagtail_daisIE.checks import (
+    check_action_fields,
+    check_audience_denied_hook,
+    check_feed_filters,
+)
 from wagtail_daisIE.dynamic.actions import get_action_fields
 from wagtail_daisIE.dynamic.registry import reset_context_models
+
+
+# Action presets build input blocks, which touch the theme tables.
+pytestmark = pytest.mark.django_db
 
 
 VALID_ACTIONS = {
@@ -207,3 +217,32 @@ def test_filter_query_must_resolve_to_a_callable():
     errors = _filter_errors({"bad": {"type": "choice", "query": "does.not.exist"}})
     assert [error.id for error in errors] == ["wagtail_daisIE.E003"]
     assert "'query' must resolve to a callable" in errors[0].msg
+
+
+class TestAudienceDeniedHookCheck:
+    def test_unset_is_quiet(self):
+        with override_settings(WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK=""):
+            assert check_audience_denied_hook(None) == []
+
+    def test_valid_hook_is_quiet(self):
+        with override_settings(
+            WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK="wagtail_daisIE.checks.check_audience_denied_hook"
+        ):
+            assert check_audience_denied_hook(None) == []
+
+    def test_unimportable_hook_is_reported(self):
+        with override_settings(WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK="nope.missing"):
+            errors = check_audience_denied_hook(None)
+        assert [error.id for error in errors] == ["wagtail_daisIE.E004"]
+
+    def test_non_callable_hook_is_reported(self):
+        with override_settings(
+            WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK="wagtail_daisIE.__version__"
+        ):
+            errors = check_audience_denied_hook(None)
+        assert [error.id for error in errors] == ["wagtail_daisIE.E004"]
+
+    def test_non_string_hook_is_reported(self):
+        with override_settings(WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK=lambda *a: None):
+            errors = check_audience_denied_hook(None)
+        assert [error.id for error in errors] == ["wagtail_daisIE.E004"]

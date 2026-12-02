@@ -23,7 +23,7 @@ from wagtail_daisIE.forms.fields import (
     DaisieFormField,
     ModelFieldSelect,
 )
-from wagtail_daisIE.forms.models import DaisieFormPage
+from wagtail_daisIE.forms.models import DaisieFormPage, FormSubmissionError
 from wagtail_daisIE.forms.registry import (
     FIELD_TYPE_MAX_LENGTH,
     get_default_upload_handler,
@@ -469,6 +469,94 @@ class TestInstanceCreation:
         )
         assert updated.pk == user.pk
         assert user.first_name == "Carol"
+
+
+@pytest.mark.django_db
+class TestInstanceFailure:
+    """A failed save raises instead of looking like success (FM-1)."""
+
+    @staticmethod
+    def _bad_form(**overrides):
+        class _BadForm(_FakeForm):
+            cleaned_data = {
+                "display_name": "Ada",
+                "username": "ada",
+                "email": "ada@example.com",
+                "date_joined": object(),  # invalid datetime -> save() fails
+                **overrides,
+            }
+
+        return _BadForm()
+
+    def test_create_failure_raises(self):
+        page = _DummyPage()
+        page.require_approval = False
+
+        with pytest.raises(FormSubmissionError):
+            DaisieFormPage.create_instance_from_submission(page, self._bad_form())
+
+    def test_update_failure_raises_and_leaves_instance_unchanged(self, caplog):
+        from django.contrib.auth import get_user_model
+        from django.db import transaction
+
+        user = get_user_model().objects.create(username="carol")
+
+        # A failed ``save()`` marks the surrounding transaction as broken, so
+        # the caller's atomic block (as in ``process_form_submission``) rolls
+        # back to a savepoint.
+        with pytest.raises(FormSubmissionError):
+            with transaction.atomic():
+                DaisieFormPage.update_instance_from_submission(
+                    _DummyPage(), self._bad_form(), user
+                )
+
+        assert "Failed to update auth.User" in caplog.text
+        stored = get_user_model()._default_manager.get(pk=user.pk)
+        assert stored.first_name == ""
+
+    def test_unknown_instance_model_raises(self):
+        page = _DummyPage()
+        page.instance_model = "missing"
+        page.require_approval = False
+
+        with pytest.raises(FormSubmissionError):
+            DaisieFormPage.create_instance_from_submission(page, _FakeForm())
+
+    def test_unset_instance_model_is_a_noop(self):
+        page = _DummyPage()
+        page.instance_model = ""
+
+        assert DaisieFormPage.create_instance_from_submission(page, _FakeForm()) is None
+
+    def test_process_submission_rolls_back_on_instance_failure(self):
+        """The submission row must not survive a failed instance write."""
+        from wagtail.contrib.forms.models import FormSubmission
+
+        page = _DummyPage()
+        page.require_approval = False
+
+        class _Submission:
+            pk = 1
+
+        class _Manager:
+            created = 0
+
+            def create(self, **kwargs):
+                _Manager.created += 1
+                return _Submission()
+
+        page.get_submission_class = lambda: SimpleNamespace(objects=_Manager())
+        page.get_submission_form_data = lambda form: {"display_name": "Ada"}
+        page.save_instance_from_submission = lambda form, submission=None: (
+            DaisieFormPage.create_instance_from_submission(page, form, submission)
+        )
+
+        with pytest.raises(FormSubmissionError):
+            DaisieFormPage.process_form_submission(page, self._bad_form())
+
+        # ``transaction.atomic()`` re-raised, so nothing was committed.
+        assert _Manager.created == 1
+        assert not FormSubmission.objects.exists()
 
 
 def _child(block_type, value):

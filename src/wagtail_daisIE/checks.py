@@ -187,3 +187,39 @@ def check_detail_page_configs(app_configs, **kwargs):
     except DetailPageConfigurationError as exc:
         return [Error(str(exc), id="wagtail_daisIE.E001")]
     return []
+
+
+@register()
+def check_audience_denied_hook(app_configs, **kwargs):
+    """Validate ``WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK`` without database access."""
+    from django.conf import settings
+    from django.utils.module_loading import import_string
+
+    hook_path = getattr(settings, "WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK", "")
+    if not hook_path:
+        return []
+    if not isinstance(hook_path, str):
+        return [
+            Error(
+                "WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK must be a dotted path string.",
+                id="wagtail_daisIE.E004",
+            )
+        ]
+    try:
+        hook = import_string(hook_path)
+    except ImportError as exc:
+        return [
+            Error(
+                f"WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK {hook_path!r} cannot be "
+                f"imported: {exc}",
+                id="wagtail_daisIE.E004",
+            )
+        ]
+    if not callable(hook):
+        return [
+            Error(
+                f"WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK {hook_path!r} is not callable.",
+                id="wagtail_daisIE.E004",
+            )
+        ]
+    return []

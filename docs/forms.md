@@ -187,6 +187,21 @@ WAGTAIL_DAISIE_CONTEXT_MODELS = {
 valid form before a `FormSubmission` is created. The page re-renders with the
 error as a non-field form error, so no orphan submission is left behind.
 
+### Failed instance writes never look like success
+
+`create_instance_from_submission()` and `update_instance_from_submission()` run
+inside the same `transaction.atomic()` block as the submission row. If the
+instance cannot be saved — a database error, a constraint violation, a failing
+many-to-many write, or an `instance_model` that is not configured — the method
+raises `FormSubmissionError`, which rolls the transaction back and re-renders the
+form with a non-field error. The submission row is discarded and the visitor
+does not see the landing or success page.
+
+The failure is logged at error level with the page pk and model label. Override
+`create_instance_from_submission()` or `update_instance_from_submission()` to
+customise the behaviour, but raise `FormSubmissionError` (or a `ValidationError`
+subclass) on failure rather than returning `None`.
+
 ### Editing an existing instance
 
 Set `form_mode = "edit"` on a `DaisieFormPage` subclass (a class attribute, never

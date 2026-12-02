@@ -232,3 +232,77 @@ class TestPageAudience:
         )
         page = SimpleNamespace(get_template_page=lambda: template)
         assert ModelDetailPage.serve(page, _Request()) == "denied"
+
+
+def _denial_hook(request, page):
+    """Pick a different destination per visitor state."""
+    return getattr(request, "denial_url", None)
+
+
+class TestAudienceDeniedHook:
+    """WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK (AUD-1)."""
+
+    def test_anonymous_approved_peer_and_non_peer(self, rules, settings):
+        settings.WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK = f"{__name__}._denial_hook"
+        page = _page(["adults"], denied="redirect")
+
+        anonymous = SimpleNamespace(denial_url="/accounts/login/?next=/apply/")
+        peer = SimpleNamespace(denial_url="/dashboard/")
+        non_peer = SimpleNamespace(denial_url="/membership/apply/")
+
+        for request in (anonymous, peer, non_peer):
+            response = page.serve(request)
+            assert response.status_code == 302
+            assert response["Location"] == request.denial_url
+
+    def test_hook_none_falls_back_to_static_destination(self, rules, settings):
+        settings.WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK = f"{__name__}._denial_hook"
+
+        class Target:
+            url = "/no-access/"
+
+        page = _page(
+            ["adults"], denied="redirect", destination=[("link_page", Target())]
+        )
+        response = page.serve(_Request())
+        assert response.status_code == 302
+        assert response["Location"] == "/no-access/"
+
+    def test_hook_none_without_destination_falls_back_to_403(self, rules, settings):
+        settings.WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK = f"{__name__}._denial_hook"
+        page = _page(["adults"], denied="redirect")
+        assert page.serve(_Request()).status_code == 403
+
+    def test_raising_hook_is_logged_and_falls_back(self, rules, settings, caplog):
+        settings.WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK = f"{__name__}._exploding_hook"
+        page = _page(["adults"], denied="redirect")
+        response = page.serve(_Request())
+        assert response.status_code == 403
+        assert "Audience-denied hook" in caplog.text
+
+    def test_unsupported_scheme_falls_back_to_403(self, rules, settings):
+        settings.WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK = f"{__name__}._scheme_hook"
+        page = _page(["adults"], denied="redirect")
+        assert page.serve(_Request()).status_code == 403
+
+    def test_unimportable_hook_is_logged_and_falls_back(self, rules, settings, caplog):
+        settings.WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK = "missing.module.hook"
+        page = _page(["adults"], denied="redirect")
+
+        assert page.serve(_Request()).status_code == 403
+        assert "cannot be imported" in caplog.text
+
+    def test_404_mode_wins_over_hook(self, rules, settings):
+        settings.WAGTAIL_DAISIE_AUDIENCE_DENIED_HOOK = f"{__name__}._denial_hook"
+        page = _page(["adults"], denied="404")
+        request = SimpleNamespace(denial_url="/somewhere/")
+        with pytest.raises(Http404):
+            page.serve(request)
+
+
+def _exploding_hook(request, page):
+    raise RuntimeError("hook misconfigured")
+
+
+def _scheme_hook(request, page):
+    return "javascript:alert(1)"
