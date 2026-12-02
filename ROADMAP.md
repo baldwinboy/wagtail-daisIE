@@ -1460,11 +1460,11 @@ documented helper lacks a consumer or documentation.
 
 | ID | Story | Status | Blocked by |
 |---|---|---|---|
-| DC-1 | Remove write-only contextvars and their hooks | Ready | — |
-| DC-2 | Remove orphaned modules, helpers and constants | Ready | — |
-| DC-3 | Remove dead feed code, test-only wrappers and unused context keys | Blocked | RF-2 |
-| DC-4 | Remove the dead MJML nesting data and unreachable email blocks | Ready | — |
-| DC-5 | Audit remaining public helpers and stale settings/docstrings | Ready | — |
+| DC-1 | Remove write-only contextvars and their hooks | Done | — |
+| DC-2 | Remove orphaned modules, helpers and constants | Done | — |
+| DC-3 | Remove dead feed code, test-only wrappers and unused context keys | Done | — |
+| DC-4 | Remove the dead MJML nesting data and unreachable email blocks | Done | — |
+| DC-5 | Audit remaining public helpers and stale settings/docstrings | Done | — |
 
 ---
 
@@ -1482,20 +1482,25 @@ values nobody reads.
 - Add/update a test that the form-page selector still resolves the active model.
 
 **Acceptance criteria:**
-- [ ] No write-only contextvar remains.
-- [ ] Form-page model-field selection still works.
-- [ ] The admin create/edit hooks contain no dead assignments.
-- [ ] Tests cover the surviving selector path.
+- [x] No write-only contextvar remains.
+- [x] Form-page model-field selection still works.
+- [x] The admin create/edit hooks contain no dead assignments.
+- [x] Tests cover the surviving selector path.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/context.py`
 - `src/wagtail_daisIE/wagtail_hooks.py`
-- `src/wagtail_daisIE/forms/models.py`
 - `tests/forms/test_form_pages.py`
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — deleted `_current_model_fields`/
+`set_current_model_fields`/`get_current_model_fields` and
+`_current_context_model_key`/`set_current_context_model_key`/
+`get_current_context_model_key`, plus `_form_page_model_fields`,
+`_feed_context_model_key` and the two snippet hooks that only wrote the removed
+contextvar. `get_current_model_key` survives for `ModelFieldSelect`. Tests:
+`TestModelFieldSelect::test_edit_page_hook_sets_active_model_key`.
 
 ---
 
@@ -1516,11 +1521,11 @@ than maintained.
 - Update docs/README references where they exist.
 
 **Acceptance criteria:**
-- [ ] Every listed symbol is deleted.
-- [ ] No import or `__all__` references a deleted symbol.
-- [ ] `ruff check` on changed files reports no unused imports.
-- [ ] Docs do not mention deleted helpers.
-- [ ] Full tests still import and pass.
+- [x] Every listed symbol is deleted.
+- [x] No import or `__all__` references a deleted symbol.
+- [x] `ruff check` on changed files reports no unused imports.
+- [x] Docs do not mention deleted helpers.
+- [x] Full tests still import and pass.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/blocks/forms.py` (delete)
@@ -1536,7 +1541,10 @@ than maintained.
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — every listed symbol is deleted, with their
+now-unused imports. A repo-wide search finds no remaining consumer, and no docs
+mentioned them, so no documentation edits were needed. Removals of these
+previously public names are recorded as a breaking change in `1bd7f4a`.
 
 ---
 
@@ -1556,20 +1564,28 @@ centralisation is complete.
 - Update tests that relied on the removed wrappers.
 
 **Acceptance criteria:**
-- [ ] No production or test reference remains to any listed symbol.
-- [ ] Feed filter, pagination and layout tests pass via public functions.
-- [ ] No unused context key is produced.
-- [ ] Query counts and rendered HTML are unchanged.
+- [x] No production or test reference remains to any listed symbol.
+- [x] Feed filter, pagination and layout tests pass via public functions.
+- [x] No unused context key is produced.
+- [x] Query counts and rendered HTML are unchanged.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/dynamic/feeds.py`
-- `src/wagtail_daisIE/dynamic/views.py`
+- `src/wagtail_daisIE/dynamic/filters.py`
 - `tests/feeds/test_data_components.py`
-- `tests/core/test_main_design.py` (only if it references a removed key)
 
-**Blocking stories:** RF-2.
+**Blocking stories:** none (RF-2 was already Done).
 
-**Current status:** **Blocked by RF-2**.
+**Current status:** **Done** — `RF-2` completed before this story, so it was
+unblocked. The filter-type vocabulary moved to `_SUPPORTED_FILTER_TYPES` in
+`dynamic/filters.py`, keeping the `wagtail_daisIE.E003` system check;
+`resolve_choices`, `apply_filters`, `layout_classes`, the feed filter
+`menu_item_css` key and `CountlessPage.start_index`/`end_index` are deleted, and
+`resolve_order` reads `resolved_choices` directly. `_configured_models` and the
+unreachable `Page.DoesNotExist` path were already removed by CH-6. Tests:
+`TestFilters`, `TestFeedRendering::test_builds_filters` (now includes an invalid
+sort fallback) and `TestCountlessPagination`; the three `apply_filters` call
+sites use `apply_queryset_filters(...)[0]`.
 
 ---
 
@@ -1589,22 +1605,28 @@ its renderer uses.
 - Update the module docstring and `docs/emails.md`.
 
 **Acceptance criteria:**
-- [ ] The MJML module contains only attributes the renderer reads.
-- [ ] No dead email block or template remains.
-- [ ] Email rendering and MJML tests pass unchanged.
-- [ ] Docs describe only live email components.
+- [x] The MJML module contains only attributes the renderer reads.
+- [x] No dead email block or template remains.
+- [x] Email rendering and MJML tests pass unchanged.
+- [x] Docs describe only live email components.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/notifications/mjml.py`
 - `src/wagtail_daisIE/notifications/email_blocks/leaves.py`
 - `src/wagtail_daisIE/templates/wagtail_daisIE/emails/blocks/blockquote.html`
   (delete)
-- `tests/notifications/test_email_mjml.py`
+- `tests/notifications/test_email_blocks.py`
 - `docs/emails.md`
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `mjml.py` keeps only `MJML_ATTRS`, `ATTR_MAPS`,
+`CATEGORY_TAGS` and the background helpers, with a comment explaining why;
+`EmailCopyrightBlock`, `EmailBlockquoteBlock` and `emails/blocks/blockquote.html`
+are deleted and `docs/emails.md` now describes the editor palettes as the
+nesting source of truth. Tests:
+`test_email_palettes_expose_only_live_components` and the unchanged
+`TestEmailTemplateRender`.
 
 ---
 
@@ -1627,11 +1649,11 @@ documented and tested, or removed.
 - Update `docs/extending.md` for any retained public helper.
 
 **Acceptance criteria:**
-- [ ] Every retained public symbol has a doc entry or test.
-- [ ] Every unused optional path is removed or tested.
-- [ ] No placeholder or stale docstring remains.
-- [ ] No obsolete Django setting remains.
-- [ ] Legacy query glue is justified or removed.
+- [x] Every retained public symbol has a doc entry or test.
+- [x] Every unused optional path is removed or tested.
+- [x] No placeholder or stale docstring remains.
+- [x] No obsolete Django setting remains.
+- [x] Legacy query glue is justified or removed.
 
 **Expected file changes:**
 - `src/wagtail_daisIE/tailwindcss/compiler.py`, `__init__.py`
@@ -1640,15 +1662,28 @@ documented and tested, or removed.
 - `src/wagtail_daisIE/notifications/registry.py`
 - `src/wagtail_daisIE/allauth_emails/catalogue.py`
 - `src/wagtail_daisIE/icons/registry.py`
-- `src/wagtail_daisIE/forms/fields.py`
+- `src/wagtail_daisIE/forms/fields.py`, `registry.py`
+- `src/wagtail_daisIE/dynamic/registry.py`, `feeds.py`
 - `src/wagtail_daisIE/test/settings.py`
 - `src/wagtail_daisIE/static/wagtail_daisIE/js/feed_controls.js`
-- `tests/` for retained helpers
-- `docs/extending.md`
+- `tests/core/test_tailwind_placeholder.py`
+- `tests/forms/test_form_pages.py`
+- `tests/js/feed_controls_url.test.mjs`
+- `docs/extending.md`, `docs/data-components.md`
 
 **Blocking stories:** none.
 
-**Current status:** **Ready**.
+**Current status:** **Done** — `compile_classnames`, `resolved_palette_keys`,
+`get_detail_page_keys`, `bridges_for_template`, `get_allauth_email` and
+`reset_providers` are deleted; `JIT_PLACEHOLDER_ID`/`JIT_CONFIG_ID` stay internal
+to `tailwindcss/placeholder.py` and are guarded by
+`test_placeholder_uses_the_shared_ids` plus a `docs/extending.md` note; the
+unused `use_cache`, `page_number` and `**overrides` paths are removed;
+`DaisieFieldSelect` has a real docstring covered by
+`test_field_select_docstrings_describe_the_single_select_contract`; `USE_L10N`
+is gone. The JS URL rewrite is now a pure `buildQuery` that keeps legacy
+`limit`/`offset`, covered by `tests/js/feed_controls_url.test.mjs` and noted in
+`docs/data-components.md`.
 
 ---
 
@@ -2175,8 +2210,8 @@ remove the absolute local checkout and Docker workaround.
 2. **AG-5** first among the acceptance gaps; **AG-3** and **RF-4** follow it.
 3. **AG-1**, **AG-2**, **AG-4**, **AG-6** and **AG-7** can run in parallel.
 4. **RF-1**, **RF-2**, **RF-3**, **RF-5**, **RF-6**, **RF-7** and **RF-8** can
-   run once their named prerequisites are complete; **RF-2** before **DC-3**.
-5. **DC-1**, **DC-2**, **DC-4** are independent; **DC-5** last among cleanup.
+   run once their named prerequisites are complete.
+5. **DC-1..DC-5** are done.
 6. **TH-1…TH-4** are independent; **TH-5** follows **AG-1**.
 7. **DP-12** follows the implementation review of DP-1..DP-10; **DP-13**
    follows DP-12.
@@ -2256,8 +2291,7 @@ completed prerequisite epics are not blockers**.
 2. **AG-5** first; **AG-3** and **RF-4** follow it.
 3. **AG-1**, **AG-2**, **AG-4**, **AG-6**, **AG-7** and **RF-1..RF-8** can run
    in parallel except where a named blocker remains.
-4. **DC-1**, **DC-2**, **DC-4** are independent; **DC-3** follows **RF-2**;
-   **DC-5** follows the other cleanup work.
+4. **DC-1..DC-5** are done and do not block new work.
 5. **TH-1..TH-4** are independent; **TH-5** follows **AG-1**.
 6. **DP-12** follows the DP-1..DP-10 review; **DP-13** follows **DP-12**.
 7. **JIT-1**, **FM-1**, **NOTIF-1** and **AUD-1** can run in parallel;
