@@ -474,7 +474,7 @@ def _unsafe_compile_stylesheet(stylesheet: str) -> str:
                 source_not, plugin = daisy_ui_directives(plugin_dir)
                 stylesheet = stylesheet.replace(
                     '@plugin "daisyui" {',
-                    f'{source_not}\n{plugin} {{',
+                    f"{source_not}\n{plugin} {{",
                     1,
                 )
             input_path.write_text(stylesheet, encoding="utf-8")
