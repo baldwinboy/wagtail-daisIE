@@ -339,7 +339,3 @@ DATA_BLOCKS = [
     ("calendar", CalendarBlock()),
     ("action", ActionBlock()),
 ]
-
-
-# Register the historical FeedItemVariantBlock key for old migrations.
-from . import migration_blocks  # noqa: E402,F401
