@@ -17,7 +17,7 @@ await import(
 
 const { buildQuery } = globalThis.daisieFeedControls;
 
-test('filter changes keep legacy limit and offset', () => {
+test('filter changes drop legacy limit and offset', () => {
   const query = buildQuery(
     '?limit=3&offset=20&page=2&filter_active=1&layout=list&block=x&fragment=y',
     [
@@ -28,8 +28,8 @@ test('filter changes keep legacy limit and offset', () => {
     '',
   );
   const params = new URLSearchParams(query);
-  assert.equal(params.get('limit'), '3');
-  assert.equal(params.get('offset'), '20');
+  assert.equal(params.get('limit'), null);
+  assert.equal(params.get('offset'), null);
   assert.equal(params.get('page'), null);
   assert.equal(params.get('block'), null);
   assert.equal(params.get('fragment'), null);
@@ -48,5 +48,5 @@ test('load more sets the page and keeps filters', () => {
   const params = new URLSearchParams(query);
   assert.equal(params.get('page'), '2');
   assert.deepEqual(params.getAll('filter_active'), ['1']);
-  assert.equal(params.get('limit'), '3');
+  assert.equal(params.get('limit'), null);
 });

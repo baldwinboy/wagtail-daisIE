@@ -219,7 +219,7 @@ def test_layout_item_grid_starts():
     )
 
 
-def test_field_group_layout_normalises_legacy_flat_value():
+def test_field_group_layout_accepts_flat_values():
     from wagtail_daisIE.base_blocks import FieldGroupLayoutBlock
     from wagtail_daisIE.base_blocks.field_layout import build_field_group_context
 

@@ -99,22 +99,24 @@ _AUTO_UTILITY_VALUES = frozenset(f"{prefix}auto" for prefix in _AUTO_UTILITY_PRE
 
 
 def is_auto_utility(value):
-    """Return whether ``value`` is a legacy or prefixed auto utility class."""
+    """Return whether ``value`` is a prefixed auto utility class."""
     if not isinstance(value, str):
         return False
-    return value == "auto" or value in _AUTO_UTILITY_VALUES
+    return value in _AUTO_UTILITY_VALUES
 
 
 def normalize_auto_class(value, prefix, *, allow_auto=True):
-    """Resolve a legacy bare ``"auto"`` to ``<prefix>auto``.
+    """Normalise a prefixed auto utility.
 
-    Prefixed values pass through unchanged. When ``allow_auto`` is false, both
-    forms resolve to an empty string (used for max-width/max-height, which have
-    no valid auto utility in Tailwind).
+    Prefixed values pass through unchanged. When ``allow_auto`` is false, the
+    auto value resolves to an empty string (used for max-width/max-height,
+    which have no valid auto utility in Tailwind).
     """
     if not isinstance(value, str) or not value:
         return value
-    if value == "auto" or value == f"{prefix}auto":
+    if value == "auto":
+        return ""
+    if value == f"{prefix}auto":
         return f"{prefix}auto" if allow_auto else ""
     return value
 

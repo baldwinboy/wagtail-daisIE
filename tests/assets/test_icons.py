@@ -13,11 +13,10 @@ from wagtail_daisIE.icons.value import IconValueError
 
 
 class TestIconValue:
-    def test_split_legacy_and_malformed(self):
+    def test_split_and_malformed(self):
         assert split_icon("mdi:home") == ("mdi", "home")
         assert str(validate_icon("mdi:home")) == "mdi:home"
-        # A legacy raw-class value has no prefix and is not a valid icon.
-        assert split_icon("fa-solid fa-home") == (None, "fa-solid fa-home")
+        assert split_icon("fa-solid fa-home") == (None, None)
         with pytest.raises(IconValueError):
             validate_icon("fa-solid fa-home")
         for value in ("bad prefix:home", "mdi", ":home", "mdi:"):
@@ -26,7 +25,7 @@ class TestIconValue:
 
 
 class TestWagtailIconRendering:
-    def test_svg_legacy_and_template_tag(self):
+    def test_svg_and_template_tag(self):
         html = render_icon("wagtail:home")
         assert "<svg" in html
         assert 'aria-hidden="true"' in html
@@ -35,10 +34,7 @@ class TestWagtailIconRendering:
         assert 'height="1em"' in html
         assert "currentColor" in html
 
-        assert (
-            render_icon("fa-solid fa-home")
-            == '<i class="fa-solid fa-home" aria-hidden="true"></i>'
-        )
+        assert render_icon("fa-solid fa-home") == ""
 
         template = Template(
             '{% load wagtail_daisIE_tags %}{% daisyui_icon "wagtail:home" %}'

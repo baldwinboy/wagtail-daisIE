@@ -187,26 +187,6 @@ class ChoiceOptionsDesignBlock(DesignBlock):
         label=_("Option layout"),
     )
 
-    @staticmethod
-    def _upgrade_legacy_scroll(value):
-        """Move a pre-SizeBlock top-level scroll into size.scroll."""
-        if not value or not value.get("scroll"):
-            return value
-        value = dict(value)
-        legacy = value.pop("scroll")
-        size = dict(value.get("size") or {})
-        size.setdefault("scroll", legacy)
-        value["size"] = size
-        return value
-
-    def to_python(self, value):
-        return super().to_python(self._upgrade_legacy_scroll(value or {}))
-
-    def bulk_to_python(self, values):
-        return super().bulk_to_python(
-            [self._upgrade_legacy_scroll(value or {}) for value in values]
-        )
-
     class Meta:
         icon = "bars"
         label = _("Choice options")

@@ -8,7 +8,7 @@ from wagtail_daisIE.tailwindcss import api
 
 
 @override_settings(TAILWIND_CSS_API="https://example.com/compile")
-def test_legacy_string_api_is_supported():
+def test_string_api_is_supported():
     parsed = api.get_tailwind_api()
     assert parsed is not None
     assert parsed.transport == "http"

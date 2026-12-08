@@ -324,8 +324,8 @@ class DaisyUIRawSwatchWidget(DaisyUISwatchWidget):
     """
 
     def normalise_value(self, value, color_map):
-        # Accept legacy class-name values ("bg-primary") too, so existing
-        # content keeps rendering correctly.
+        # Current block defaults use class-name values ("bg-primary"), so map
+        # them through the palette before treating anything as a custom hex.
         return color_map.get(value, value)
 
     def is_custom(self, value, color_map):
@@ -403,9 +403,7 @@ class DaisyUISliderWidget(widgets.Select):
         options = []
         selected_label = ""
         for _i, (choice_value, choice_label) in enumerate(self.choices):
-            is_selected = choice_value == value or (
-                value == "auto" and is_auto_utility(choice_value)
-            )
+            is_selected = choice_value == value
             if is_selected:
                 selected_label = choice_label
             options.append(

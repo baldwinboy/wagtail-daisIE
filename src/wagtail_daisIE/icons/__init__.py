@@ -2,8 +2,7 @@
 
 Icons are stored as ``"<prefix>:<name>"``. The prefix identifies a registered
 :class:`~wagtail_daisIE.icons.providers.base.IconProvider`, which knows how to
-list/search icons and render them. Legacy values without a ``:`` are treated as
-raw CSS class strings (e.g. ``"fa-solid fa-home"``).
+list/search icons and render them.
 """
 
 from .registry import (

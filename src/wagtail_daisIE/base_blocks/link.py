@@ -40,8 +40,8 @@ def _destination_items(value):
     """Yield single-key mappings for the destination entries in ``value``.
 
     Handles a bound ``StreamValue`` (children expose ``block_type``/``value``),
-    raw ``(type, value)`` tuples, ``{"type": ..., "value": ...}`` dicts, and the
-    legacy ``StructBlock``-style ``{"link_page": ...}`` dict.
+    raw ``(type, value)`` tuples, ``{"type": ..., "value": ...}`` dicts, and
+    flat destination dicts such as ``{"link_dynamic": ...}``.
     """
     if not value:
         return

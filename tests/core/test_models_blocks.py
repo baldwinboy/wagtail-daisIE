@@ -4,13 +4,13 @@ from django.core.exceptions import ValidationError
 
 from wagtail_daisIE.menus.models import DaisyUIMenu
 from wagtail_daisIE.models import (
-    BackgroundLayer,
     DaisyUITheme,
     DaisyUIThemeBackground,
+    DaisyUIThemeBackgroundLayer,
+    DaisyUIThemeBackgroundLayerGradientStop,
     DaisyUIThemeFontFallback,
     DaisyUIThemeFontFamily,
     DaisyUIThemeFonts,
-    GradientStop,
 )
 
 
@@ -25,29 +25,37 @@ def theme():
 class TestDaisyUIThemeBackground:
     def test_solid_gradient_and_multi_layer(self, theme):
         solid = DaisyUIThemeBackground.objects.create(theme=theme)
-        BackgroundLayer.objects.create(
+        DaisyUIThemeBackgroundLayer.objects.create(
             background=solid, layer_type="solid", color="#ff0000ff"
         )
         assert solid.get_effective_background() == "#ff0000ff"
 
         gradient = DaisyUIThemeBackground.objects.create(theme=theme)
-        layer = BackgroundLayer.objects.create(
+        layer = DaisyUIThemeBackgroundLayer.objects.create(
             background=gradient,
             layer_type="gradient",
             gradient_shape="linear-gradient",
             gradient_angle=90,
         )
-        GradientStop.objects.create(layer=layer, color="#ff0000ff", position=0)
-        GradientStop.objects.create(layer=layer, color="#0000ffff", position=100)
+        DaisyUIThemeBackgroundLayerGradientStop.objects.create(
+            layer=layer,
+            color="#ff0000ff",
+            position=0,
+        )
+        DaisyUIThemeBackgroundLayerGradientStop.objects.create(
+            layer=layer,
+            color="#0000ffff",
+            position=100,
+        )
         css = gradient.get_effective_background()
         assert "linear-gradient" in css and "90deg" in css
         assert "#ff0000ff" in css and "#0000ffff" in css
 
         multi = DaisyUIThemeBackground.objects.create(theme=theme)
-        BackgroundLayer.objects.create(
+        DaisyUIThemeBackgroundLayer.objects.create(
             background=multi, layer_type="solid", color="#ff0000ff", sort_order=0
         )
-        BackgroundLayer.objects.create(
+        DaisyUIThemeBackgroundLayer.objects.create(
             background=multi, layer_type="solid", color="#0000ffff", sort_order=1
         )
         css = multi.get_effective_background()

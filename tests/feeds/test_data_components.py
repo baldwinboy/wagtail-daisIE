@@ -460,7 +460,7 @@ class TestFeedLayoutAndState:
         data = render_feed(
             feed,
             RequestFactory().get(
-                "/", {"filter_active": "1", "layout": "list", "limit": "3"}
+                "/", {"filter_active": "1", "layout": "list", "page_size": "3"}
             ),
             source_page=SimpleNamespace(pk=7),
             layout_token=encode_layout_override({"layout": "row"}),
@@ -468,7 +468,7 @@ class TestFeedLayoutAndState:
         next_url = data["next_url"]
         assert "filter_active=1" in next_url
         assert "layout=list" in next_url
-        assert "limit=3" in next_url
+        assert "limit=" not in next_url
         assert "page=2" in next_url
         assert "source_page=7" in next_url
         assert "layout_token=" in next_url
@@ -909,22 +909,58 @@ class TestFeedPagination:
         assert huge["items_html"] == ""
         assert huge["has_more"] is False
 
-    def test_legacy_limit_and_offset_aliases(self):
+    def test_limit_and_offset_are_ignored(self):
         for username in ("user-a", "user-b", "user-c", "user-d"):
             USER_MODEL.objects.create(username=username)
         limit_data = render_feed(
-            _feed(page_size=2), RequestFactory().get("/", {"limit": "2"})
+            _feed(page_size=2), RequestFactory().get("/", {"limit": "1"})
         )
         assert ">user-a<" in limit_data["items_html"]
         assert ">user-c<" not in limit_data["items_html"]
-        assert (
-            "page=2" in limit_data["next_url"] and "limit=2" in limit_data["next_url"]
-        )
+        assert "limit=" not in limit_data["next_url"]
 
         offset_data = render_feed(
             _feed(page_size=2), RequestFactory().get("/", {"offset": "2"})
         )
-        assert ">user-c<" in offset_data["items_html"]
+        assert ">user-a<" in offset_data["items_html"]
+        assert ">user-c<" not in offset_data["items_html"]
+
+    def test_page_size_query_overrides_feed_page_size(self):
+        for username in ("user-a", "user-b", "user-c", "user-d"):
+            USER_MODEL.objects.create(username=username)
+        data = render_feed(
+            _feed(page_size=9), RequestFactory().get("/", {"page_size": "2"})
+        )
+
+        assert data["page_size"] == 2
+        assert ">user-a<" in data["items_html"]
+        assert ">user-b<" in data["items_html"]
+        assert ">user-c<" not in data["items_html"]
+        assert "page=2" in data["next_url"]
+        assert "page_size=2" in data["next_url"]
+
+    def test_invalid_page_size_falls_back_to_feed_page_size(self):
+        for username in ("user-a", "user-b", "user-c"):
+            USER_MODEL.objects.create(username=username)
+        for value in ("abc", "0", "-1"):
+            data = render_feed(
+                _feed(page_size=2),
+                RequestFactory().get("/", {"page_size": value}),
+            )
+            assert data["page_size"] == 2
+            assert ">user-a<" in data["items_html"]
+            assert ">user-c<" not in data["items_html"]
+
+    def test_page_size_is_clamped_to_max_limit(self, settings):
+        settings.WAGTAIL_DAISIE_FEED_MAX_LIMIT = 3
+        for username in ("user-a", "user-b", "user-c", "user-d"):
+            USER_MODEL.objects.create(username=username)
+        data = render_feed(
+            _feed(page_size=9), RequestFactory().get("/", {"page_size": "100"})
+        )
+
+        assert data["page_size"] == 3
+        assert "page_size=3" in data["next_url"]
 
     def test_total_policy_and_source_page(self):
         USER_MODEL.objects.create(username="ada")
@@ -1040,6 +1076,7 @@ class TestFeedPaginationEndpoint:
             },
         )
         assert 'name="page"' not in html
+        assert 'name="limit"' not in html
         assert 'name="offset"' not in html
         assert "source_page" in html
 

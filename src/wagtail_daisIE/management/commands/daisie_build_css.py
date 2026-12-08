@@ -27,6 +27,7 @@ class Command(BaseCommand):
             from django_tailwind_cli.config import ConfigurationError, get_config
             from django_tailwind_cli.management.commands._download import (
                 ensure_cli_binary,
+                ensure_daisy_ui_plugin,
             )
         except ImportError as exc:
             raise CommandError(
@@ -40,6 +41,7 @@ class Command(BaseCommand):
 
         try:
             ensure_cli_binary()
+            ensure_daisy_ui_plugin()
             config = get_config()
             output_path.parent.mkdir(parents=True, exist_ok=True)
             command = [

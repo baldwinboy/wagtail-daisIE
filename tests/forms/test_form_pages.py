@@ -837,22 +837,6 @@ class TestDaisieFileField:
         assert len(seen) == 1 and isinstance(seen[0], UploadedFile)
 
 
-def test_choice_options_legacy_scroll_is_upgraded_to_size_scroll():
-    from wagtail_daisIE.base_blocks.design import ChoiceOptionsDesignBlock
-
-    block = ChoiceOptionsDesignBlock()
-    assert "scroll" not in block.child_blocks
-    value = block.to_python(
-        {
-            "layout_design": {"layout": "grid", "columns": "2"},
-            "scroll": "overflow-x-auto",
-        }
-    )
-
-    assert "scroll" not in dict(value)
-    assert value["size"]["scroll"] == "overflow-x-auto"
-
-
 def test_choice_options_max_height_defaults_to_vertical_scroll():
     field = SimpleNamespace(
         choice_options=[

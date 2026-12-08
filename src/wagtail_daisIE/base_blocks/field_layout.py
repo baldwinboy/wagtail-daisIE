@@ -215,7 +215,7 @@ class FieldGroupLayoutBlock(DaisieStructBlock):
     layout = LayoutBlock()
     size = BlockSizeBlock()
 
-    def _normalise_legacy(self, value):
+    def _normalise_flat_value(self, value):
         if not isinstance(value, dict):
             return value
         layout = value.get("layout")
@@ -224,11 +224,11 @@ class FieldGroupLayoutBlock(DaisieStructBlock):
         return value
 
     def to_python(self, value):
-        return super().to_python(self._normalise_legacy(value))
+        return super().to_python(self._normalise_flat_value(value))
 
     def bulk_to_python(self, values):
         return super().bulk_to_python(
-            [self._normalise_legacy(value) for value in values]
+            [self._normalise_flat_value(value) for value in values]
         )
 
     class Meta:

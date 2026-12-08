@@ -173,11 +173,13 @@ bundles into every page.
 - Controllers inside a feed item or calendar event are scoped to that item or
   event and do not leak into siblings.
 
-## Compatibility note
+## Feed item variants
 
 Alternate feed item designs (`Feed.item_variants` and the public
-`FeedItemVariantBlock`) were removed. Existing feeds keep their single item
-design; visibility conditions replace the old variant conditions.
+`FeedItemVariantBlock`) are not supported. Feeds have one item design;
+visibility conditions replace the old variant conditions. The feed migrations
+are regenerated for this release, so old variant data is intentionally not
+preserved.
 
 ## Page audience denial
 

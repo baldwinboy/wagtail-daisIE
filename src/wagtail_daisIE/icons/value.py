@@ -23,29 +23,19 @@ class IconValue:
 def split_icon(value):
     """Split a stored icon value into ``(prefix, name)``.
 
-    Returns ``(None, raw)`` for legacy raw-class values and ``(None, None)``
-    for empty input.
+    Returns ``(None, None)`` for empty or malformed input.
     """
     if value is None:
         return None, None
     value = str(value).strip()
-    if not value:
+    if not value or ":" not in value:
         return None, None
-    if ":" in value:
-        prefix, _, name = value.partition(":")
-        return prefix.strip(), name.strip()
-    return None, value
-
-
-def is_legacy(value):
-    return ":" not in (value or "")
+    prefix, _, name = value.partition(":")
+    return prefix.strip(), name.strip()
 
 
 def validate_icon(value):
-    """Validate a universal icon value, returning an :class:`IconValue`.
-
-    Legacy raw-class values are rejected (use :func:`is_legacy` for those).
-    """
+    """Validate a universal icon value, returning an :class:`IconValue`."""
     prefix, name = split_icon(value)
     if not prefix or not name:
         raise IconValueError(f"Invalid icon value: {value!r}")

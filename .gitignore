@@ -30,4 +30,5 @@ __pycache__/
 **/.django_tailwind_cli
 demo/media
 demo/static
+demo/demo/static/css/tailwind.css
 demo/.env

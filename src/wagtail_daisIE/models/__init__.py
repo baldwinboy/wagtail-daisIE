@@ -17,13 +17,7 @@ from .reusable import ReusableBlock
 from .theme import DaisyUITheme
 
 
-# Backwards-compatible aliases for the background layer models.
-BackgroundLayer = DaisyUIThemeBackgroundLayer
-GradientStop = DaisyUIThemeBackgroundLayerGradientStop
-
-
 __all__ = [
-    "BackgroundLayer",
     "DaisyUIColorField",
     "DaisyUIColorSchemeChoices",
     "DaisyUISizeField",
@@ -39,6 +33,5 @@ __all__ = [
     "DaisyUIThemeFonts",
     "DaisyUIThemeRadii",
     "DaisyUIThemeSizes",
-    "GradientStop",
     "ReusableBlock",
 ]

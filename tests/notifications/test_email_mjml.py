@@ -73,11 +73,8 @@ class TestDesignStyle:
             "margin-left": "auto",
         }
 
-    def test_legacy_bare_margin_autos(self):
-        assert build_design_style({"margin": {"left": "auto", "right": "auto"}}) == {
-            "margin-right": "auto",
-            "margin-left": "auto",
-        }
+    def test_bare_margin_autos_are_ignored(self):
+        assert build_design_style({"margin": {"left": "auto", "right": "auto"}}) == {}
 
     def test_prefixed_size_autos(self):
         assert build_design_style(
@@ -101,16 +98,19 @@ class TestDesignStyle:
             "min-height": "auto",
         }
 
-    def test_legacy_bare_size_autos(self):
-        assert build_design_style(
-            {
-                "size": {
-                    "size": "auto",
-                    "width": {"width": "auto"},
-                    "height": {"height": "auto"},
+    def test_bare_size_autos_are_ignored(self):
+        assert (
+            build_design_style(
+                {
+                    "size": {
+                        "size": "auto",
+                        "width": {"width": "auto"},
+                        "height": {"height": "auto"},
+                    }
                 }
-            }
-        ) == {"width": "auto", "height": "auto"}
+            )
+            == {}
+        )
 
     def test_max_width_and_height_never_emit_auto(self):
         assert (

@@ -184,6 +184,8 @@ python manage.py makemigrations --check --noinput   # must be clean
   `git status` and `makemigrations --check`.
 - Removed, renamed or moved blocks without a preserved key break historical
   migrations with an explicit error; there is no compatibility shim.
+- Alternate feed item variants were removed and the feed migrations were
+  regenerated. Old feed variant data is intentionally not preserved.
 - Removing a field from a block silently drops that key from stored JSON on the
   next load/save (standard `StructBlock.to_python` behaviour). Back up before
   removing fields.

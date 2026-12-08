@@ -112,6 +112,7 @@ MIDDLEWARE += [
 
 INSTALLED_APPS += ["django_tailwind_cli"]
 TAILWIND_CLI_USE_DAISY_UI = True
+TAILWIND_CLI_DAISY_UI_SOURCE = "plugin"
 
 # urls.py
 urlpatterns += [

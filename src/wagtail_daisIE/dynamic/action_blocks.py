@@ -95,7 +95,7 @@ ALERT_LEVELS = {
 }
 
 
-#: Legacy confirmation struct fields that make the confirmation meaningful.
+#: Confirmation struct fields that make the confirmation meaningful.
 _CONFIRMATION_VALUE_KEYS = (
     "title",
     "text",

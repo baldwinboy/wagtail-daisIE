@@ -62,9 +62,11 @@
       }
     });
 
-    ['block', 'layout_token', 'page', 'fragment'].forEach(function (key) {
-      params.delete(key);
-    });
+    ['block', 'layout_token', 'page', 'fragment', 'limit', 'offset'].forEach(
+      function (key) {
+        params.delete(key);
+      },
+    );
 
     entries.forEach(function (entry) {
       var key = entry[0];
@@ -73,6 +75,8 @@
         key === 'block' ||
         key === 'layout_token' ||
         key === 'page' ||
+        key === 'limit' ||
+        key === 'offset' ||
         value === ''
       ) {
         return;

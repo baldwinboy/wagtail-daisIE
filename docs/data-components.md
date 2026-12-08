@@ -455,9 +455,10 @@ synchronise the URL, to avoid one feed overwriting another. The per-placement
 layout override and page context are carried internally on feed requests, not
 in the visible URL.
 
-Legacy `limit` and `offset` query parameters are still parsed by the feed and
-are preserved when the URL is rewritten after a filter change. New pagination
-links use `page`; the legacy parameters remain for old or bookmarked URLs.
+Pagination uses `page` and the feed’s configured page size. `page_size` may
+override the configured size for one request; it is clamped to the configured
+maximum. `limit` and `offset` are ignored and removed when the URL is rewritten
+after a filter change.
 
 Every control is a real `GET` form field or link, so the feed still works
 without JavaScript — the page reloads and the server renders the same state

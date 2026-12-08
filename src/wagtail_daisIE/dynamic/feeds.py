@@ -175,21 +175,25 @@ def decode_layout_override(token):
 
 
 def _page_url(
-    request, page_number, *, source_page=None, layout_token="", legacy_limit=None
+    request,
+    page_number,
+    *,
+    source_page=None,
+    layout_token="",
+    page_size=None,
 ):
     if request is not None:
         params = request.GET.copy()
     else:
         params = QueryDict(mutable=True)
 
-    for key in ("page", "offset", "block", "fragment", "layout_token"):
+    had_page_size = "page_size" in params
+    for key in ("page", "offset", "limit", "block", "fragment", "layout_token"):
         params.pop(key, None)
 
     params["page"] = str(page_number)
-    if legacy_limit is not None:
-        params["limit"] = str(legacy_limit)
-    else:
-        params.pop("limit", None)
+    if had_page_size and page_size is not None:
+        params["page_size"] = str(page_size)
     if layout_token:
         params["layout_token"] = layout_token
     if source_page is not None and getattr(source_page, "pk", None):
@@ -855,7 +859,6 @@ class PaginationState:
     page_size: int
     per_page: int
     page_number: int
-    requested_limit: int | None
     max_pages: int
 
 
@@ -864,53 +867,38 @@ def _pagination_state(feed, request):
     params = getattr(request, "GET", None)
     max_limit = feed_max_limit()
     try:
-        page_size = int(feed.page_size or 9)
+        default_page_size = int(feed.page_size or 9)
     except (TypeError, ValueError):
-        page_size = 9
-    page_size = min(max(1, page_size), max_limit)
+        default_page_size = 9
+    default_page_size = min(max(1, default_page_size), max_limit)
+
+    requested_page_size = params.get("page_size") if params is not None else None
+    page_size = default_page_size
+    if requested_page_size not in (None, ""):
+        try:
+            parsed_page_size = int(requested_page_size)
+        except (TypeError, ValueError):
+            parsed_page_size = None
+        if parsed_page_size is not None and parsed_page_size > 0:
+            page_size = min(parsed_page_size, max_limit)
 
     max_offset = feed_max_offset()
     max_pages = max(1, max_offset // page_size + 1)
 
-    requested_limit = None
-    raw_limit = params.get("limit") if params is not None else None
-    if raw_limit not in (None, ""):
-        try:
-            parsed_limit = int(raw_limit)
-        except (TypeError, ValueError):
-            parsed_limit = None
-        if parsed_limit is not None:
-            requested_limit = min(max(1, parsed_limit), max_limit)
-            per_page = requested_limit
-        else:
-            per_page = page_size
-    else:
-        per_page = page_size
+    per_page = page_size
 
-    page_number = params.get("page") if params is not None else None
+    page_number = params.get("page") if params is not None else "1"
     try:
         resolved_page = int(page_number)
     except (TypeError, ValueError):
-        resolved_page = None
-
-    raw_offset = params.get("offset") if params is not None else None
-    if resolved_page is None and raw_offset not in (None, ""):
-        try:
-            parsed_offset = int(raw_offset)
-        except (TypeError, ValueError):
-            parsed_offset = 0
-        parsed_offset = max(0, min(parsed_offset, max_offset))
-        resolved_page = parsed_offset // per_page + 1
-
-    if resolved_page is None:
         resolved_page = 1
+
     resolved_page = max(1, min(resolved_page, max_pages))
 
     return PaginationState(
         page_size=page_size,
         per_page=per_page,
         page_number=resolved_page,
-        requested_limit=requested_limit,
         max_pages=max_pages,
     )
 
@@ -1023,7 +1011,7 @@ def render_feed(
         result["next_page_number"],
         source_page=source_page,
         layout_token=layout_token,
-        legacy_limit=pagination.requested_limit,
+        page_size=pagination.page_size,
     )
     result["previous_url"] = (
         _page_url(
@@ -1031,7 +1019,7 @@ def render_feed(
             max(1, result["page_number"] - 1),
             source_page=source_page,
             layout_token=layout_token,
-            legacy_limit=pagination.requested_limit,
+            page_size=pagination.page_size,
         )
         if result["has_previous"]
         else ""

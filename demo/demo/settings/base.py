@@ -491,7 +491,12 @@ DRAFTAIL_TEXT_UTILS = {
 # is configured (see wagtail_daisIE.tailwindcss.compiler). The CLI needs the
 # daisyUI plugin enabled, otherwise system check W004 fires.
 TAILWIND_CLI_USE_DAISY_UI = True
+TAILWIND_CLI_DAISY_UI_SOURCE = "plugin"
 TAILWIND_CSS_API = os.environ.get("TAILWIND_CSS_API")
+
+# The demo is a single-process development environment. The shared-cache
+# warning applies to multi-process deployments, which configure Redis.
+SILENCED_SYSTEM_CHECKS = ["wagtail_daisIE.W009"]
 
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",

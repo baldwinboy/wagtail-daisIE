@@ -4,9 +4,9 @@ from django.template import Context, Template
 
 from wagtail_daisIE.menus.models import DaisyUIMenu
 from wagtail_daisIE.models import (
-    BackgroundLayer,
     DaisyUITheme,
     DaisyUIThemeBackground,
+    DaisyUIThemeBackgroundLayer,
     DaisyUIThemeColors,
     DaisyUIThemeFontCDN,
     DaisyUIThemeFontFamily,
@@ -32,7 +32,11 @@ def theme():
 def theme_with_background():
     theme = _make_theme("background-theme")
     bg = DaisyUIThemeBackground.objects.create(theme=theme)
-    BackgroundLayer.objects.create(background=bg, layer_type="solid", color="#ff0000ff")
+    DaisyUIThemeBackgroundLayer.objects.create(
+        background=bg,
+        layer_type="solid",
+        color="#ff0000ff",
+    )
     return theme
 
 

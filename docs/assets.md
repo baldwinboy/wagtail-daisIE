@@ -28,6 +28,7 @@ Browser
 # settings.py
 INSTALLED_APPS += ["django_tailwind_cli"]
 TAILWIND_CLI_USE_DAISY_UI = True
+TAILWIND_CLI_DAISY_UI_SOURCE = "plugin"
 
 MIDDLEWARE += [
     "django_htmx.middleware.HtmxMiddleware",
@@ -137,12 +138,18 @@ except TailwindCompilationError:
 
 ## Base stylesheet
 
+`TAILWIND_CLI_DAISY_UI_SOURCE = "plugin"` uses the official Tailwind CLI and
+daisyUI's `.mjs` plugin bundles. The committed base input below references the
+demo-managed plugin directory because `just build-css` runs from this
+repository. `manage.py tailwind config` prints the path for other layouts.
+
 The minimal input lives in `src/wagtail_daisIE/tailwind/input.css`:
 
 ```css
 @import "tailwindcss" source(none);
 @plugin "@tailwindcss/typography";
-@plugin "daisyui" { include: button, input, menu, megamenu, navbar, footer }
+@source not "../../../demo/.django_tailwind_cli/daisyui{,*}.mjs";
+@plugin "../../../demo/.django_tailwind_cli/daisyui.mjs" { include: button, input, menu, megamenu, navbar, footer }
 ```
 
 Build it with:
@@ -197,8 +204,8 @@ TAILWIND_CSS_API = {
 }
 ```
 
-A legacy URL string is accepted and its transport is inferred. The token is
-never rendered into HTML: token-protected HTTP APIs use Python paths; a
+The URL string form is also accepted and its transport is inferred. The token
+is never rendered into HTML: token-protected HTTP APIs use Python paths; a
 token-protected WebSocket API requires a project proxy (W007).
 
 HTTP contract:

@@ -74,15 +74,11 @@ def make_block_size_choices(prefix, include_auto=True):
 
 
 def make_max_height_choices():
-    """Return valid Tailwind max-height choices plus legacy saved values."""
+    """Return valid Tailwind max-height choices."""
     return [
         ("", _("None")),
         *make_spacing_choices("max-h-", prepend_none=False),
         *make_choices("max-h-", _MAX_HEIGHT_RESPONSIVE_SIZES, prepend_none=False),
-        # Keep the pre-existing semantic values valid for stored content.
-        *make_choices("max-h-", _SMALL_NUMERIC_SIZES, prepend_none=False),
-        *make_choices("max-h-", _SEMATIC_SIZES, prepend_none=False),
-        *make_choices("max-h-", _LARGE_NUMERIC_SIZES, prepend_none=False),
     ]
 
 

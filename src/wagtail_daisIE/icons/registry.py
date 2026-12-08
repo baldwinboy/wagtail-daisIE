@@ -132,20 +132,16 @@ def get_provider(prefix):
 def render_icon(value, size=None, color=None, label=None):
     """Render a stored icon value to safe HTML."""
     prefix, name = split_icon(value)
-    if not name:
+    if not prefix or not name:
         return ""
 
     try:
-        if prefix is None:
-            # Legacy raw CSS class value (e.g. "fa-solid fa-home").
-            inner = f'<i class="{escape(name)}" aria-hidden="true"></i>'
-        else:
-            provider = get_provider(prefix)
-            if provider is None:
-                return ""
-            inner = provider.render(name, size=size, color=color)
-            # Normalise sizing/colour so the icon follows its parent button.
-            inner = normalize_icon_svg(inner, size=size, color=color)
+        provider = get_provider(prefix)
+        if provider is None:
+            return ""
+        inner = provider.render(name, size=size, color=color)
+        # Normalise sizing/colour so the icon follows its parent button.
+        inner = normalize_icon_svg(inner, size=size, color=color)
     except Exception:
         logger.exception("Failed to render icon %r", value)
         return ""

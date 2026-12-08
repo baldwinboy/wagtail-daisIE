@@ -452,6 +452,8 @@ def _unsafe_compile_stylesheet(stylesheet: str) -> str:
         from django_tailwind_cli.config import (
             ConfigurationError,
             CSSEntry,
+            daisy_ui_directives,
+            daisy_ui_plugin_reference,
             get_config,
         )
     except ImportError as exc:  # pragma: no cover - configuration error
@@ -467,6 +469,14 @@ def _unsafe_compile_stylesheet(stylesheet: str) -> str:
         with tempfile.TemporaryDirectory() as tmp:
             input_path = Path(tmp) / "input.css"
             output_path = Path(tmp) / "output.css"
+            if config.daisy_ui_source == "plugin" and config.daisy_ui_plugin_dir:
+                plugin_dir = daisy_ui_plugin_reference(Path(tmp))
+                source_not, plugin = daisy_ui_directives(plugin_dir)
+                stylesheet = stylesheet.replace(
+                    '@plugin "daisyui" {',
+                    f'{source_not}\n{plugin} {{',
+                    1,
+                )
             input_path.write_text(stylesheet, encoding="utf-8")
             entry = CSSEntry(
                 name="daisie-jit",

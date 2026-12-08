@@ -28,7 +28,7 @@ class DaisyUIColorPanel(FieldPanel):
 
 
 class LayerColorPanel(FieldPanel):
-    """Colour picker for BackgroundLayer."""
+    """Colour picker for DaisyUIThemeBackgroundLayer."""
 
     def get_form_options(self):
         opts = super().get_form_options()
@@ -39,7 +39,7 @@ class LayerColorPanel(FieldPanel):
 
 
 class GradientStopColorPanel(FieldPanel):
-    """Colour picker for GradientStop."""
+    """Colour picker for DaisyUIThemeBackgroundLayerGradientStop."""
 
     def get_form_options(self):
         opts = super().get_form_options()

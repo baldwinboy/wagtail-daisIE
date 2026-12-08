@@ -40,8 +40,7 @@ def build_aspect_css(value):
     """Map a media aspect-ratio value to its Tailwind utility class.
 
     Editors store the friendly value (``video``, ``square``, ``16:9``); the
-    rendered class must be the corresponding ``aspect-*`` utility. Already
-    prefixed values are returned unchanged for stored legacy content.
+    rendered class must be the corresponding ``aspect-*`` utility.
     """
     if not isinstance(value, str):
         return ""
@@ -50,8 +49,6 @@ def build_aspect_css(value):
         return ""
     if normalized in _ASPECT_CLASSES:
         return _ASPECT_CLASSES[normalized]
-    if normalized.startswith("aspect-"):
-        return normalized
     match = re.fullmatch(r"(\d+):(\d+)", normalized)
     if match:
         return f"aspect-[{match.group(1)}/{match.group(2)}]"

@@ -14,7 +14,7 @@ from wagtail_daisIE.base_blocks.css import (
     build_typography_css,
     merge_block_css,
 )
-from wagtail_daisIE.base_blocks.link import link_is_active, link_url
+from wagtail_daisIE.base_blocks.link import link_url
 from wagtail_daisIE.base_blocks.utils import build_class
 from wagtail_daisIE.blocks.accordion import AccordionBlock
 from wagtail_daisIE.blocks.link import ButtonBlock, LabelLinkBlock
@@ -63,10 +63,8 @@ class TestAutoSpacingCss:
             == "m-auto mt-auto mr-auto mb-auto ml-auto"
         )
 
-    def test_legacy_bare_margin_autos_are_prefixed(self):
-        css = build_margin_css({"right": "auto", "left": "auto"})
-        assert css.split() == ["mr-auto", "ml-auto"]
-        assert "auto auto" not in css
+    def test_bare_margin_autos_are_ignored(self):
+        assert build_margin_css({"right": "auto", "left": "auto"}) == ""
 
     def test_prefixed_size_autos(self):
         assert (
@@ -88,7 +86,7 @@ class TestAutoSpacingCss:
             == "size-auto w-auto min-w-auto h-auto min-h-auto"
         )
 
-    def test_legacy_bare_size_autos_are_prefixed(self):
+    def test_bare_size_autos_are_ignored(self):
         assert (
             build_size_css(
                 {
@@ -97,7 +95,7 @@ class TestAutoSpacingCss:
                     "height": {"height": "auto", "min_height": "auto"},
                 }
             )
-            == "size-auto w-auto min-w-auto h-auto min-h-auto"
+            == ""
         )
 
     def test_max_width_and_height_never_emit_auto(self):
@@ -123,7 +121,6 @@ class TestMediaAspectCss:
             ("square", "aspect-square"),
             ("auto", "aspect-auto"),
             ("16:9", "aspect-[16/9]"),
-            ("aspect-video", "aspect-video"),
         ],
     )
     def test_aspect_values_map_to_tailwind_classes(self, value, expected):
@@ -198,20 +195,25 @@ class TestBuildDesignCss:
 
 
 class TestLinkUrl:
-    def test_stream_value_legacy_dicts_and_active(self):
+    def test_stream_value(self):
         value = LinkDestinationBlock().to_python(
             [{"type": "link_url", "value": "https://example.com"}]
         )
         assert link_url(value) == "https://example.com"
-        assert link_url({"link_url": "https://example.com"}) == "https://example.com"
-        assert link_url({"link_email": "a@b.com"}) == "mailto:a@b.com"
-        assert link_url({"link_phone": "+123"}) == "tel:+123"
 
-        class FakePage:
-            url_path = "/blog/"
+        email = LinkDestinationBlock().to_python(
+            [{"type": "link_email", "value": "a@b.com"}]
+        )
+        assert link_url(email) == "mailto:a@b.com"
 
-        request = type("R", (), {"path": "/blog/x/"})()
-        assert link_is_active({"link_page": FakePage()}, request) is True
+        phone = LinkDestinationBlock().to_python(
+            [{"type": "link_phone", "value": "+123"}]
+        )
+        assert link_url(phone) == "tel:+123"
+
+        assert link_url([{"link_url": "https://example.com"}]) == (
+            "https://example.com"
+        )
 
 
 class TestAccordion:

@@ -52,14 +52,13 @@ non-heading content defaults to the theme `body` font; an explicit block font
 still applies to normal text, while `h1`/`h2` and `h3`–`h6` keep their role
 fonts. Inline editor font spans always win.
 
-`ListBlock` stores `list-disc` (Unordered) or `list-decimal` (Ordered) and
-renders `<ul>` or `<ol>` accordingly. Legacy stored `list-none` values render
-as unordered lists and normalise on the next edit.
+`ListBlock` stores `list-disc` (Unordered), `list-decimal` (Ordered) or
+`list-none` (None) and renders `<ul>` or `<ol>` accordingly.
 
 Auto spacing and size values are stored prefixed (`ml-auto`, `w-auto`,
-`size-auto`, `min-h-auto`). Legacy bare `auto` values are normalised at render
-time in both web and email output. `max-width`/`max-height` have no auto
-utility in Tailwind, so their choice lists omit Auto.
+`size-auto`, `min-h-auto`). Bare `auto` values are ignored in both web and email
+output. `max-width`/`max-height` have no auto utility in Tailwind, so their
+choice lists omit Auto.
 
 Block-level `Size` includes an optional `Overflow` choice
 (`overflow-y-auto`, `overflow-x-auto`, `overflow-auto`). Vertical scrolling only
@@ -67,10 +66,9 @@ has an effect when a height or maximum height constrains the container. Rows
 that use horizontal scrolling automatically drop their wrap setting and mark
 their children as non-shrinking so the row scrolls instead of wrapping.
 
-`ChoiceOptionsDesignBlock` uses the same `Size -> Overflow` field. Values saved
-with the old top-level `choice_options.scroll` key are upgraded into
-`choice_options.size.scroll` when the block is loaded; the legacy key is removed
-on the next save.
+`ChoiceOptionsDesignBlock` uses the same `Size -> Overflow` field. Set
+`choice_options.size.scroll`; a top-level `choice_options.scroll` key is
+ignored.
 
 Page-level container design also exposes `Overflow`. Because page-level
 container classes are inherited by every block, setting overflow there applies
