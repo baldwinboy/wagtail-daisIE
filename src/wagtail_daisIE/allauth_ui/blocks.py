@@ -169,13 +169,15 @@ class AllauthFormBlock(DaisieStructBlock):
         body = parent_context.get("body")
         placed = set(placed_field_names(body))
         visible = []
+        hidden = []
         if form is not None:
             visible = [
-                field for name, field in form.fields.items() if name not in placed
+                field for field in form.visible_fields() if field.name not in placed
             ]
+            hidden = list(form.hidden_fields())
         context["form"] = form
         context["form_id"] = ALLAUTH_FORM_ID
-        context["hidden_fields"] = list(form.hidden_fields()) if form else []
+        context["hidden_fields"] = hidden
         context["visible_fields"] = visible
         context["submit_label"] = value.get("submit_label", "")
         context["submit_css"] = build_button_appearance_css(
