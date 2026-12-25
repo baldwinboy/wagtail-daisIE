@@ -38,23 +38,6 @@ def _widget_classes(widget):
     return "input w-full validator"
 
 
-def _label_markup(field, unlabeled, extra_class="", label_html=None):
-    content = label_html or field.label
-    if unlabeled or not content:
-        return ""
-    required = ""
-    if field.field.required:
-        required = ' <span class="text-error" aria-hidden="true">*</span>'
-    classes = "label" + (f" {extra_class}" if extra_class else "")
-    return format_html(
-        '<label class="{}" for="{}">{}{}</label>',
-        classes,
-        field.id_for_label,
-        content,
-        mark_safe(required),  # noqa: S308
-    )
-
-
 def _is_otp(field, presentation):
     if presentation == "otp":
         return True
@@ -87,34 +70,20 @@ def _otp_markup(field, attrs, size="", color="", joined=False):
     if color:
         classes += f" otp-{color}"
     spans = mark_safe("".join("<span></span>" for _ in range(count)))  # noqa: S308
-    return format_html('<label class="{}">{} {}</label>', classes, spans, widget_html)
-
-
-def _field_extras(body, field, errors, help_html=None):
-    help_content = help_html or field.help_text
-    field_id = field.id_for_label or field.auto_id
-    extras = ""
-    if help_content:
-        extras += format_html(
-            '<p class="label" id="{}-help">{}</p>',
-            field_id,
-            help_content,
-        )
-    if errors:
-        extras += format_html(
-            '<p class="label text-error" id="{}-error" role="alert">{}</p>',
-            field_id,
-            " ".join(errors),
-        )
-    return mark_safe(body + extras)  # noqa: S308
+    return format_html('<div class="{}">{}{}</div>', classes, spans, widget_html)
 
 
 @register.simple_tag
 def daisie_form_field(
     field,
     unlabeled=False,
+    field_css="",
     input_class="",
+    input_container_class="",
     label_class="",
+    help_class="",
+    error_class="",
+    field_layout_grid=False,
     form_id="",
     presentation="",
     otp_size="",
@@ -123,23 +92,17 @@ def daisie_form_field(
     label_html=None,
     help_html=None,
 ):
-    """Render a bound form field with DaisyUI markup and accessibility wiring.
-
-    ``label_html`` / ``help_html`` carry pre-rendered inline markup (see the
-    ``daisie_markup`` tag); when omitted the field's own label/help text is used.
-    """
     widget = field.field.widget
-    css = _widget_classes(widget)
-    if input_class:
-        css = f"{css} {input_class}".strip()
+    widget_css = _widget_classes(widget)
     errors = [str(error) for error in field.errors]
     label_content = label_html or field.label
     help_content = help_html or field.help_text
+    field_id = field.id_for_label or field.auto_id
 
-    attrs = {"class": css}
+    attrs = {"class": widget_css}
     if form_id:
         attrs["form"] = form_id
-    field_id = field.id_for_label or field.auto_id
+
     described_by = []
     if errors:
         attrs["aria-invalid"] = "true"
@@ -150,35 +113,112 @@ def daisie_form_field(
     if described_by:
         attrs["aria-describedby"] = " ".join(described_by)
 
-    if _is_otp(field, presentation):
-        body = _otp_markup(
-            field, attrs, size=otp_size, color=otp_color, joined=otp_joined
-        )
-        return _field_extras(body, field, errors, help_html=help_content)
-
-    widget_html = field.as_widget(attrs=attrs)
-    label_markup = _label_markup(
-        field, unlabeled, extra_class=label_class, label_html=label_content
+    required = (
+        ' <span class="text-error" aria-hidden="true">*</span>'
+        if field.field.required
+        else ""
     )
 
+    # input part (checkbox)
     if isinstance(widget, CheckboxInput):
-        body = format_html(
-            '<label class="label cursor-pointer justify-start gap-3">'
-            '{}<span class="label-text">{}</span></label>',
-            widget_html,
+        attrs.setdefault("id", field_id)
+        input_html = field.as_widget(attrs=attrs)
+        # Control first, inline with the label text (daisyUI inline pattern).
+        body_html = format_html(
+            '<label class="label cursor-pointer justify-start leading-plain" for="{}">'
+            '<span class="{}">{}</span>'
+            '<span class="label-text">{}{}</span></label>',
+            field_id,
+            input_container_class,
+            input_html,
             label_content,
+            mark_safe(required),  # noqa: S308
         )
-    elif isinstance(widget, (RadioSelect, CheckboxSelectMultiple)):
-        body = format_html(
-            '<fieldset class="fieldset w-full">'
-            '<legend class="fieldset-legend">{}</legend>{}</fieldset>',
-            label_content,
-            widget_html,
+        input_html_part = format_html(
+            '<div class="{}" data-daisie-field-part="input">{}</div>',
+            input_container_class,
+            body_html,
         )
-    else:
-        body = format_html("{}{}", label_markup, widget_html)
+        label_html_part = ""
+    # input part (radio/checkboxes)
+    elif isinstance(widget, (CheckboxSelectMultiple, RadioSelect)):
+        attrs.setdefault("id", field_id)
+        input_html = field.as_widget(attrs=attrs)
 
-    return _field_extras(body, field, errors, help_html=help_content)
+        fieldset_legend_html = format_html(
+            '<legend class="fieldset-legend">{}{}</legend>',
+            label_content,
+            mark_safe(required),  # noqa: S308
+        )
+        fieldset_html = format_html(
+            '<fieldset class="fieldset">{}{}</fieldset>',
+            fieldset_legend_html,
+            input_html,
+        )
+        input_html_part = format_html(
+            '<div class="{}" data-daisie-field-part="input">{}</div>',
+            input_container_class,
+            fieldset_html,
+        )
+        label_html_part = ""
+    else:
+        # label part
+        label_html_part = ""
+        if not unlabeled and label_content:
+            label_html_part = format_html(
+                '<div class="{}" data-daisie-field-part="label">'
+                '<label class="label" for="{}">{}{}</label></div>',
+                label_class,
+                field_id,
+                label_content,
+                mark_safe(required),  # noqa: S308
+            )
+        # input part
+        if _is_otp(field, presentation):
+            input_html = _otp_markup(
+                field, attrs, size=otp_size, color=otp_color, joined=otp_joined
+            )
+        else:
+            input_html = field.as_widget(attrs=attrs)
+        input_html_part = format_html(
+            '<div class="{}" data-daisie-field-part="input">{}</div>',
+            input_container_class,
+            input_html,
+        )
+
+    # help part
+    help_html_part = ""
+    if help_content:
+        help_html_part = format_html(
+            '<div class="{}" data-daisie-field-part="help">'
+            '<p class="label" id="{}-help">{}</p></div>',
+            help_class,
+            field_id,
+            help_content,
+        )
+
+    # error part
+    error_html_part = ""
+    if errors:
+        error_html_part = format_html(
+            '<div class="{}" data-daisie-field-part="error">'
+            '<p class="validator-hint text-error" id="{}-error" role="alert">{}</p>'
+            "</div>",
+            error_class,
+            field_id,
+            " ".join(errors),
+        )
+
+    container_css = field_css or ""
+    return format_html(
+        '<div id="{}" class="{}" data-daisie-field>{}{}{}{}</div>',
+        f"{field_id}_field_wrapper",
+        container_css,
+        label_html_part,
+        input_html_part,
+        help_html_part,
+        error_html_part,
+    )
 
 
 @register.simple_tag(takes_context=True)
@@ -224,8 +264,9 @@ def daisie_allauth_page(context, override=None, form=None):
         "form_id": ALLAUTH_FORM_ID,
         "body": override.body,
         "page_background_css": override.get_background_css(),
+        "container": override.get_page_design_css().get("container", ""),
+        "form_layout_css": override.get_form_layout_css(),
     }
-    data.update(override.get_page_design_css())
     # Expose configured context models so ``{{ … }}`` values resolve in the
     # override body and in markup labels/help text.
     try:

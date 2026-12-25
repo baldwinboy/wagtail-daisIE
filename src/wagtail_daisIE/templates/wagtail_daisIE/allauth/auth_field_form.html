@@ -1,0 +1,48 @@
+{% load wagtailadmin_tags %}
+<div class="{{ classname }}">
+    {% if help_text %}
+        <span>
+            <div class="help">
+                {% icon name="help" classname="default" %}
+                {{ help_text }}
+            </div>
+        </span>
+    {% endif %}
+    <div data-block-settings>
+        {% for child in settings.values %}
+            <div class="w-field" data-field data-contentpath="{{ child.block.name }}">
+                {% if child.block.label %}
+                    <label class="w-field__label"
+                           {% if child.id_for_label %}for="{{ child.id_for_label }}"{% endif %}>{{ child.block.label }}{% if child.block.required %}<span class="w-required-mark">*</span>{% endif %}</label>
+                {% endif %}
+                {{ child.render_form }}
+            </div>
+        {% endfor %}
+    </div>
+    {% for child in children.values %}
+        {% if child.block.name is not "otp_size" and child.block.name is not "otp_color" and child.block.name is not "otp_joined" %}
+            <div class="w-field" data-field data-contentpath="{{ child.block.name }}">
+                {% if child.block.label %}
+                    <label class="w-field__label"
+                           {% if child.id_for_label %}for="{{ child.id_for_label }}"{% endif %}>{{ child.block.label }}{% if child.block.required %}<span class="w-required-mark">*</span>{% endif %}</label>
+                {% endif %}
+                {{ child.render_form }}
+            </div>
+        {% endif %}
+    {% endfor %}
+    <div data-w-rules-target="show"
+         data-w-rules='{"__PREFIX__-presentation": ["otp"]}'
+         hidden>
+        {% for child in children.values %}
+            {% if child.block.name is "otp_size" or child.block.name is "otp_color" or child.block.name is "otp_joined" %}
+                <div class="w-field" data-field data-contentpath="{{ child.block.name }}">
+                    {% if child.block.label %}
+                        <label class="w-field__label"
+                               {% if child.id_for_label %}for="{{ child.id_for_label }}"{% endif %}>{{ child.block.label }}{% if child.block.required %}<span class="w-required-mark">*</span>{% endif %}</label>
+                    {% endif %}
+                    {{ child.render_form }}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>

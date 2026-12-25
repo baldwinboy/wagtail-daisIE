@@ -1,9 +1,13 @@
+{# djlint:off H021 #}
 {% load wagtailcore_tags %}
 {% if override %}
-  <div
-    class="{{ container_css }}"
-    {% if page_background_css %}style="background: {{ page_background_css }}"{% endif %}
-  >
-    {% for block in body %}{% include_block block %}{% endfor %}
+  <div class="{{ container }}"
+       {% if page_background_css %}style="background: {{ page_background_css }}"{% endif %}>
+    <div class="{{ form_layout_css }}">
+      {% for block in body %}
+        {% include_block block %}
+      {% endfor %}
+    </div>
   </div>
 {% endif %}
+{# djlint:on #}

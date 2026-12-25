@@ -19,6 +19,7 @@ from wagtail.fields import StreamField
 from wagtail.models import PreviewableMixin
 
 from ..base_blocks import BackgroundStreamBlock, PageDesignBlock
+from ..base_blocks.css import build_design_css
 from .blocks import ALLAUTH_FORM_ID, ALLAUTH_PAGE_BLOCKS
 from .catalogue import get_allauth_view_choices, sample_form
 from .panels import InlineMarkupHelpPanel
@@ -152,8 +153,6 @@ class AllauthPageOverride(PreviewableMixin, ClusterableModel):
                 return row
         return queryset.filter(site__isnull=True).first()
 
-    # -- design helpers (mirror StyledPageMixin) --------------------------
-
     def get_background_css(self):
         if not self.page_background:
             return ""
@@ -165,7 +164,18 @@ class AllauthPageOverride(PreviewableMixin, ClusterableModel):
             return {}
         return PageDesignBlock().get_default_css(first)
 
-    # -- previewing -------------------------------------------------------
+    def get_form_layout_css(self):
+        """Return the form-level layout CSS for the allauth page body wrapper.
+
+        Sourced from the ``auth_form`` block's ``form_layout`` in ``self.body``;
+        empty when no such block exists.
+        """
+        for child in self.body:
+            if getattr(child, "block_type", None) == "auth_form":
+                value = child.value or {}
+                layout = value.get("form_layout") or {}
+                return build_design_css(layout)
+        return ""
 
     def get_preview_template(self, request, mode_name):
         return "wagtail_daisIE/allauth/preview.html"

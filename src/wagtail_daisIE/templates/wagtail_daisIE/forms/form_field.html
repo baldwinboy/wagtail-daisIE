@@ -8,7 +8,7 @@
                 </div>
                 {% if not field.field.field_label_hidden %}
                     <div class="{{ field.field.field_label_css }}" data-daisie-field-part="label">
-                        <label class="label cursor-pointer justify-start gap-3" for="{{ field.id_for_label }}">
+                        <label class="label cursor-pointer justify-start leading-plain" for="{{ field.id_for_label }}">
                             <span class="label-text">{{ field.label }}{% if field.field.required %} <span class="text-error" aria-hidden="true">*</span>{% endif %}</span>
                         </label>
                     </div>
@@ -53,7 +53,7 @@
         </div>
     {% else %}
         {% if widget.input_type == "checkbox" and not widget.allow_multiple_selected %}
-            <label class="label cursor-pointer justify-start gap-3{% if field.field.label_css %} {{ field.field.label_css }}{% endif %}">
+            <label class="label cursor-pointer justify-start leading-plain{% if field.field.label_css %} {{ field.field.label_css }}{% endif %}">
                 {{ field }}
                 <span class="label-text">{{ field.label }}{% if field.field.required %} <span class="text-error" aria-hidden="true">*</span>{% endif %}</span>
             </label>

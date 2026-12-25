@@ -8,7 +8,7 @@
     {% endif %}
     {% for option in radio_options %}
       {% if option_layout_configured %}
-        <label class="label cursor-pointer justify-start gap-3">
+        <label class="label cursor-pointer justify-start leading-plain">
           <span class="{{ option_input_css }}" data-daisie-option-part="input">
             <input
               type="radio"
@@ -24,7 +24,7 @@
           {% endif %}
         </label>
       {% else %}
-        <label class="label cursor-pointer justify-start gap-3">
+        <label class="label cursor-pointer justify-start leading-plain">
           <input
             type="radio"
             name="{% if value.name %}{{ value.name }}{% else %}daisie-radio-{{ block.id }}{% endif %}"

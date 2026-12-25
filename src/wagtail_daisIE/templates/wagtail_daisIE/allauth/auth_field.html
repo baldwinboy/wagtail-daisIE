@@ -2,5 +2,5 @@
 {% if bound_field %}
   {% if value.label %}{% daisie_markup value.label as label_html %}{% endif %}
   {% if value.help_text %}{% daisie_markup value.help_text as help_html %}{% endif %}
-  {% daisie_form_field bound_field input_class=input_css label_class=label_css form_id=form_id presentation=presentation otp_size=otp_size otp_color=otp_color otp_joined=otp_joined label_html=label_html help_html=help_html %}
+  {% daisie_form_field bound_field field_css=field_layout_css input_container_class=field_input_css label_class=field_label_css help_class=field_help_css error_class=field_error_css field_layout_grid=field_layout_grid form_id=form_id presentation=presentation otp_size=otp_size otp_color=otp_color otp_joined=otp_joined label_html=label_html help_html=help_html %}
 {% endif %}

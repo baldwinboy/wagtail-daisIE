@@ -22,7 +22,9 @@ from wagtail import blocks
 from ..base_blocks.button import ButtonAppearanceBlock
 from ..base_blocks.compact import DaisieStructBlock
 from ..base_blocks.css import build_button_appearance_css, build_design_css
-from ..base_blocks.design import SpacedDesignBlock, TypographyDesignBlock
+from ..base_blocks.design import MainDesignBlock
+from ..base_blocks.field_layout import FieldLayoutBlock, build_field_layout_context
+from ..base_blocks.layout_design import LayoutBlock
 from ..base_blocks.markup import InlineMarkupBlock, strip_inline_markup
 from ..blocks.content import ALL_CONTENT_BLOCKS
 from ..choicelist import ChoiceList
@@ -68,12 +70,7 @@ class AllauthFieldBlock(DaisieStructBlock):
         required=False,
         blank=True,
     )
-    input_design = TypographyDesignBlock(
-        required=False,
-    )
-    label_design = TypographyDesignBlock(
-        required=False,
-    )
+    field_layout = FieldLayoutBlock(required=False, label=_("Field layout"))
     presentation = blocks.ChoiceBlock(
         choices=AUTH_FIELD_PRESENTATION_CHOICES,
         default="",
@@ -97,17 +94,13 @@ class AllauthFieldBlock(DaisieStructBlock):
         bound_field = None
         if form is not None and name in getattr(form, "fields", {}):
             bound_field = form[name]
-            # Labels and help text are rendered as markup in the template (so
-            # they can use ``{{ … }}`` context values and inline styling); only
-            # the placeholder is an attribute and must stay plain text.
             if value.get("placeholder"):
                 bound_field.field.widget.attrs["placeholder"] = strip_inline_markup(
                     value["placeholder"]
                 )
         context["bound_field"] = bound_field
         context["form_id"] = parent_context.get("form_id", ALLAUTH_FORM_ID)
-        context["input_css"] = build_design_css(value.get("input_design"))
-        context["label_css"] = build_design_css(value.get("label_design"))
+        context.update(build_field_layout_context(value.get("field_layout")))
         context["presentation"] = value.get("presentation", "")
         context["otp_size"] = value.get("otp_size", "")
         context["otp_color"] = value.get("otp_color", "")
@@ -119,6 +112,7 @@ class AllauthFieldBlock(DaisieStructBlock):
         label = _("Form field")
         collapsed = True
         template = "wagtail_daisIE/allauth/auth_field.html"
+        form_template = "wagtail_daisIE/allauth/auth_field_form.html"
         form_layout = blocks.BlockGroup(
             children=[
                 "field",
@@ -126,21 +120,16 @@ class AllauthFieldBlock(DaisieStructBlock):
                 "help_text",
                 "placeholder",
                 "presentation",
-                blocks.BlockGroup(
-                    heading=_("Design presets"),
-                    children=[
-                        "otp_size",
-                        "otp_color",
-                        "otp_joined",
-                    ],
-                    classname="collapsed",
-                ),
+                "otp_size",
+                "otp_color",
+                "otp_joined",
             ],
-            settings=[
-                "input_design",
-                "label_design",
-            ],
+            settings=["field_layout"],
         )
+        form_attrs = {
+            "data-controller": "w-rules",
+            "data-action": "change->w-rules#resolve",
+        }
 
 
 class AllauthFormBlock(DaisieStructBlock):
@@ -156,10 +145,11 @@ class AllauthFormBlock(DaisieStructBlock):
         required=False,
         label=_("Submit button"),
     )
-    container_design = SpacedDesignBlock(
+    container_design = MainDesignBlock(
         required=False,
         label=_("Form design"),
     )
+    form_layout = LayoutBlock(required=False, label=_("Form layout"))
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
@@ -184,6 +174,10 @@ class AllauthFormBlock(DaisieStructBlock):
             value.get("submit_appearance"), "btn btn-primary w-full"
         )
         context["container_css"] = build_design_css(value.get("container_design"))
+        layout_context = build_field_layout_context(
+            {"layout": value.get("form_layout")}
+        )
+        context["form_layout_css"] = layout_context["field_layout_css"]
         return context
 
     class Meta:
@@ -196,6 +190,7 @@ class AllauthFormBlock(DaisieStructBlock):
             settings=[
                 "submit_appearance",
                 "container_design",
+                "form_layout",
             ],
         )
 

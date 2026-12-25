@@ -1,6 +1,6 @@
 name: Feature Request
 description: Suggest an idea, enhancement, or new capability
-title: "[Feat]: "
+title: '[Feat]: '
 type: Feature
 labels:
   - enhancement

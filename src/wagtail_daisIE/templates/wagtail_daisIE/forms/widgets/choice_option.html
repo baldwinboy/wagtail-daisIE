@@ -1,5 +1,5 @@
 {% if widget.option_layout_configured %}
-  <label class="label cursor-pointer justify-start gap-3">
+  <label class="label cursor-pointer justify-start leading-plain">
     <span class="{{ widget.option_input_css }}" data-daisie-option-part="input">
       {% include "django/forms/widgets/input.html" %}
     </span>
@@ -8,7 +8,7 @@
     {% endif %}
   </label>
 {% else %}
-  <label class="label cursor-pointer justify-start gap-3">
+  <label class="label cursor-pointer justify-start leading-plain">
     {% include "django/forms/widgets/input.html" %}
     <span class="label-text">{{ widget.label }}</span>
   </label>

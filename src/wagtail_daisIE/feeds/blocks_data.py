@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from collections import OrderedDict
 from datetime import date
 
@@ -41,6 +43,8 @@ from ..dynamic.feeds import (
 from ..dynamic.recursion import guard_render, iter_nested_stream_blocks
 from ..dynamic.registry import get_context_model, get_context_model_choices
 
+
+logger = logging.getLogger(__name__)
 
 #: Blocks an admin can use to design a feed item or calendar event card —
 #: the same set as a page body, plus action buttons.
@@ -181,6 +185,8 @@ class FeedBlock(ThemedBlock):
             )
         except NoReverseMatch:
             context["feed_url"] = ""
+
+        logger.info("%s", context)
         return context
 
     def clean(self, value):

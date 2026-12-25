@@ -68,4 +68,6 @@
   --text-41xl--line-height: 1;
   --text-42xl: 16.25rem;
   --text-42xl--line-height: 1;
+
+  --leading-plain: normal;
 }

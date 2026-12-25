@@ -32,6 +32,7 @@ from ..base_blocks import (
     SpacedDesignBlock,
     collapsed_group,
 )
+from ..base_blocks.audience import evaluate_audience
 from ..base_blocks.compact import DaisieStreamBlock, DaisieStructBlock
 from ..base_blocks.css import (
     build_background_style,
@@ -357,6 +358,11 @@ class ActionBlock(VisibilityMixin, DaisieStructBlock):
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
         value = value or {}
+
+        button_value = value.get("button") or {}
+        audience_keys = (button_value.get("audience") or {}).get("audience") or []
+        request = (parent_context or {}).get("request")
+        context["audience_allowed"] = evaluate_audience(audience_keys, request)
         # The action form is a layout wrapper, not a design surface: do not let
         # an enclosing card/section style it. The nested button resolves its
         # own design (and menu item defaults) in ActionButtonBlock.get_context.
